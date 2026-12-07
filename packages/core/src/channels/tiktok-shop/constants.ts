@@ -89,6 +89,20 @@ export const FINANCE_COLUMNS = {
   orderCreatedDate: 'Order created date',
   totalSettlement: 'Total settlement amount',
   adjustmentReason: 'Adjustment reason',
+  netSales: 'Net sales',
+  grossSales: 'Subtotal before discounts',
+  grossSalesRefund: 'Refund subtotal before seller discounts',
+  shipping: 'Shipping',
+  customerShippingFee: 'Customer shipping fee',
+  refundedCustomerShippingFee: 'Refunded customer shipping fee',
+  fees: 'Fees',
+  commission: 'TikTok Shop commission fee',
+  smartPromotionFeeTax: 'Smart Promotion fee tax',
+  adjustments: 'Adjustment amount',
+  customerPayment: 'Customer payment',
+  customerRefund: 'Customer refund',
+  platformDiscounts: 'Platform discounts',
+  platformDiscountsRefund: 'Platform discounts refund',
 } as const;
 
 export const REQUIRED_FINANCE_COLUMNS = [
@@ -99,6 +113,19 @@ export const REQUIRED_FINANCE_COLUMNS = [
   FINANCE_COLUMNS.skuId,
   FINANCE_COLUMNS.quantity,
   FINANCE_COLUMNS.totalSettlement,
+  // Postes lus par le moteur (en gras dans docs/02 §2.2) : absents, la lecture s'arrête plutôt que de compter 0.
+  FINANCE_COLUMNS.netSales,
+  FINANCE_COLUMNS.grossSales,
+  FINANCE_COLUMNS.grossSalesRefund,
+  FINANCE_COLUMNS.shipping,
+  FINANCE_COLUMNS.customerShippingFee,
+  FINANCE_COLUMNS.fees,
+  FINANCE_COLUMNS.commission,
+  FINANCE_COLUMNS.adjustments,
+  FINANCE_COLUMNS.customerPayment,
+  FINANCE_COLUMNS.customerRefund,
+  FINANCE_COLUMNS.platformDiscounts,
+  FINANCE_COLUMNS.platformDiscountsRefund,
 ] as const;
 
 export const REQUIRED_STATEMENT_COLUMNS = [

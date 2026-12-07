@@ -73,6 +73,46 @@ export const orderLineSchema = z.object({
   packageId: z.string().nullable(),
 });
 
+/**
+ * Familles de postes d'un règlement, communes à tous les canaux (docs/03 §12.2). Chaque adaptateur classe ses
+ * postes ; un poste inconnu va dans `other`, jamais à la trappe : la somme des familles égale le règlement.
+ */
+export const settlementFamilySchema = z.enum([
+  'payment',
+  'platform_support',
+  'refunds',
+  'commission',
+  'payment_fees',
+  'shipping',
+  'fee_taxes',
+  'other',
+]);
+export const SETTLEMENT_FAMILIES = settlementFamilySchema.options;
+
+/**
+ * Montants d'une ligne de règlement sous des noms communs, lus par le moteur (l'adaptateur fait la traduction).
+ * Signes de la plateforme : frais et remboursements négatifs.
+ */
+export const settlementAmountsSchema = z.object({
+  /** Payé par la cliente, port compris. */
+  customerPayment: cents,
+  /** Aides de la plateforme sur le prix (coupons), reversées au vendeur. */
+  platformDiscounts: cents,
+  /** Remboursé à la cliente (≤ 0). */
+  customerRefund: cents,
+  /** Sous-total des articles avant remises : sert à reconnaître une pièce revenue (docs/03 §9). */
+  grossSales: cents,
+  /** Remboursement du sous-total des articles (≤ 0). */
+  grossSalesRefund: cents,
+  /** Ventes nettes, port net, frais, ajustements : leur somme est le règlement (détail de la marge). */
+  netSales: cents,
+  shippingNet: cents,
+  fees: cents,
+  adjustments: cents,
+  /** Commission de la plateforme (≤ 0), comprise dans `fees`. */
+  commission: cents,
+});
+
 export const settlementLineSchema = z.object({
   channel: channelIdSchema,
   /** Clé de dédoublonnage de la ligne, construite par l'adaptateur. */
@@ -94,6 +134,9 @@ export const settlementLineSchema = z.object({
   currency: z.string().nullable(),
   /** Tous les postes numériques d'origine, en centimes, sous leur nom d'origine : rien n'est perdu. */
   components: z.record(z.string(), cents),
+  amounts: settlementAmountsSchema,
+  /** Classement des postes par famille ; somme = `totalSettlementCents`. */
+  families: z.record(settlementFamilySchema, cents),
 });
 
 export const statementSchema = z.object({
@@ -175,6 +218,8 @@ export type ChannelId = z.infer<typeof channelIdSchema>;
 export type OrderSource = z.infer<typeof orderSourceSchema>;
 export type OrderLine = z.infer<typeof orderLineSchema>;
 export type SettlementLine = z.infer<typeof settlementLineSchema>;
+export type SettlementFamily = z.infer<typeof settlementFamilySchema>;
+export type SettlementAmounts = z.infer<typeof settlementAmountsSchema>;
 export type Statement = z.infer<typeof statementSchema>;
 export type Payout = z.infer<typeof payoutSchema>;
 export type Listing = z.infer<typeof listingSchema>;

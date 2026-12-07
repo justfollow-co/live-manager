@@ -2,7 +2,13 @@ import { requireColumns, requireSheet, WarningCollector } from '../../files/colu
 import type { ReaderContext } from '../../files/columns';
 import { rowsAsRecords } from '../../files/read';
 import type { ParsedFile } from '../../files/read';
-import type { Payout, SettlementLine, Statement } from '../../model/schemas';
+import type {
+  Payout,
+  SettlementAmounts,
+  SettlementFamily,
+  SettlementLine,
+  Statement,
+} from '../../model/schemas';
 import { parseSlashDate, startOfLocalDate } from '../../values/dates';
 import type { LocalDate } from '../../values/dates';
 import { parseMoney } from '../../values/money';
@@ -84,6 +90,7 @@ export function parseFinance(file: ParsedFile, ctx: ParseContext): AdapterImport
     if (qtyText !== '' && qtyText !== '/' && !/^-?\d+$/.test(qtyText)) {
       warnings.unreadableValue(`${sheet} › ${F.quantity}`, row);
     }
+    const totalSettlementCents = amount(r[F.totalSettlement], F.totalSettlement, row, sheet);
     return {
       channel: CHANNEL_ID,
       // Clé de dédoublonnage entre deux exports qui se chevauchent (docs/02 §2.2, docs/03 §1.2).
@@ -101,9 +108,10 @@ export function parseFinance(file: ParsedFile, ctx: ParseContext): AdapterImport
       settledOn: localDate(r[F.statementDate], F.statementDate, row, sheet),
       orderCreatedOn: localDate(r[F.orderCreatedDate], F.orderCreatedDate, row, sheet),
       qty,
-      totalSettlementCents: amount(r[F.totalSettlement], F.totalSettlement, row, sheet),
+      totalSettlementCents,
       currency: optionalText(r[F.currency]),
       components,
+      ...amountsAndFamilies(components, totalSettlementCents),
     };
   });
 
@@ -169,4 +177,41 @@ export function parseFinance(file: ParsedFile, ctx: ParseContext): AdapterImport
       warnings: warnings.list(),
     },
   };
+}
+
+/**
+ * Montants communs et familles d'une ligne (docs/03 §6.1, §12.2), d'après docs/02 §2.2 :
+ * règlement = ventes nettes + `Shipping` + `Fees` + ajustements, et paiement de la cliente port compris.
+ * Expédition = `Shipping` moins le port payé (déjà dans le paiement) et le port remboursé (déjà dans le
+ * remboursement). « Autres » = le reste : frais non nommés (éco-participation, Smart Promotion, affiliation…),
+ * ajustements, et tout poste inconnu. La somme des familles égale toujours le règlement.
+ */
+function amountsAndFamilies(
+  c: Readonly<Record<string, number>>,
+  total: number,
+): { amounts: SettlementAmounts; families: Record<SettlementFamily, number> } {
+  const v = (column: string) => c[column] ?? 0;
+  const amounts: SettlementAmounts = {
+    customerPayment: v(F.customerPayment),
+    platformDiscounts: v(F.platformDiscounts),
+    customerRefund: v(F.customerRefund),
+    grossSales: v(F.grossSales),
+    grossSalesRefund: v(F.grossSalesRefund),
+    netSales: v(F.netSales),
+    shippingNet: v(F.shipping),
+    fees: v(F.fees),
+    adjustments: v(F.adjustments),
+    commission: v(F.commission),
+  };
+  const named = {
+    payment: amounts.customerPayment,
+    platform_support: amounts.platformDiscounts + v(F.platformDiscountsRefund),
+    refunds: amounts.customerRefund,
+    commission: amounts.commission,
+    payment_fees: 0,
+    shipping: amounts.shippingNet - v(F.customerShippingFee) - v(F.refundedCustomerShippingFee),
+    fee_taxes: v(F.smartPromotionFeeTax),
+  };
+  const sum = Object.values(named).reduce((s, x) => s + x, 0);
+  return { amounts, families: { ...named, other: total - sum } };
 }

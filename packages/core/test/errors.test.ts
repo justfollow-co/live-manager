@@ -50,6 +50,18 @@ const DETAILS_HEADER = [
   'SKU ID',
   'Quantity',
   'Total settlement amount',
+  'Net sales',
+  'Subtotal before discounts',
+  'Refund subtotal before seller discounts',
+  'Shipping',
+  'Customer shipping fee',
+  'Fees',
+  'TikTok Shop commission fee',
+  'Adjustment amount',
+  'Customer payment',
+  'Customer refund',
+  'Platform discounts',
+  'Platform discounts refund',
 ];
 
 describe('erreurs : un message clair en français et le bon tutoriel', () => {
