@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Les tests lisent les jeux de test sur le disque : seuls eux ont les types Node.
+    "types": ["node"]
+  },
+  "include": ["test", "src"]
+}
