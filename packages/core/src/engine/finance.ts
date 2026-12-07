@@ -79,7 +79,7 @@ export function latestAdsCumulative(entries: readonly AdsEntry[]): number {
   return latest?.cumulativeCents ?? 0;
 }
 
-interface RatioParts {
+export interface RatioParts {
   settledCents: number;
   baseCents: number;
 }
@@ -88,7 +88,7 @@ interface RatioParts {
  * Taux de reversement constaté (§6.3) : règlements / (paiement + coupons) sur les commandes réglées, connues,
  * non annulées et sans remboursement, en centimes (numérateur et dénominateur gardés pour un calcul exact).
  */
-function settleRatioParts(
+export function settleRatioParts(
   channel: ChannelId,
   perOrder: ReadonlyMap<string, SettledAmounts>,
   ordersByKey: ReadonlyMap<string, Order>,
