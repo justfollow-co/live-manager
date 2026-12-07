@@ -1,6 +1,8 @@
 packages:
   - apps/*
   - packages/*
+  # outils de développement hors du produit (enregistrement de l'API Whatnot)
+  - scripts
 
 # pnpm 10 n'exécute les scripts d'installation que des paquets listés ici.
 onlyBuiltDependencies:

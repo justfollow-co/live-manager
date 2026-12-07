@@ -65,7 +65,7 @@ Node 22 (`.nvmrc`), pnpm 10 par corepack (`packageManager` dans `package.json`).
 
 | Commande | Effet |
 |---|---|
-| `pnpm install` | installe l'espace de travail (`apps/web`, `packages/core`, `packages/services`, `packages/db`) |
+| `pnpm install` | installe l'espace de travail (`apps/web`, `packages/core`, `packages/services`, `packages/db`, `scripts`) |
 | `pnpm dev` | application web (Next.js) sur le port 3000 |
 | `pnpm test` | Vitest dans chaque paquet (`pnpm --filter @live-manager/core test` pour un seul) ; le moteur échoue sous 90 % de couverture |
 | `pnpm lint` | ESLint sur tout le dépôt, zéro avertissement |
@@ -73,6 +73,7 @@ Node 22 (`.nvmrc`), pnpm 10 par corepack (`packageManager` dans `package.json`).
 | `pnpm format:check` / `pnpm format` | Prettier : vérifier / corriger |
 | `pnpm build` | compilation de l'application web |
 | `pnpm core:report <dossier>` | résumé d'un dossier d'exports dans la console (lit `settings.json` s'il y en a un) |
+| `pnpm whatnot:record` | enregistre un échantillon anonymisé de l'API Whatnot dans `fixtures/whatnot/api/` ; clé lue dans `WHATNOT_API_KEY`, lancé par le propriétaire du compte (voir `fixtures/whatnot/README.md`) |
 
 Oracle : `python3 reference/compute.py` (nécessite `openpyxl==3.1.5`) régénère `fixtures/expected/` ; un `git diff` vide prouve que rien n'a bougé. L'intégration continue le vérifie à chaque poussée.
 
