@@ -1,0 +1,66 @@
+# CLAUDE.md
+
+Instructions permanentes pour Claude Code sur ce dépôt.
+
+## Le projet en trois phrases
+
+Live Manager (nom de travail) est une application web pour les vendeurs qui font des lives sur TikTok Shop et sur Whatnot. Ils connectent Whatnot par sa clé d'API et déposent les exports TikTok, saisissent une fois leurs prix d'achat et leur dépense publicitaire, et obtiennent un rapport par live, leur marge par article et par canal, et leur résultat — les mêmes articles reliés entre les canaux. Tout le calcul est déterministe : pas d'IA dans le moteur.
+
+## Où est la vérité
+
+| Sujet | Fichier |
+|---|---|
+| Ce qu'on construit, pour qui, les écrans | `docs/01-produit.md` |
+| Format exact des exports TikTok (vérifié sur de vrais fichiers) | `docs/02-formats-tiktok.md` |
+| API vendeur Whatnot : routes, objets, rapport financier (frais), synchronisation, sécurité de la clé | `docs/02c-api-whatnot.md` ; le document OpenAPI `reference/whatnot-openapi.json` fait foi |
+| Format des exports Whatnot en fichier (**documentation seulement, non vérifié**) | `docs/02b-formats-whatnot.md` |
+| Règles de calcul, multi-canal, articles et fiches | `docs/03-regles-de-calcul.md` |
+| Pile technique, adaptateurs de canal, données, API | `docs/04-architecture.md` |
+| Étapes et critères de validation | `docs/05-feuille-de-route.md` |
+| Tutoriels d'import (contenu de l'écran Importer) | `docs/06-tutoriels.md` |
+| Design : écrans, jetons, vocabulaire, contrôle | `docs/07-design.md` |
+| Cible visuelle | `design/maquette.html`, `design/captures/` |
+| Oracle des calculs | `reference/compute.py` |
+| Jeux de test et résultats attendus | `fixtures/` et `fixtures/expected/` |
+
+En cas de contradiction : les fichiers de `fixtures/` l'emportent sur `docs/02` ; `fixtures/expected/` et `reference/compute.py` l'emportent sur `docs/03`. Signale toute contradiction au lieu de trancher en silence.
+
+## Règles non négociables
+
+1. **Les résultats attendus ne se modifient pas pour faire passer un test.** Si `fixtures/expected/` doit changer, c'est une décision de produit : on modifie `docs/03` et `reference/compute.py`, on régénère, et on montre le diff avant de continuer.
+2. **Le moteur vit dans `packages/core`** : fonctions pures, sans React, Next, Supabase ni API propre à Node. Il doit tourner dans un navigateur. Aucun calcul métier dans les composants ou les routes.
+3. **Argent en centimes entiers**, de la lecture du fichier jusqu'à l'affichage. Jamais de flottants pour des montants. Identifiants TikTok en chaînes (ils dépassent `Number.MAX_SAFE_INTEGER`).
+4. **Données personnelles** : ne jamais stocker ni journaliser nom, téléphone, e-mail, adresse, code postal, message, numéro de suivi, compte bancaire, ni le pseudo d'une acheteuse en clair. Voir `docs/04` §5. Les jeux de test sont déjà anonymisés ; ne pas ajouter de fichier réel au dépôt.
+5. **Isolation** : toute table porte `workspace_id` et une politique RLS. Pas de clé de service côté client.
+6. **Ne jamais inventer une colonne, un champ ou un comportement d'une plateforme.** Si l'information n'est pas dans `docs/02`, dans `reference/whatnot-openapi.json` ou dans un fichier de `fixtures/`, pose la question. **Whatnot : aucun code sur l'API sans le document OpenAPI dans `reference/`, aucun lecteur de fichier sans vrai fichier dans `fixtures/whatnot/`.**
+7. **Ne jamais afficher un chiffre incomplet comme s'il était complet** : estimations étiquetées, données manquantes signalées, prix d'achat manquants annoncés.
+8. Lecteurs de fichiers **tolérants** : colonnes retrouvées par leur nom, colonnes inconnues ignorées, erreurs claires en français pour l'utilisateur, avec le lien vers le bon tutoriel.
+9. **Rien de propre à un canal hors de `packages/core/src/channels/<canal>/`.** Le moteur, la base et les écrans lisent les capacités de l'adaptateur (`docs/04` §3) ; ils ne testent jamais le nom d'un canal.
+10. **Les écrans et les routes passent par la couche de service** (`packages/services`), jamais par la base directement : ce que l'écran peut faire, l'API doit pouvoir le faire.
+11. **Jamais de rattachement automatique de deux fiches sur la seule ressemblance d'un nom** (`docs/03` §12.3).
+12. **Interface** : jetons et vocabulaire de `docs/07`, zéro phrase sur les écrans de chiffres, une action principale par écran. Toute modification d'interface passe la passe de contrôle de `docs/07` §8, captures regardées à l'appui.
+13. **Clés des plateformes** (`docs/02c` §5) : chiffrées au repos, jamais renvoyées au navigateur, jamais dans un journal, un message d'erreur, un test, un commit ou une capture. Les seules routes Whatnot appelables sont celles de `docs/02c` §2 ; l'unique écriture est `POST /reports` (demande de rapport). `packages/core` ne fait aucun appel réseau ; les tests rejouent des réponses enregistrées et anonymisées.
+
+## Conventions
+
+- TypeScript strict, pas de `any`. Zod aux frontières (fichier → moteur, navigateur → serveur).
+- Code, identifiants, noms de tables et messages de commit en anglais ; **tout texte visible par l'utilisateur en français**, centralisé pour une traduction future. Tutoiement, phrases courtes, pas de jargon comptable.
+- Interface pensée d'abord pour un téléphone (375 px), puis étendue. Clair et sombre.
+- Identifiants de canal : `tiktok_shop`, `whatnot`. Les heures Whatnot sont en UTC dans les fichiers.
+- Dates : stockées en `timestamptz`, interprétées et affichées dans le fuseau de la boutique. Les exports de commandes TikTok sont en `MM/DD/YYYY h:mm:ss AM/PM`, les relevés en `YYYY/MM/DD`, les retours en `DD/MM/YYYY`.
+- Nouvelle dépendance : la justifier en une ligne avant de l'ajouter. Vérifier la méthode d'installation actuellement recommandée pour SheetJS.
+- Tests d'abord pour tout ce qui touche au moteur. Un bug corrigé = un test ajouté.
+- Migrations SQL versionnées dans `packages/db`, jamais de modification manuelle de la base.
+
+## Façon de travailler
+
+- Une étape de la feuille de route à la fois. Proposer un plan, attendre l'accord, puis coder.
+- Petits commits lisibles. À la fin d'une étape : résumé de ce qui est fait, preuve que les critères sont remplis, liste de ce qui reste ouvert.
+- Poser une question plutôt que supposer dès qu'un choix engage le produit (une règle de calcul, une donnée conservée, un libellé important).
+- Ne pas élargir le périmètre : ce qui est marqué « Ensuite » dans `docs/01` §9 reste pour plus tard.
+
+## Commandes
+
+À compléter à l'étape 0 (`pnpm dev`, `pnpm test`, `pnpm lint`, `pnpm typecheck`, `pnpm core:report`).
+
+Oracle : `python3 reference/compute.py` (nécessite `openpyxl`) régénère `fixtures/expected/` ; un `git diff` vide prouve que rien n'a bougé.

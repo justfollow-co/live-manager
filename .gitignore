@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+node_modules/
+.env
+.env.local
+.next/
+dist/
+coverage/
+.DS_Store
+# ne jamais ajouter de vrais exports TikTok au dépôt
+/private-exports/

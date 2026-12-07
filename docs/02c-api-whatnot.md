@@ -1,0 +1,150 @@
+# 02c — API vendeur Whatnot (Seller API v2)
+
+**C'est la voie principale pour Whatnot** : le vendeur colle une clé, ses lives, ses commandes **et ses frais réels** arrivent tout seuls. L'import de fichier (`docs/02b`) n'est plus qu'un secours.
+
+> **Sources.** Le document OpenAPI 2.0.0 fourni le 07/12/2026 : **`reference/whatnot-openapi.json` fait foi** (document propriétaire de Whatnot : dépôt privé, ne pas le redistribuer). Les types de l'adaptateur sont générés depuis lui. Authentification, débit et webhooks : documentation https://developers.whatnot.com/ lue le même jour. API ouverte à tous les vendeurs depuis le 29/10/2026, encore très mouvante (voir le journal des modifications).
+>
+> **Pas encore vérifié sur un vrai compte** : voir §6. Il n'y a pas de bac à sable.
+
+## 1. Accès
+
+| Sujet | Fait |
+|---|---|
+| Adresse de base | `https://api.whatnot.com/seller-api/rest/v2` |
+| En-tête | `Authorization: Bearer <jeton>` |
+| Jeton personnel | préfixe `wn_pat_tk_` ; créé par le titulaire du compte dans le tableau de bord développeur (`whatnot.com/dashboard/developer?tab=tokens`) ; affiché une seule fois ; expiration au choix (7, 30, 60, 90 jours, date libre, aucune) |
+| OAuth 2.0 | code d'autorisation ; `https://api.whatnot.com/seller-api/rest/oauth/authorize`, `…/oauth/token` ; métadonnées `https://api.whatnot.com/.well-known/oauth-authorization-server/seller-api` ; jetons `wn_access_tk_` ; `POST /users/disconnect` retire l'installation |
+| Débit | 10 requêtes/s par vendeur et par application ; 429 + `Retry-After` |
+| Pagination | `limit` (1 à 50, défaut 10), `cursor`, `reverse` (défaut `true` = plus récent d'abord) ; réponse `{ data, next_cursor }` |
+| Montants | objet `Money` : `amount` **chaîne décimale en unité principale** (`"42.00"`), `currency` ISO 4217 → convertir en centimes par lecture de chaîne, jamais par flottant |
+| Dates | ISO 8601 UTC |
+| Erreurs | `missing-scope` (403), `unauthenticated` (401), `rate-limited` (429), `service-unavailable` (503)… |
+
+### Autorisations à demander au vendeur (cinq cases, pas une de plus)
+
+| Autorisation | Libellé Whatnot | Pour |
+|---|---|---|
+| `read:orders` | Read your orders | commandes et lignes |
+| `read:shows` | Read your shows | lives |
+| `read:reports` | Read your financial reports | chiffres d'un live, lecture des rapports |
+| `write:reports` | Generate reports about your finances | **demander** le rapport financier (seule « écriture » : elle ne modifie rien chez le vendeur) |
+| `read:inventory` | Read your product inventory | fiches, variantes, références, stock |
+
+**Jamais** : `write:orders`, `write:shipments`, `write:inventory`, `write:merchandising`. **Pas en v1** : `read:customers` (nom et pseudo des acheteurs) — on n'en a pas besoin, voir §3.
+
+## 2. Les routes utilisées
+
+| Route | Autorisation | Ce qu'on en tire |
+|---|---|---|
+| `GET /users/me` | — | vérifier la clé ; `id`, `username`, `seller_currency`, `country_code` |
+| `GET /orders` | `read:orders` | commandes, plus récentes d'abord ; **aucun filtre de date ni de statut** |
+| `GET /orders/{id}/items` | `read:orders` | lignes : **un appel par commande** |
+| `GET /shows?status=…` | `read:shows` | lives ; **le statut par défaut est `scheduled`** : demander explicitement `ended`, `live`, `stopped` ; pas de filtre de date |
+| `GET /analytics/shows/{show_id}` | `read:reports` | chiffres du live calculés par Whatnot |
+| `POST /reports` puis `GET /reports/{id}` | `write:reports`, `read:reports` | rapport financier : **les frais réels**, une ligne par transaction |
+| `GET /products`, `GET /products/{id}/variants` | `read:inventory` | fiches, variantes, `sku`, `external_id`, prix, stock |
+
+Aucune autre route d'écriture n'apparaît dans le code.
+
+## 3. Les objets
+
+**Commande** (`Order`) : `id` · `status` (`pending`, `pending_fulfillment`, `completed`, `cancelled`, `failed`) · `show_id` (nul hors live) · `transaction_type` (`buy_it_now`, `auction`, `giveaway`, `other`) · `amounts` { `subtotal` prix des articles, `shipping` port facturé à l'acheteur, `tax`, `applied_discount` coupon vendeur, `total` payé par l'acheteur } · `created_at`, `updated_at`, `cancelled_at` · `buyer` (nul sans `read:customers`).
+
+> **La commande ne porte ni commission, ni frais de paiement, ni net.** Les frais viennent du rapport financier.
+
+**Ligne** (`OrderItem`) : `id`, `order_id`, `product_id`, `variant_id`, `product_external_id`, `variant_external_id`, `purchased_item` { `title`, `description`, `sku` au moment de l'achat }, `quantity`, `unit_price`, `price_includes_tax`, `shipment_id`.
+
+**Live** (`Show`) : `id`, `title`, `status` (`scheduled`, `live`, `stopped`, `ended`, `cancelled`), `visibility`, `scheduled_start_at` (**pas** mis à jour au démarrage réel), `ended_at`, `created_at`, `updated_at`.
+
+**Chiffres d'un live** (`ShowAnalytics`) : `calculation_status` (`NOT_ENDED`, `PENDING`, `GENERATED`, `WILL_NOT_BE_CALCULATED`) · `start_time` (**début réel**) · `stream_minutes` · `sales` (brut) · `estimated_earnings` (peut être négatif) · `orders_count`, `average_order_value` (hors cadeaux) · `giveaway_orders_count`, `giveaway_spend` · `buyers_count`, **`first_time_buyers_count`, `returning_buyers_count`** · spectateurs (`total_views`, `distinct_viewers_count`, `max_concurrent_viewers`) · `average_rating`. Tout est nul tant que le statut n'est pas `GENERATED`.
+
+**Rapport** (`Report`) : `POST /reports` avec `report_parameters` { `report_type`, … } → création `pending`, génération asynchrone → `GET /reports/{id}` jusqu'à `completed` → `report_url` (CSV). Une demande identique déjà en cours ou récente renvoie le même rapport. Types : `seller_financial_report`, `analytics_overview_report` (une ligne par jour), `analytics_livestreams_report` (une ligne par live).
+
+### Le rapport financier (`seller_financial_report`) — la source des frais
+
+Paramètres : `start_date`, `end_date` (UTC, sur la date de **fin de transaction** ; une semaine par défaut). **Les données peuvent avoir jusqu'à 24 heures de retard.**
+
+Une ligne CSV par transaction, colonnes dans cet ordre :
+
+`transaction_completed_at_utc` · `order_placed_at_utc` · `seller_id` · **`transaction_type`** · `transaction_message` · **`order_id`** · `listing_title` · `listing_description` · `product_category` · `buy_format` · `sale_type` · `quantity_sold` · **`sku`** · `cost_of_goods` · **`livestream_id`** · `livestream_title` · `buyer_name` · `buyer_state` · `buyer_country` · `shipment_id` · `transaction_currency` · **`transaction_amount`** · `buyer_paid` · `original_item_price` · `coupon_cost` · `post_coupon_price` · **`seller_shipping_charge`** · **`commission_fee`** · **`commission_tax`** · **`processing_fee`** · **`processing_fee_tax`** · `ledger_transaction_id`
+
+- `transaction_type` : `ORDER_EARNINGS`, `SHIPPING_CHARGE`, `CARRIER_ADJUSTMENT`, `CARRIER_ADJUSTMENT_REFUND`, `ORDER_REFUND`, `ORDER_REFUND_SHIPPING_COSTS`, `APPEALED_ORDER_REFUND`, `APPEALED_ORDER_REFUND_SHIPPING_COSTS`, `TIP`.
+- `transaction_amount` : montant signé de la transaction (négatif pour les charges et remboursements), en unité principale.
+- Les colonnes de frais et d'article ne sont remplies que sur `ORDER_EARNINGS`.
+- Le rapport ne contient ni le port payé par l'acheteur ni la taxe collectée : ils sont dans la commande (`amounts.shipping`, `amounts.tax`).
+- `buyer_name` (pseudo) : **ne jamais le stocker** ; l'ignorer à la lecture.
+
+C'est le même contenu que le « Seller Weekly Orders Report » de `docs/02b`, avec des en-têtes en minuscules.
+
+## 4. Conséquences pour le moteur
+
+**Capacités de l'adaptateur `whatnot`** (`docs/03` §12.1) : `sessions: provided` · `fees: api_report` · `hasCancellations: true` (`status = cancelled`, `cancelled_at`) · `hasPending: true` (commande connue, pas encore dans le rapport financier) · `ads: manual` (rien sur la promotion dans l'API).
+
+**Correspondance vers le modèle commun**
+
+| Modèle commun | Whatnot |
+|---|---|
+| ligne de commande | `OrderItem` + sa commande ; clé `(whatnot, order.id, listing_key)` |
+| `listing_key` | `variant_id`, sinon `product_id`, sinon `sku`, sinon titre normalisé |
+| référence pour le rattachement aux articles | `purchased_item.sku`, sinon `variant_external_id` |
+| CA produits | `amounts.subtotal` moins le coupon vendeur ; réparti entre les lignes au prorata de `unit_price × quantity` |
+| total payé | `amounts.total` (taxe comprise : info-bulle) |
+| annulée | `status ∈ {cancelled, failed}` |
+| cadeau | `transaction_type = giveaway` |
+| live | `show_id` ; début = `ShowAnalytics.start_time`, à défaut première commande ; durée = `stream_minutes`, à défaut `ended_at − début` |
+| ligne de règlement | une ligne du rapport financier ; clé `ledger_transaction_id` ; rattachée par `order_id` |
+| commission · frais de paiement · taxes sur frais · expédition | `commission_fee` · `processing_fee` · `commission_tax + processing_fee_tax` · `seller_shipping_charge` et les lignes `SHIPPING_CHARGE` / `CARRIER_ADJUSTMENT*` |
+| remboursements | lignes `ORDER_REFUND*`, corrigées par `APPEALED_*` |
+| pourboires | lignes `TIP` (revenu sans article) |
+| nouvelles clientes / habituées | `first_time_buyers_count` / `returning_buyers_count` du live — **pas de pseudo ni d'identifiant d'acheteur chez nous** |
+
+**Frais d'une commande Whatnot**, dans l'ordre de `docs/03` §12.8 :
+1. ses lignes du rapport financier (réel) ;
+2. commande de moins de 48 heures absente du rapport : taux constaté sur les 60 derniers jours du compte (« estimé ») ;
+3. compte sans aucune transaction terminée : taux saisi par le vendeur (« taux saisi ») ;
+4. rien : « avant frais ».
+
+Dans le rapport d'un live, `estimated_earnings` est affiché à part, sous le nom « Estimation Whatnot », jamais mélangé à nos calculs : il sert de recoupement.
+
+**Synchronisation** (exécutée par `packages/services`, planifiée par l'adaptateur)
+
+- *Première fois* : `GET /users/me` → `GET /orders` par pages de 50 jusqu'au bout → lignes de chaque commande → `GET /shows` pour `ended`, `live`, `stopped` → chiffres de chaque live terminé → rapports financiers par fenêtres d'une semaine depuis la plus ancienne commande → `GET /products` et variantes. À 5 requêtes par seconde : environ 4 minutes pour 1 000 commandes. Progression affichée.
+- *Ensuite* (toutes les heures ; toutes les 10 minutes quand un live est `live` ou terminé depuis moins de 3 heures) : `GET /orders` depuis le plus récent, en s'arrêtant quand une page entière est déjà connue **et** plus vieille que 30 jours — pas de filtre de date, et une commande ancienne peut changer de statut : les 30 derniers jours sont donc toujours relus ; lignes des commandes nouvelles ou modifiées seulement (`updated_at`) ; lives non finalisés ; **un rapport financier par jour** couvrant les 8 derniers jours (retard de 24 h, remboursements tardifs).
+- Rapport : demander, puis interroger `GET /reports/{id}` toutes les 5 secondes, 2 minutes au plus ; sinon reprendre à la synchronisation suivante. Le CSV est lu en mémoire puis jeté.
+- 429 : attendre `Retry-After`. 401 : connexion « à reconnecter », arrêt. 403 `missing-scope` : dire quelle case manque.
+
+## 5. Sécurité de la clé (non négociable)
+
+Une clé ouvre le compte vendeur du client : c'est le secret le plus sensible du produit.
+
+- **On ne peut pas lire les autorisations d'un jeton personnel** : aucune route ne les liste. On vérifie donc celles qu'il nous faut en appelant les cinq routes de lecture (`missing-scope` dit laquelle manque), et **on ne peut pas refuser une clé trop large**. D'où trois règles : le tutoriel montre exactement les cinq cases ; le code n'appelle **que** les routes du §2 (un test échoue si une autre route d'écriture que `POST /reports` apparaît) ; la connexion OAuth, où c'est nous qui fixons les autorisations, remplace la clé collée dès que possible.
+- La clé est envoyée une fois au serveur, **chiffrée au repos** (Supabase Vault), **jamais renvoyée au navigateur**, jamais écrite dans un journal ni un message d'erreur. L'interface n'en montre que les 4 derniers caractères.
+- Les appels à Whatnot partent **du serveur uniquement**.
+- « Déconnecter » efface la clé aussitôt (OAuth : `POST /users/disconnect`) ; le vendeur est invité à la supprimer aussi côté Whatnot.
+
+## 6. Reste à vérifier sur un vrai compte (étape 3)
+
+1. Le CSV réel du rapport financier : séparateur, cellules vides, signe des colonnes de frais, format des nombres.
+2. Une commande à plusieurs articles : une ligne `ORDER_EARNINGS` par article ou par commande ? (clé de rapprochement avec les `OrderItem`)
+3. `order_id` du rapport = `Order.id` de l'API ? `livestream_id` = `Show.id` ?
+4. L'ordre de `GET /orders` (création ou mise à jour) et le comportement de `updated_at` sur une annulation ou un remboursement.
+5. Délai entre une commande `completed` et son apparition dans le rapport.
+6. Durée de validité de `report_url`.
+7. `ShowAnalytics.start_time` et `stream_minutes` pour un live interrompu puis repris.
+8. Où lire la dépense de promotion d'un live (rien dans l'API : saisie manuelle en attendant).
+9. Pour un vendeur français : contenu de `tax`, valeur de `price_includes_tax`, qui collecte la TVA (capacité `platformCollectsVat`).
+10. OAuth : déclaration de l'application dans le tableau de bord développeur, validation éventuelle par Whatnot, adresse de retour, abonnement aux webhooks.
+11. Les conditions d'utilisation de l'API pour un service tiers.
+
+## 7. Clé collée aujourd'hui, un clic demain
+
+| | A. Clé personnelle (v1) | B. OAuth (dès que l'application est déclarée) |
+|---|---|---|
+| Geste du vendeur | crée un jeton, coche cinq cases, le colle | clique « Connecter Whatnot », accepte |
+| Autorisations | choisies par le vendeur, non vérifiables | fixées par nous |
+| Mises à jour | interrogation périodique | webhooks `orders.created`, `orders.updated`, `shows.started`, `shows.ended` + interrogation en filet de sécurité |
+| Expiration | celle choisie par le vendeur : prévenir 7 jours avant | jeton de rafraîchissement |
+
+Webhooks (documentation) : déclarés par application dans le tableau de bord développeur ; signature « Standard Webhooks » (`webhook-id`, `webhook-timestamp`, `webhook-signature`, HMAC-SHA256 en base64 sur `{id}.{timestamp}.{corps}`, secret sans son préfixe `wn_wh_`, rejet au-delà de 5 minutes) ; au moins une livraison, sans ordre garanti ; réponse 2xx sous 5 secondes. À réception : relire l'objet par l'API plutôt que croire le corps.
+
+Le code de connexion est écrit pour que B ne soit qu'une autre façon d'obtenir un jeton.

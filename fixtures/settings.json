@@ -1,0 +1,771 @@
+{
+ "_comment": "Réglages du compte de test. Prix d'achat HT ; la boutique est en franchise de TVA (TVA non récupérable : coût = HT × 1,2). Montants pub fictifs.",
+ "_fixture_files": {
+  "orders": [
+   "orders_export_1_a_expedier.csv",
+   "orders_export_2_toutes_commandes.csv"
+  ],
+  "income": [
+   "income_export_1.xlsx",
+   "income_export_2.xlsx"
+  ]
+ },
+ "currency": "EUR",
+ "timezone": "Europe/Paris",
+ "vat": {
+  "registered": false,
+  "rate": 0.2
+ },
+ "packaging_cost_per_order": 0.39,
+ "returns_back_to_stock": true,
+ "ads_gmv_max_entries": [
+  {
+   "date": "2026-11-19",
+   "cumulative_total": 400.0
+  },
+  {
+   "date": "2026-11-23",
+   "cumulative_total": 650.0
+  }
+ ],
+ "catalog": [
+  {
+   "sku_id": "1729998476241377659",
+   "seller_sku": "Ensemble_soiree_cici_marron_XL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Marron, XL (42-44)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1730001520410335611",
+   "seller_sku": "ENSEMBLE_CAPE_TAUPE",
+   "product_name": "Ensemble satiné TU, PLUSIEURS MOTIFS AUX CHOIX",
+   "variation": "ensemble robe et cape satinée taupe, Taille unique",
+   "purchase_price_ht": 14.17
+  },
+  {
+   "sku_id": "1730001520410401147",
+   "seller_sku": "ENSEMBLE_CAPE_BEIGE",
+   "product_name": "Ensemble satiné TU, PLUSIEURS MOTIFS AUX CHOIX",
+   "variation": "ensemble robe et cape satinée beige, Taille unique",
+   "purchase_price_ht": 14.17
+  },
+  {
+   "sku_id": "1729998476241049979",
+   "seller_sku": "Ensemble_soiree_cici_bordeaux_XXL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Bordeaux, XXL (46-48)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729964565142673787",
+   "seller_sku": "PULL_3_4_BLANC",
+   "product_name": "Pull maille manche 3/4 revers, Couleur noir, blanc et gris. Idéal pour l'hiver",
+   "variation": "Blanc, Taille unique",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1730001290028358011",
+   "seller_sku": "Ensemble_satiné_ZEBRE_NOIR",
+   "product_name": "Ensemble satiné TU, PLUSIEURS MOTIFS AUX CHOIX",
+   "variation": "Zébré Marron, Taille unique",
+   "purchase_price_ht": 14.17
+  },
+  {
+   "sku_id": "1729998476241115515",
+   "seller_sku": "Ensemble_soiree_cici_blanc_cassé_ML",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Blanc cassé, M/L (38-42)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998475925625211",
+   "seller_sku": "Ensemble_soiree_cici_bordeaux_S",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Bordeaux, S (34-38)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476240918907",
+   "seller_sku": "Ensemble_soiree_cici_bordeaux_ML",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Bordeaux, M/L (38-42)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476241181051",
+   "seller_sku": "Ensemble_soiree_cici_blanc_cassé_XL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Blanc cassé, XL (42-44)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476240787835",
+   "seller_sku": "Ensemble_soiree_cici_noir_XL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Noir, XL (42-44)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476241246587",
+   "seller_sku": "Ensemble_soiree_cici_blanc_cassé_XXL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Blanc cassé, XXL (46-48)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476241443195",
+   "seller_sku": "Ensemble_soiree_cici_marron_XXL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Marron, XXL (46-48)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476240722299",
+   "seller_sku": "Ensemble_soiree_cici_noir_ML",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Noir, M/L (38-42)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729998476241312123",
+   "seller_sku": "Ensemble_soiree_cici_marron_ML",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Marron, M/L (38-42)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729992427126823291",
+   "seller_sku": "SOUSPULL_DENTEL_MARRON_PAL_LXL",
+   "product_name": "Sous pull en dentelle",
+   "variation": "MARRON, L/XL",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729994398303492475",
+   "seller_sku": "GILET_BOUTIQUE_MARRON",
+   "product_name": "Gilet Boutique – Gilet femme avec manches, noir ou beige",
+   "variation": "MARRON, S/M",
+   "purchase_price_ht": 11.5
+  },
+  {
+   "sku_id": "1729998476240853371",
+   "seller_sku": "Ensemble_soiree_cici_noir_XXL",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Noir, XXL (46-48)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1729968383255943547",
+   "seller_sku": "SOUSPULL_DENTEL_NOIR_SM",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Noir, S/M",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729968383256140155",
+   "seller_sku": "SOUSPULL_DENTEL_BLANC_SM",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Blanc écru, S/M",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729994061907335547",
+   "seller_sku": "JUPE_SIMILICUIR_BORDEAUX",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "bordeaux",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729972080756627835",
+   "seller_sku": "Pull_BLANC_RONDNOIR",
+   "product_name": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Blanc, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729972080756693371",
+   "seller_sku": "Pull_LEOPARD_BEIGE",
+   "product_name": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Léopard, Taille unique",
+   "purchase_price_ht": 10.0,
+   "stock_initial": 40,
+   "stock_date": "2026-11-18T00:00:00"
+  },
+  {
+   "sku_id": "1729968383256402299",
+   "seller_sku": "SOUSPULL_DENTEL_BORDEAUX_ML",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Bordeaux, M/L",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729967236119042427",
+   "seller_sku": "JUPE_SIMILICUIR_NOIR",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "Noir",
+   "purchase_price_ht": 8.0,
+   "stock_initial": 40,
+   "stock_date": "2026-11-18T00:00:00"
+  },
+  {
+   "sku_id": "1729992260176288123",
+   "seller_sku": "Pull_ZEBRE",
+   "product_name": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Zèbre, Taille unique",
+   "purchase_price_ht": 10.0,
+   "stock_initial": 40,
+   "stock_date": "2026-11-18T00:00:00"
+  },
+  {
+   "sku_id": "1729972085571623291",
+   "seller_sku": "Pull_BLANC_RONDNOIR",
+   "product_name": "Pull manche 3/4 Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Blanc, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729992261769730427",
+   "seller_sku": "Pull_ZEBRE",
+   "product_name": "Pull manche 3/4 Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Zèbre, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729972080756562299",
+   "seller_sku": "Pull_NOIR_ROND_BLANC",
+   "product_name": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Noir, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729968383256336763",
+   "seller_sku": "SOUSPULL_DENTEL_BORDEAUX_SM",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Bordeaux, S/M",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729998453323635067",
+   "seller_sku": "Ensemble_maille_gris",
+   "product_name": "Ensemble en maille avec jupe et ceinture, couleur noir, beige et gris. Taille 36-46",
+   "variation": "Gris, Taille Unique",
+   "purchase_price_ht": 14.25
+  },
+  {
+   "sku_id": "1729998453323569531",
+   "seller_sku": "Ensemble_maille_beige",
+   "product_name": "Ensemble en maille avec jupe et ceinture, couleur noir, beige et gris. Taille 36-46",
+   "variation": "Beige, Taille Unique",
+   "purchase_price_ht": 14.25
+  },
+  {
+   "sku_id": "1729968383256009083",
+   "seller_sku": "SOUSPULL_DENTEL_NOIR_ML",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Noir, M/L",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729968383256205691",
+   "seller_sku": "SOUSPULL_DENTEL_BLANC_ML",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Blanc écru, M/L",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729968383256271227",
+   "seller_sku": "SOUSPULL_DENTEL_BLANC_LXL",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Blanc écru, L/XL",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729967286159645051",
+   "seller_sku": "ROBE_FLUIDE_NOIR",
+   "product_name": "Robe Longue fluide - Boutique - Couleur Noir, Taupe et Beige",
+   "variation": "Noir, Taille Unique",
+   "purchase_price_ht": 6.3
+  },
+  {
+   "sku_id": "1729967243789834619",
+   "seller_sku": "JUPE_SIMILICUIR_NOIR",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "Noir",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729994694023879035",
+   "seller_sku": "",
+   "product_name": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "fleur blanche, Taille unique",
+   "purchase_price_ht": 10.0,
+   "stock_initial": 40,
+   "stock_date": "2026-11-18T00:00:00"
+  },
+  {
+   "sku_id": "1729994688865606011",
+   "seller_sku": "",
+   "product_name": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "fleur noir, Taille unique",
+   "purchase_price_ht": 10.0,
+   "stock_initial": 40,
+   "stock_date": "2026-11-18T00:00:00"
+  },
+  {
+   "sku_id": "1729968383256074619",
+   "seller_sku": "SOUSPULL_DENTEL_NOIR_LXL",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Noir, L/XL",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729999664320387451",
+   "seller_sku": "JUPE_SIMILI_VERT",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "vert",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729972131078052219",
+   "seller_sku": "",
+   "product_name": "Lunette de soleil Boutique pour femme",
+   "variation": "1",
+   "purchase_price_ht": 3.0
+  },
+  {
+   "sku_id": "1729994382635800955",
+   "seller_sku": "JUPE_SIMILICUIR_MARRON",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "marron",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729994387649960315",
+   "seller_sku": "JUPE_SIMILICUIR_MARRON",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "marron",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729972098877856123",
+   "seller_sku": "PANTALON_SIMILI_NOIR_SM",
+   "product_name": "Pantalon Simili cuir taille haute, avec effet gainant au niveau du ventre,couleur noir et taupe",
+   "variation": "Noir, S/M",
+   "purchase_price_ht": 5.0
+  },
+  {
+   "sku_id": "1730003985845229947",
+   "seller_sku": "JUPE_SIMILI_BLEU",
+   "product_name": "Jupe SIMILICUIR ceinture longue, couleur noir, taupe, bleu et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "Bleu marine",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1730003985845295483",
+   "seller_sku": "JUPE_SIMILI_TAUPE",
+   "product_name": "Jupe SIMILICUIR ceinture longue, couleur noir, taupe, bleu et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "Taupe",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729969523448846715",
+   "seller_sku": "PULL_LORO_MARRON_VERT_SAPIN",
+   "product_name": "Pull Loro, Laine, Bambou Cachemire - Plusieurs couleurs. Qualité incroyable",
+   "variation": "Vert Sapin",
+   "purchase_price_ht": 7.8
+  },
+  {
+   "sku_id": "1729936619173812603",
+   "seller_sku": "H2032-NOIR-TAILLE-UNIQUE",
+   "product_name": "Trench Court – Trench femme mi-long, classique et moderne",
+   "variation": "Noir, Taille Unique",
+   "purchase_price_ht": 17.0
+  },
+  {
+   "sku_id": "1729936723231021435",
+   "seller_sku": "2801-NOIR-M-L",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Noir, M/L",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1730002675317512571",
+   "seller_sku": "Doudoune_matelasser_BEIGE_L",
+   "product_name": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "variation": "Beige, L (46-54)",
+   "purchase_price_ht": 11.77
+  },
+  {
+   "sku_id": "1730002675317447035",
+   "seller_sku": "Doudoune_matelasser_Biege_S",
+   "product_name": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "variation": "Beige, S (36-44)",
+   "purchase_price_ht": 11.77
+  },
+  {
+   "sku_id": "1729953842770516347",
+   "seller_sku": "",
+   "product_name": "Jean Camelia - Stretch, Coupe Droite, Délavage Moyen, Confortable, Style Français, Nouvelle Collection, JeansShop",
+   "variation": "40",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1730002687805856123",
+   "seller_sku": "Doudoune_matelasser_VERT_L",
+   "product_name": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "variation": "Vert, L (46-54)",
+   "purchase_price_ht": 11.77
+  },
+  {
+   "sku_id": "1729964565142739323",
+   "seller_sku": "PULL_3_4_NOIR",
+   "product_name": "Pull maille manche 3/4 revers, Couleur noir, blanc et gris. Idéal pour l'hiver",
+   "variation": "Noir, Taille unique",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729972072888244603",
+   "seller_sku": "JUPE_PLISSE_NOIR",
+   "product_name": "Jupe plissé, hauteur 100cm. Un incontournable intemporel de la garde-robe. Bordeaux, marron, Noir, Vert Kaki et Taupe",
+   "variation": "Noir, Taille unique 36 à 44",
+   "purchase_price_ht": 8.0
+  },
+  {
+   "sku_id": "1729972072888310139",
+   "seller_sku": "JUPE_PLISSE_ROUGE",
+   "product_name": "Jupe plissé, hauteur 100cm. Un incontournable intemporel de la garde-robe. Bordeaux, marron, Noir, Vert Kaki et Taupe",
+   "variation": "Bordeaux Cerise , Taille unique 36 à 44",
+   "purchase_price_ht": 8.0
+  },
+  {
+   "sku_id": "1729978047963306363",
+   "seller_sku": "JUPE_FRONCE_MARRON_ML",
+   "product_name": "La jupe froncé, élégante et sans effort, Noir, beige et marron",
+   "variation": "Marron, M/L",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729978047963175291",
+   "seller_sku": "JUPE_FRONCE_NOIR_ML",
+   "product_name": "La jupe froncé, élégante et sans effort, Noir, beige et marron",
+   "variation": "Noir, M/L",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729998475925756283",
+   "seller_sku": "Ensemble_soiree_cici_blanc_cassé_S",
+   "product_name": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "variation": "Blanc cassé, S/M (34-38)",
+   "purchase_price_ht": 17.07
+  },
+  {
+   "sku_id": "1730004055082178939",
+   "seller_sku": "JUPE_DAIM_NOIR",
+   "product_name": "Jupe daim longue, couleur marron, noir et vert, taille jusqu'au 44, longueur 90cm",
+   "variation": "Noir",
+   "purchase_price_ht": 8.0
+  },
+  {
+   "sku_id": "1729992427126692219",
+   "seller_sku": "SOUSPULL_DENTEL_MARRON_PAL_SM",
+   "product_name": "Sous pull en dentelle",
+   "variation": "MARRON, S/M",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729972779362392443",
+   "seller_sku": "CEINTURE_H_TAUPE",
+   "product_name": "La ceinture type H, en véritable cuire grainé, couleur noir, taupe et marron",
+   "variation": "Taupe",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729992276260002171",
+   "seller_sku": "Manteau_Noir",
+   "product_name": "Manteau long avec bouton et ceinture pour femme",
+   "variation": "Noir, Taille Unique",
+   "purchase_price_ht": 14.0
+  },
+  {
+   "sku_id": "1730002634833107323",
+   "seller_sku": "PULL_3_4_BLEU_MARINE",
+   "product_name": "Pull maille manche 3/4 revers, Couleur noir, blanc et gris. Idéal pour l'hiver",
+   "variation": "Bleu marine, Taille unique",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729936712440191355",
+   "seller_sku": "JS6066-NOIR-TAILLE-UNIQUE",
+   "product_name": "Jupe Minnie – Jupe courte femme, noir",
+   "variation": "Noir, Taille unique",
+   "purchase_price_ht": 8.0
+  },
+  {
+   "sku_id": "1729936723230955899",
+   "seller_sku": "2801-NOIR-S-M",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Noir, S/M",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1729972779362326907",
+   "seller_sku": "CEINTURE_H_NOIR",
+   "product_name": "La ceinture type H, en véritable cuire grainé, couleur noir, taupe et marron",
+   "variation": "Noir",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729972779362457979",
+   "seller_sku": "CEINTURE_H_MARRON",
+   "product_name": "La ceinture type H, en véritable cuire grainé, couleur noir, taupe et marron",
+   "variation": "Marron",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729936723231086971",
+   "seller_sku": "2801-CREME-S-M",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Crème, S/M",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1729972072888375675",
+   "seller_sku": "JUPE_PLISSE_VERTKAKI",
+   "product_name": "Jupe plissé, hauteur 100cm. Un incontournable intemporel de la garde-robe. Bordeaux, marron, Noir, Vert Kaki et Taupe",
+   "variation": "Vert Kaki, Taille unique 36 à 44",
+   "purchase_price_ht": 8.0
+  },
+  {
+   "sku_id": "1729978380720576891",
+   "seller_sku": "PULL_LONG_POLY_NOIR",
+   "product_name": "Pull long - Noir, crème et Taupe",
+   "variation": "Noir",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729978380720707963",
+   "seller_sku": "PULL_LONG_POLY_TAUPE",
+   "product_name": "Pull long - Noir, crème et Taupe",
+   "variation": "Taupe",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729961062274668923",
+   "seller_sku": "JUPE_MAILLE_Noir",
+   "product_name": "Jupe longue évasée en maille, toucher doux, longueur 94cm",
+   "variation": "Noir, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729961062274799995",
+   "seller_sku": "JUPE_MAILLE_gris",
+   "product_name": "Jupe longue évasée en maille, toucher doux, longueur 94cm",
+   "variation": "Gris, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729936723231152507",
+   "seller_sku": "2801-CREME-M-L",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Crème, M/L",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1729936723231218043",
+   "seller_sku": "2801-MARRON-S-M",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Marron, S/M",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1729936723231349115",
+   "seller_sku": "2801-BORDEAUX-S-M",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Bordeaux, S/M",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1729936723231283579",
+   "seller_sku": "2801-MARRON-M-L",
+   "product_name": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "variation": "Marron, M/L",
+   "purchase_price_ht": 15.0
+  },
+  {
+   "sku_id": "1730002687805790587",
+   "seller_sku": "Doudoune_matelasser_VERT_S",
+   "product_name": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "variation": "Vert, S (36-44)",
+   "purchase_price_ht": 11.77
+  },
+  {
+   "sku_id": "1730002675317381499",
+   "seller_sku": "Doudoune_matelasser_Noir_L",
+   "product_name": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "variation": "Noir, L (46-54)",
+   "purchase_price_ht": 11.77
+  },
+  {
+   "sku_id": "1729961086320286075",
+   "seller_sku": "JUPE_SIMILI_NEW_MARRON",
+   "product_name": "Jupe Simili cuir longue, couleur marron, bordeaux et noir, taille jusqu'au 46, longueur 104cm",
+   "variation": "Marron, Taille Unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729964666653415803",
+   "seller_sku": "H299-MARRON-S-M",
+   "product_name": "Blazer Ficelle – Blazer femme léger, texture ficelle",
+   "variation": "Marron, S/M",
+   "purchase_price_ht": 16.0
+  },
+  {
+   "sku_id": "1730002634833041787",
+   "seller_sku": "PULL_3_4_VERT_KAKI",
+   "product_name": "Pull maille manche 3/4 revers, Couleur noir, blanc et gris. Idéal pour l'hiver",
+   "variation": "Vert kaki, Taille unique",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729961096450578811",
+   "seller_sku": "JUPE_TWEED_BEIGE",
+   "product_name": "Jupe longue tweed, 2 couleurs Gris et beige, taille jusqu'au 44, longueur 96cm",
+   "variation": "Beige, taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729996355135641979",
+   "seller_sku": "PULL_3_4_TAUPE",
+   "product_name": "Pull maille manche 3/4 revers, Couleur noir, blanc et gris. Idéal pour l'hiver",
+   "variation": "taupe, Taille unique",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1729963225615341947",
+   "seller_sku": "JUPE_SIMILI_NEW_BORDEAUX",
+   "product_name": "Jupe Simili cuir longue, couleur marron, bordeaux et noir, taille jusqu'au 46, longueur 104cm",
+   "variation": "Bordeaux, Taille Unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729972131078183291",
+   "seller_sku": "",
+   "product_name": "Lunette de soleil Boutique pour femme",
+   "variation": "3",
+   "purchase_price_ht": 3.0
+  },
+  {
+   "sku_id": "1729972131078248827",
+   "seller_sku": "",
+   "product_name": "Lunette de soleil Boutique pour femme",
+   "variation": "4",
+   "purchase_price_ht": 3.0
+  },
+  {
+   "sku_id": "1729973107605543291",
+   "seller_sku": "SOUSPULL_DENTEL_NOIR_SM",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Noir, S/M",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729972131078445435",
+   "seller_sku": "",
+   "product_name": "Lunette de soleil Boutique pour femme",
+   "variation": "7",
+   "purchase_price_ht": 3.0
+  },
+  {
+   "sku_id": "1729961096450513275",
+   "seller_sku": "JUPE_TWEED_GRIS",
+   "product_name": "Jupe longue tweed, 2 couleurs Gris et beige, taille jusqu'au 44, longueur 96cm",
+   "variation": "Gris, taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729994694582704507",
+   "seller_sku": "Pull_Fleur_blanche",
+   "product_name": "Pull manche 3/4 Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "fleur blanche, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729994690937723259",
+   "seller_sku": "Pull_Fleur_noir",
+   "product_name": "Pull manche 3/4 Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "fleur noir, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1729994064823622011",
+   "seller_sku": "JUPE_SIMILICUIR_BORDEAUX",
+   "product_name": "Jupe SIMILICUIR CUITlongue, couleur noir et bordeaux , taille jusqu'au 44, longueur 90cm",
+   "variation": "bordeaux",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1730002669172726139",
+   "seller_sku": "231_Doudoune_four_sans-rabat-noir_m",
+   "product_name": "Doudoune fausse fourrure femme",
+   "variation": "Noir, M",
+   "purchase_price_ht": 12.88
+  },
+  {
+   "sku_id": "1730002675317315963",
+   "seller_sku": "Doudoune_matelasser_Noir_S",
+   "product_name": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "variation": "Noir, S (36-44)",
+   "purchase_price_ht": 11.77
+  },
+  {
+   "sku_id": "1730002674858891643",
+   "seller_sku": "REF2016_DOUDOUNE_NOIR_L",
+   "product_name": "DOUDOUNE BOUTIQUE - FEMME À CAPUCHE EN FAUSSE FOURRURE COURTE A RABAT ,couleur bleu et noir",
+   "variation": "Noir, L",
+   "purchase_price_ht": 12.88
+  },
+  {
+   "sku_id": "1729968383256467835",
+   "seller_sku": "SOUSPULL_DENTEL_BORDEAUX_LXL",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Bordeaux, L/XL",
+   "purchase_price_ht": 6.0
+  },
+  {
+   "sku_id": "1729972085571688827",
+   "seller_sku": "Pull_LEOPARD_BEIGE",
+   "product_name": "Pull manche 3/4 Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "variation": "Léopard, Taille unique",
+   "purchase_price_ht": 10.0
+  },
+  {
+   "sku_id": "1730002634832976251",
+   "seller_sku": "PULL_3_4_MARRON_CHOCO",
+   "product_name": "Pull maille manche 3/4 revers, Couleur noir, blanc et gris. Idéal pour l'hiver",
+   "variation": "Marron chocolat, Taille unique",
+   "purchase_price_ht": 9.0
+  },
+  {
+   "sku_id": "1730002674858760571",
+   "seller_sku": "REF2016_DOUDOUNE_NOIR_S",
+   "product_name": "DOUDOUNE BOUTIQUE - FEMME À CAPUCHE EN FAUSSE FOURRURE COURTE A RABAT ,couleur bleu et noir",
+   "variation": "Noir, S",
+   "purchase_price_ht": 12.88
+  },
+  {
+   "sku_id": "1730002674858826107",
+   "seller_sku": "REF2016_DOUDOUNE_NOIR_M",
+   "product_name": "DOUDOUNE BOUTIQUE - FEMME À CAPUCHE EN FAUSSE FOURRURE COURTE A RABAT ,couleur bleu et noir",
+   "variation": "Noir, M",
+   "purchase_price_ht": 12.88
+  },
+  {
+   "sku_id": "1729973107606067579",
+   "seller_sku": "SOUSPULL_DENTEL_BORDEAUX_LXL",
+   "product_name": "Sous pull en dentelle",
+   "variation": "Bordeaux, L/XL",
+   "purchase_price_ht": 6.0
+  }
+ ]
+}

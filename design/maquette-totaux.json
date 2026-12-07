@@ -1,0 +1,64 @@
+{
+ "all": {
+  "result": 11550,
+  "paid": 28100,
+  "orders": 930,
+  "basket": 30.22,
+  "per_hour": 544,
+  "pending": 4818,
+  "received": 18247,
+  "refunds": 2640,
+  "fees": 2395,
+  "net": 23065,
+  "cogs": 9870,
+  "ads": 1180,
+  "packaging": 465
+ },
+ "tiktok": {
+  "result": 9773,
+  "paid": 24338,
+  "orders": 790,
+  "basket": 30.81,
+  "per_hour": 588,
+  "pending": 4818,
+  "received": 15090
+ },
+ "whatnot": {
+  "result": 1777,
+  "paid": 3762,
+  "orders": 140,
+  "basket": 26.87,
+  "per_hour": 376,
+  "pending": 0,
+  "received": 3157
+ },
+ "deltas_all": {
+  "paid": 15.6,
+  "orders": 10.5,
+  "result": 22.6,
+  "basket": 4.7,
+  "per_hour": -5.6
+ },
+ "busiest_day": {
+  "date": "2026-11-27",
+  "paid": 6318
+ },
+ "chart_sum": 28100,
+ "top_article": {
+  "name": "Doudoune matelassée",
+  "sales": 4360,
+  "share_pct": 16.2
+ },
+ "lives_count": 14,
+ "todo": {
+  "missing_cost": 12,
+  "unknown_cancel": 2,
+  "low_stock": 4,
+  "unmatched": 3,
+  "finance_age_days": 9
+ },
+ "rate_per_100": {
+  "tiktok": 81.8,
+  "whatnot": 83.9
+ }
+}

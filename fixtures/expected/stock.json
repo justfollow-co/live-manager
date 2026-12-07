@@ -1,0 +1,42 @@
+[
+ {
+  "sku_id": "1729972080756693371",
+  "seller_sku": "Pull_LEOPARD_BEIGE",
+  "stock_initial": 40,
+  "stock_date": "2026-11-18T00:00:00",
+  "sold_since": 27,
+  "stock_theoretical": 13
+ },
+ {
+  "sku_id": "1729967236119042427",
+  "seller_sku": "JUPE_SIMILICUIR_NOIR",
+  "stock_initial": 40,
+  "stock_date": "2026-11-18T00:00:00",
+  "sold_since": 12,
+  "stock_theoretical": 28
+ },
+ {
+  "sku_id": "1729992260176288123",
+  "seller_sku": "Pull_ZEBRE",
+  "stock_initial": 40,
+  "stock_date": "2026-11-18T00:00:00",
+  "sold_since": 26,
+  "stock_theoretical": 14
+ },
+ {
+  "sku_id": "1729994694023879035",
+  "seller_sku": "",
+  "stock_initial": 40,
+  "stock_date": "2026-11-18T00:00:00",
+  "sold_since": 9,
+  "stock_theoretical": 31
+ },
+ {
+  "sku_id": "1729994688865606011",
+  "seller_sku": "",
+  "stock_initial": 40,
+  "stock_date": "2026-11-18T00:00:00",
+  "sold_since": 10,
+  "stock_theoretical": 30
+ }
+]

@@ -1,0 +1,320 @@
+{
+ "lives": [
+  {
+   "live_day": "2026-11-17",
+   "orders_paid": 22,
+   "orders_cancelled": 0,
+   "orders_never_paid": 0,
+   "cancel_rate": 0.0,
+   "buyers": 19,
+   "pieces": 43,
+   "gifts": 0,
+   "revenue_products": 840.47,
+   "revenue_total_paid": 927.32,
+   "shipping_paid": 86.85,
+   "platform_discounts": 139.26,
+   "avg_basket": 38.2,
+   "pieces_per_order": 1.95,
+   "orders_multi_piece": 11,
+   "top_product": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+   "top_product_share": 0.58,
+   "by_channel": {
+    "LIVE": 20,
+    "Product cards": 2
+   },
+   "by_payment_method": {
+    "Application Bancontact Pay": 1,
+    "Google Pay": 2,
+    "Klarna": 1,
+    "PayPal": 11,
+    "Carte de crédit/débit": 7
+   },
+   "duration_hours": 2.12,
+   "revenue_per_hour": 395.77,
+   "new_buyers": 19,
+   "cancellations_known": false,
+   "sessions": [
+    {
+     "start": "2026-11-17 16:35:18",
+     "end": "2026-11-17 17:07:53",
+     "orders_paid": 6,
+     "pieces": 12,
+     "revenue_products": 241.17,
+     "avg_basket": 40.2,
+     "duration_hours": 0.54,
+     "revenue_per_hour": 444.1
+    },
+    {
+     "start": "2026-11-17 18:13:20",
+     "end": "2026-11-17 19:48:10",
+     "orders_paid": 16,
+     "pieces": 31,
+     "revenue_products": 599.3,
+     "avg_basket": 37.46,
+     "duration_hours": 1.58,
+     "revenue_per_hour": 379.17
+    }
+   ]
+  },
+  {
+   "live_day": "2026-11-18",
+   "orders_paid": 78,
+   "orders_cancelled": 21,
+   "orders_never_paid": 11,
+   "cancel_rate": 0.21,
+   "buyers": 75,
+   "pieces": 96,
+   "gifts": 0,
+   "revenue_products": 2909.46,
+   "revenue_total_paid": 3242.78,
+   "shipping_paid": 338.32,
+   "platform_discounts": 478.75,
+   "avg_basket": 37.3,
+   "pieces_per_order": 1.23,
+   "orders_multi_piece": 14,
+   "top_product": "Ensemble de soirée boutique, couleur noir, blanc cassé, marron et bordeaux du s au xxl",
+   "top_product_share": 0.57,
+   "by_channel": {
+    "LIVE": 73,
+    "Product cards": 5
+   },
+   "by_payment_method": {
+    "Apple Pay": 22,
+    "PayPal": 25,
+    "Carte de crédit/débit": 25,
+    "Klarna": 6
+   },
+   "duration_hours": 6.41,
+   "revenue_per_hour": 453.6,
+   "new_buyers": 74,
+   "cancellations_known": true,
+   "sessions": [
+    {
+     "start": "2026-11-18 16:04:28",
+     "end": "2026-11-18 22:29:19",
+     "orders_paid": 78,
+     "pieces": 96,
+     "revenue_products": 2909.46,
+     "avg_basket": 37.3,
+     "duration_hours": 6.41,
+     "revenue_per_hour": 453.6
+    }
+   ]
+  },
+  {
+   "live_day": "2026-11-19",
+   "orders_paid": 52,
+   "orders_cancelled": 5,
+   "orders_never_paid": 4,
+   "cancel_rate": 0.09,
+   "buyers": 48,
+   "pieces": 65,
+   "gifts": 0,
+   "revenue_products": 1490.36,
+   "revenue_total_paid": 1671.95,
+   "shipping_paid": 196.59,
+   "platform_discounts": 266.71,
+   "avg_basket": 28.66,
+   "pieces_per_order": 1.25,
+   "orders_multi_piece": 11,
+   "top_product": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "top_product_share": 0.36,
+   "by_channel": {
+    "LIVE": 40,
+    "Product cards": 12
+   },
+   "by_payment_method": {
+    "Apple Pay": 17,
+    "PayPal": 16,
+    "Carte de crédit/débit": 13,
+    "Google Pay": 3,
+    "Klarna": 3
+   },
+   "duration_hours": 3.17,
+   "revenue_per_hour": 470.89,
+   "new_buyers": 47,
+   "cancellations_known": true,
+   "sessions": [
+    {
+     "start": "2026-11-19 19:58:50",
+     "end": "2026-11-19 23:08:44",
+     "orders_paid": 52,
+     "pieces": 65,
+     "revenue_products": 1490.36,
+     "avg_basket": 28.66,
+     "duration_hours": 3.17,
+     "revenue_per_hour": 470.89
+    }
+   ]
+  },
+  {
+   "live_day": "2026-11-20",
+   "orders_paid": 70,
+   "orders_cancelled": 21,
+   "orders_never_paid": 13,
+   "cancel_rate": 0.23,
+   "buyers": 65,
+   "pieces": 98,
+   "gifts": 0,
+   "revenue_products": 2247.47,
+   "revenue_total_paid": 2476.44,
+   "shipping_paid": 243.97,
+   "platform_discounts": 342.87,
+   "avg_basket": 32.11,
+   "pieces_per_order": 1.4,
+   "orders_multi_piece": 18,
+   "top_product": "Doudoune pour femme matelassé avec intérieur aspect moutonné, couleur noir et beige",
+   "top_product_share": 0.41,
+   "by_channel": {
+    "LIVE": 54,
+    "Product cards": 16
+   },
+   "by_payment_method": {
+    "PayPal": 26,
+    "Apple Pay": 24,
+    "Carte de crédit/débit": 14,
+    "Klarna": 6
+   },
+   "duration_hours": 8.17,
+   "revenue_per_hour": 275.11,
+   "new_buyers": 63,
+   "cancellations_known": true,
+   "sessions": [
+    {
+     "start": "2026-11-20 13:30:52",
+     "end": "2026-11-20 15:52:49",
+     "orders_paid": 20,
+     "pieces": 26,
+     "revenue_products": 624.25,
+     "avg_basket": 31.21,
+     "duration_hours": 2.37,
+     "revenue_per_hour": 263.86
+    },
+    {
+     "start": "2026-11-20 17:13:26",
+     "end": "2026-11-20 23:01:39",
+     "orders_paid": 50,
+     "pieces": 72,
+     "revenue_products": 1623.22,
+     "avg_basket": 32.46,
+     "duration_hours": 5.8,
+     "revenue_per_hour": 279.69
+    }
+   ]
+  },
+  {
+   "live_day": "2026-11-21",
+   "orders_paid": 38,
+   "orders_cancelled": 7,
+   "orders_never_paid": 3,
+   "cancel_rate": 0.16,
+   "buyers": 32,
+   "pieces": 50,
+   "gifts": 0,
+   "revenue_products": 1124.93,
+   "revenue_total_paid": 1220.71,
+   "shipping_paid": 100.78,
+   "platform_discounts": 181.01,
+   "avg_basket": 29.6,
+   "pieces_per_order": 1.32,
+   "orders_multi_piece": 10,
+   "top_product": "Robe Maille – Robe pull femme longue, douce et confortable",
+   "top_product_share": 0.26,
+   "by_channel": {
+    "LIVE": 33,
+    "Product cards": 5
+   },
+   "by_payment_method": {
+    "Apple Pay": 6,
+    "PayPal": 14,
+    "Klarna": 2,
+    "Carte de crédit/débit": 13,
+    "Google Pay": 3
+   },
+   "duration_hours": 4.66,
+   "revenue_per_hour": 241.4,
+   "new_buyers": 30,
+   "cancellations_known": true,
+   "sessions": [
+    {
+     "start": "2026-11-21 14:04:41",
+     "end": "2026-11-21 16:14:07",
+     "orders_paid": 17,
+     "pieces": 23,
+     "revenue_products": 548.57,
+     "avg_basket": 32.27,
+     "duration_hours": 2.16,
+     "revenue_per_hour": 254.29
+    },
+    {
+     "start": "2026-11-21 18:22:37",
+     "end": "2026-11-21 20:52:47",
+     "orders_paid": 21,
+     "pieces": 27,
+     "revenue_products": 576.36,
+     "avg_basket": 27.45,
+     "duration_hours": 2.5,
+     "revenue_per_hour": 230.29
+    }
+   ]
+  }
+ ],
+ "off_live": {
+  "orders_paid": 32,
+  "orders_cancelled": 8,
+  "orders_never_paid": 8,
+  "cancel_rate": 0.2,
+  "buyers": 32,
+  "pieces": 42,
+  "gifts": 0,
+  "revenue_products": 819.1,
+  "revenue_total_paid": 912.89,
+  "shipping_paid": 98.79,
+  "platform_discounts": 84.32,
+  "avg_basket": 25.6,
+  "pieces_per_order": 1.31,
+  "orders_multi_piece": 9,
+  "top_product": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+  "top_product_share": 0.32,
+  "by_channel": {
+   "Product cards": 21,
+   "LIVE": 11
+  },
+  "by_payment_method": {
+   "Carte de crédit/débit": 12,
+   "PayPal": 10,
+   "Apple Pay": 9,
+   "Klarna": 1
+  }
+ },
+ "all": {
+  "orders_paid": 292,
+  "orders_cancelled": 62,
+  "orders_never_paid": 39,
+  "cancel_rate": 0.18,
+  "buyers": 263,
+  "pieces": 394,
+  "gifts": 0,
+  "revenue_products": 9431.79,
+  "revenue_total_paid": 10452.09,
+  "shipping_paid": 1065.3,
+  "platform_discounts": 1492.92,
+  "avg_basket": 32.3,
+  "pieces_per_order": 1.35,
+  "orders_multi_piece": 73,
+  "top_product": "Pull manche 3/4 - Doux et chaud. Couleur Noir, Léopard, Zèbre et Blanc",
+  "top_product_share": 0.24,
+  "by_channel": {
+   "Product cards": 61,
+   "LIVE": 231
+  },
+  "by_payment_method": {
+   "Carte de crédit/débit": 84,
+   "Apple Pay": 78,
+   "PayPal": 102,
+   "Klarna": 19,
+   "Application Bancontact Pay": 1,
+   "Google Pay": 8
+  }
+ }
+}

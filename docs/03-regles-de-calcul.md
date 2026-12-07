@@ -1,0 +1,308 @@
+# 03 — Règles de calcul
+
+Ces règles sont implémentées dans `reference/compute.py` (l'oracle) et doivent être reproduites à l'identique par le moteur TypeScript `packages/core`. Les résultats attendus sur les jeux de test sont dans `fixtures/expected/`.
+
+Les sections 1 à 11 décrivent le canal TikTok Shop, sur lequel tout a été vérifié. La section 12 décrit le modèle multi-canal (TikTok Shop + Whatnot dès la v1) et ce qui change pour chaque canal.
+
+**Aucune IA dans les calculs.** Tout est déterministe : mêmes fichiers + mêmes réglages = mêmes chiffres, au centime.
+
+Conventions : montants en **centimes entiers** dans le moteur et la base ; taux arrondis à l'affichage seulement ; heures dans le fuseau de la boutique.
+
+---
+
+## 1. Fusion des imports
+
+### 1.1 Commandes
+- Clé d'une ligne : `(order_id, sku_id)`.
+- Quand la même clé arrive dans un nouvel import, **la ligne la plus récente remplace l'ancienne** (le statut d'une commande évolue : à expédier → expédiée → annulée).
+- « Plus récent » = l'export dont la date de génération est la plus tardive. À défaut de mieux, utiliser le maximum de `Created Time` du fichier, puis la date d'import.
+- Une commande absente d'un export plus récent **reste** en base (les exports sont des fenêtres, pas des photos complètes).
+- Réimporter deux fois le même fichier ne change rien (idempotence). Détecter le doublon par empreinte du fichier et le dire.
+
+### 1.2 Relevés
+- Clé d'une ligne : `(statement_id, type, order_or_adjustment_id, sku_id, adjustment_reason)` ; clé d'un relevé : `statement_id` ; clé d'un versement : `payment_id`. Dernière version gagnante.
+
+### 1.3 Couverture et alertes
+Pour chaque import de commandes : période couverte, nombre de commandes, **partiel ou complet** (partiel = un seul statut dans le fichier). Le produit affiche un calendrier de couverture et prévient quand :
+- une période n'est couverte que par des exports partiels (annulations inconnues) ;
+- il y a un trou entre deux exports ;
+- des commandes figurent dans les relevés mais dans aucun export de commandes (export manquant).
+
+---
+
+## 2. Commande
+
+À partir des lignes d'une même commande :
+
+| Champ | Règle |
+|---|---|
+| `created_at` | plus petit `Created Time` |
+| `is_cancelled` | `Cancelation/Return Type == "Cancel"` ou `Cancelled Time` renseigné |
+| `never_paid` | annulée et `Paid Time` vide |
+| `products_paid` | somme des `SKU Subtotal After Discount` |
+| `platform_discount` | somme des `SKU Platform Discount` |
+| `shipping_paid` | `Shipping Fee After Discount` (pris une fois) |
+| `order_amount` | `Order Amount` (pris une fois) |
+| `pieces` | somme des quantités des lignes **hors cadeaux** |
+| `gifts` | somme des quantités des lignes cadeaux |
+| `channel` | `Order Channel` (`LIVE`, `Product cards`, `Videos`, sinon `unknown`) |
+| `buyer` | empreinte du pseudo (voir architecture), jamais le pseudo en clair |
+
+**Commande « payée »** = non annulée. Tous les indicateurs de vente portent sur les commandes payées. Une commande « à expédier » est comptée comme vendue ; si elle est annulée plus tard, le prochain import la retire.
+
+**Ligne cadeau** = `SKU Subtotal Before Discount == 0`.
+
+---
+
+## 3. Sessions de live
+
+L'export ne donne pas les horaires des lives. On les reconstruit :
+
+1. Prendre les commandes du canal `LIVE`, **annulées comprises** (une commande annulée prouve quand même que le live tournait), triées par heure.
+2. Couper en grappes dès que deux commandes consécutives sont séparées de plus de **45 minutes**.
+3. Une grappe de **moins de 5 commandes** n'est pas une session (achats isolés depuis une rediffusion ou une fin de live).
+4. Session = `[heure de la première commande, heure de la dernière commande]`. C'est une approximation par défaut : le vrai live a commencé un peu avant et fini un peu après.
+5. **Journée de live** = date de `(début − 5 h)` : une session qui démarre à 0h30 appartient à la veille. Plusieurs sessions le même jour = un live à plusieurs créneaux (midi, soir).
+6. **Rattachement** : toute commande, quel que soit son canal, passée entre le début et la fin d'une session lui est rattachée. Le rapport de live montre la répartition par canal. Les autres commandes sont « hors live ».
+
+Si la colonne `Order Channel` est absente (vieux export), appliquer la même méthode à toutes les commandes avec un seuil de 8 commandes.
+
+**L'utilisateur garde la main** : il peut corriger les horaires d'une session, en fusionner deux, en scinder une, en créer ou en supprimer une, lui donner un nom et un animateur. Une session modifiée à la main est verrouillée : les réimports ne la recalculent pas.
+
+Validation sur deux mois de données réelles (2 669 commandes) : la méthode retrouve les 43 journées de live pointées à la main, plus une 44ᵉ qui avait échappé au pointage. Écart médian : 2 commandes de moins par live que le pointage manuel (la fenêtre détectée est un peu plus étroite que le vrai live).
+
+---
+
+## 4. Indicateurs d'un ensemble de commandes
+
+Valables pour une session, une journée de live, le hors-live, une période.
+
+| Indicateur | Définition |
+|---|---|
+| Commandes payées | commandes non annulées |
+| Commandes annulées, jamais payées | voir §2 |
+| Taux d'annulation | annulées / (payées + annulées) |
+| Acheteuses | acheteuses distinctes parmi les commandes payées |
+| Nouvelles acheteuses | acheteuses dont c'est la toute première commande payée connue |
+| Pièces | quantités hors cadeaux |
+| Cadeaux | quantités des lignes cadeaux |
+| CA produits | somme de `products_paid` — ce que les clientes ont payé pour les articles |
+| Total payé | somme de `order_amount` (port compris) |
+| Coupons TikTok | somme de `platform_discount` (reversés au vendeur) |
+| Panier moyen | CA produits / commandes payées |
+| Pièces par commande | pièces / commandes payées |
+| Commandes à 2 pièces ou plus | nombre et part |
+| Durée | somme des durées des sessions |
+| CA par heure | CA produits / durée |
+| Produit n° 1 | produit au plus fort CA, et sa part |
+| Répartitions | par canal, moyen de paiement, région, taille, couleur, tranche de demi-heure |
+
+**Annulations connues ?** Vrai seulement si chaque session de la journée est entièrement couverte par au moins un export **complet**. Sinon afficher « annulations non connues — les chiffres sont un peu hauts ».
+
+Comparaisons affichées dans un rapport de live : contre la moyenne des 10 lives précédents, contre le même jour de la semaine, rang depuis le début.
+
+---
+
+## 5. Catalogue et produits
+
+- **Variante** = un `sku_id` TikTok (toujours présent). Attributs : `seller_sku`, titre de fiche, variation, prix affiché le plus récent.
+- **Produit** = regroupement de variantes. Par défaut : les variantes d'un même `Product Name`. L'utilisateur peut **fusionner** plusieurs fiches en un produit (un vendeur recrée souvent une fiche pour un même article) et renommer le produit (les titres TikTok font 80 caractères).
+- **Découpage couleur / taille** : `Variation` coupée sur la première `, ` ; à défaut, tout va dans la couleur. Champs modifiables.
+- À chaque import, les **nouvelles variantes** sont listées « à compléter » : prix d'achat, stock de départ. Tant qu'un prix manque, la marge du produit est marquée incomplète et le résultat global affiche un bandeau « X pièces vendues sans prix d'achat ». Ne jamais inventer un prix.
+- Saisie rapide : un prix pour tout un produit, appliqué à ses variantes ; modifiable variante par variante.
+- **Prix d'achat** saisi hors taxes. Coût unitaire retenu = `prix HT × (1 + taux de TVA)` si la boutique n'est pas assujettie (TVA non récupérable), sinon `prix HT`.
+- Historique des prix d'achat avec date d'effet (un réassort peut changer de prix) : le coût d'une vente est celui en vigueur à la date de la commande.
+
+Indicateurs par variante et par produit : pièces, commandes, CA payé, coupons TikTok, **CA vendeur** (= payé + coupons), coût, marge brute et taux, montant remboursé (relevés), première et dernière vente, ventes des 3 et 7 premiers jours (réussite d'un lancement), stock théorique.
+
+---
+
+## 6. Finances
+
+### 6.1 Ce que TikTok a réglé
+Pour chaque commande : somme de ses lignes de relevé `Type = Order`, tous relevés confondus. Cascade affichée, pour une période ou une commande :
+
+`paiement client` + `coupons TikTok` − `coupons repris` − `remboursements` − `commission` − `étiquettes` + `aide au port` − `éco-participation (EPR)` − `Smart Promotion` − `autres frais` ± `retours (étiquettes)` ± `ajustements` = **règlement**
+
+« Autres frais » = `Fees` moins les postes nommés : ne jamais perdre un frais inconnu, l'afficher en « autres ».
+
+**Taux de commission constaté** = − commission / (paiement + coupons), sur les lignes sans remboursement. À afficher : beaucoup de vendeurs ne connaissent pas leur taux réel.
+
+### 6.2 Versements
+- Reçu sur le compte = somme des `Payments` au statut `Paid`.
+- Relevés = somme des `Statements`.
+- Écart = versements sans relevé détaillé (ou l'inverse) : à afficher, pas à corriger.
+
+### 6.3 Commandes pas encore réglées
+Commandes payées sans aucune ligne de relevé. Estimation v1 :
+
+`estimation = (order_amount + coupons TikTok + port offert par TikTok) × ratio`
+
+où `ratio` = somme des règlements / somme de (paiement + coupons) sur les commandes **réglées, non annulées, sans remboursement** du compte. Sans historique : le taux saisi par le vendeur s'il existe (§12.8), sinon 0,80. Sur le jeu de test : 0,8604.
+
+Toujours présenter ce montant comme une estimation, avec le nombre de commandes concernées. Ne pas y inclure de provision pour retours : l'afficher à part (« d'après ton historique, environ X % des paiements sont remboursés »).
+
+### 6.4 Compte de résultat
+
+| Ligne | Règle |
+|---|---|
+| Net TikTok attendu | relevés + estimation des commandes non réglées |
+| − Coût d'achat | pièces des commandes payées × coût unitaire (hors cadeaux) |
+| + Marchandise revenue | coût des pièces intégralement remboursées sur une commande non annulée, si le réglage « les retours reviennent en stock » est actif |
+| − Cadeaux | pièces cadeaux × coût unitaire |
+| − Emballages | commandes payées × coût d'emballage |
+| − Publicité | dernier cumul GMV Max saisi |
+| − Autres coûts (facultatif) | heures de live × coût horaire de l'animateur ; charges fixes mensuelles au prorata |
+| **= Résultat** | et résultat par commande, par pièce, par heure de live |
+
+Sur une **période** : la publicité de la période = différence entre le cumul saisi à la fin et celui saisi au début (interpolation linéaire entre deux saisies si besoin, marquée « estimé »).
+
+**Résultat d'un live** : règlements réels ou estimés de ses commandes − coût d'achat − cadeaux − emballages − part de publicité. La publicité est répartie entre les lives d'un intervalle de saisie au prorata de leur CA ; c'est une clé de répartition, pas une attribution, et le rapport le dit.
+
+### 6.5 TVA
+Réglage du compte : **non assujetti** (franchise) ou **assujetti**.
+- Non assujetti : ventes et coûts en TTC ; coût = prix d'achat HT × (1 + taux).
+- Assujetti : afficher en plus la TVA collectée (taux/(1+taux) des ventes nettes de retours, coupons TikTok compris) et raisonner en hors taxes pour les coûts.
+Le calcul « assujetti » est une aide à la lecture, pas une déclaration : mention « à valider avec ton comptable » dans l'écran.
+
+---
+
+## 7. Publicité GMV Max
+
+L'utilisateur saisit **le total dépensé depuis le début** et la date ; rien d'autre. Chaque saisie est conservée. Contrôles : un cumul ne peut pas baisser ; proposer la saisie à chaque import de commandes (« mets à jour ta dépense pub : dernier montant X € le JJ/MM »).
+
+Indicateurs : dépense, part du CA, CA par euro de publicité (global et par intervalle de saisie). Préciser que ce ratio n'est pas le ROAS de la campagne.
+
+---
+
+## 8. Stock
+
+- Par variante : `stock de départ` + `date du stock`. Stock théorique = départ − pièces des commandes payées depuis cette date (+ pièces revenues si le réglage est actif).
+- Une commande annulée libère sa pièce. Les cadeaux consomment du stock comme les autres.
+- Ajustements manuels datés (réassort, inventaire) ; le dernier inventaire fait foi.
+- Alertes : stock négatif (vendu plus que le stock connu), stock bas, rupture probable = stock / ventes moyennes par jour de live sur les 7 derniers jours.
+- C'est ce stock, par `seller_sku`, qui sera exposé plus tard aux connecteurs (Shopify, WooCommerce).
+
+---
+
+## 9. Retours
+
+Sans export des retours, on les lit dans les relevés : ligne `Order` avec `Refund subtotal before seller discounts < 0` sur une commande **non annulée** = retour ou remboursement après livraison. Taux par produit = montant remboursé / CA. Signaler que ces chiffres arrivent avec 2 à 3 semaines de décalage.
+
+Avec l'export des retours (facultatif, plus tard) : motifs, statuts, retours en cours.
+
+---
+
+## 10. Phrases d'analyse sans IA
+
+Chaque rapport de live se termine par 3 à 6 constats générés par des règles, par exemple :
+
+- « 476 €/h : +38 % par rapport à ta moyenne des 10 derniers lives. »
+- « 58 % du chiffre vient d'un seul produit. »
+- « 1,9 pièce par commande, ton record. »
+- « 21 % de commandes annulées, contre 15 % d'habitude. »
+- « 88 % de nouvelles acheteuses. »
+- « Le pic : 605 € entre 21h et 21h30. Après 22h30, moins de 100 € par demi-heure. »
+- « 12 pièces vendues sans prix d'achat : ta marge est incomplète. »
+
+Seuils et formulations dans un fichier de règles unique, testé. Une rédaction par IA pourra s'ajouter plus tard en option, mais le produit doit être complet sans elle.
+
+---
+
+## 11. Jeux de test et tolérances
+
+- `fixtures/expected/imports.json` : fusion (482 lignes, 354 commandes dont 62 annulées, 104 variantes, 408 lignes de relevé, 11 relevés).
+- `lives.json` : 5 journées de live, hors-live, total.
+- `products.json`, `finance.json`, `stock.json`, `edge_cases.json`.
+- Tolérance : montants au centime près ; taux à 0,01 près ; l'ordre des listes est celui des fichiers attendus.
+- Le script de référence utilise des flottants arrondis à 2 décimales ; le moteur en centimes entiers peut différer d'un centime sur une somme : c'est accepté, pas plus.
+
+---
+
+## 12. Plusieurs canaux
+
+Tout ce qui précède a été établi sur TikTok Shop. Le moteur est construit pour plusieurs canaux : chaque canal a un **adaptateur** qui transforme ses fichiers en un **modèle commun**, et tous les calculs (§4 à §10) s'appliquent au modèle commun.
+
+### 12.1 Modèle commun
+
+Chaque ligne de commande et chaque ligne de règlement porte un champ `channel` (`tiktok_shop`, `whatnot`, …). Clés : `(channel, order_id, listing_key)` pour une ligne de commande. Un adaptateur produit :
+
+| Sortie | TikTok Shop | Whatnot |
+|---|---|---|
+| entrée | fichiers | **API** (`docs/02c`) ; fichier en secours (`docs/02b`) |
+| lignes de commande | export des commandes | `GET /orders` et leurs lignes ; à défaut lignes `Order Earnings` du rapport hebdomadaire |
+| lignes de règlement | export des finances | **rapport financier demandé par l'API** (`docs/02c` §3) : frais réels par transaction ; à défaut le rapport hebdomadaire en fichier |
+| sessions de live | détectées (§3) | fournies : `GET /shows` + chiffres du live |
+| fiches | `sku_id` + référence + titre | `variant_id`, sinon `product_id`, sinon référence (SKU) ou titre normalisé |
+| ce qu'il sait dire | commandes en attente, annulations | commandes en attente, annulations, pourboires, format (enchère, achat immédiat, cadeau), nouvelles clientes et habituées par live, coût saisi par le vendeur |
+
+Quand l'API et un fichier décrivent la même commande Whatnot, l'API fait foi pour la commande, et la source qui porte les frais fait foi pour l'argent. Une même commande n'est jamais comptée deux fois (clé `(channel, order_id, listing_key)` ; correspondance des clés de fiche API ↔ fichier par la référence, à défaut par le titre).
+
+Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending`, `sessions: detected | provided`, `fees: separate_file | same_file | api_report | none`, `ads: manual | from_file`). L'interface s'adapte : pas de ligne « annulations » pour un canal qui ne les connaît pas, pas de « à recevoir » pour un canal qui ne livre que du réglé. Une capacité absente s'affiche « — », jamais 0.
+
+### 12.2 Indicateurs par canal
+
+- Les indicateurs du §4 se calculent sur n'importe quel ensemble : un canal, tous les canaux, un live.
+- **CA produits** = ce que les clientes ont payé pour les articles. TikTok : `SKU Subtotal After Discount`. Whatnot : `Post Coupon Price`.
+- **Total payé** : TikTok `Order Amount` ; Whatnot `Buyer Paid` (taxes comprises quand la plateforme les collecte — à afficher en info-bulle).
+- **Règlement** : TikTok `Total settlement amount` ; Whatnot somme des `Transaction Amount`.
+- **Cascade** (§6.1) : mêmes familles de postes pour tous les canaux — paiement, aides de la plateforme, remboursements, commission, frais de paiement, expédition, taxes sur frais, autres. Un poste propre à un canal va dans sa famille ; un poste inconnu va dans « autres », jamais à la trappe.
+- **Un live** appartient à un seul canal. Deux lives simultanés sur deux canaux sont deux lives.
+- **Nouvelles clientes** : comptées par canal (un pseudo TikTok et un pseudo Whatnot ne se rapprochent pas). Whatnot : on reprend les compteurs du live fournis par la plateforme (`first_time_buyers_count`, `returning_buyers_count`), sans stocker aucun identifiant d'acheteur.
+
+### 12.3 Articles et fiches
+
+- **Article** : ce que le vendeur a en stock. Porte le prix d'achat, le stock, un nom court. Peut avoir des variantes (couleur, taille).
+- **Fiche** : la façon dont un canal connaît l'article. Une fiche est rattachée à zéro ou une variante d'article.
+- Rattachement, dans cet ordre :
+  1. **même référence (SKU)** sur deux canaux, comparée sans casse ni espaces → rattachement automatique ;
+  2. sinon **proposition** : les 3 articles dont le nom ressemble le plus (similarité de trigrammes sur le nom normalisé, seuil 0,45), que l'utilisateur confirme ou refuse ; un refus est mémorisé ;
+  3. sinon **manuel**.
+- Jamais de rattachement automatique sur le nom seul.
+- À la première apparition d'une fiche sans correspondance, un article est créé automatiquement à partir d'elle (une fiche = un article), pour que l'utilisateur n'ait rien à faire s'il ne vend que sur un canal. Fusionner deux articles rattache leurs fiches au même.
+- **Enchères au titre générique** (Whatnot : « Lot 12 », « Enchère mystère ») : pas de rattachement possible. Ordre de repli pour le coût : `Cost of Goods` du fichier s'il est rempli ; sinon un **coût moyen par canal** saisi par l'utilisateur (« en moyenne, une pièce vendue aux enchères me coûte X € ») ; sinon marge incomplète.
+
+### 12.4 Prix de revente et marge d'un article
+
+Pour chaque article et chaque canal, sur les 30 derniers jours de vente (ou depuis le début s'il y a moins de 10 pièces) :
+
+- **Prix de revente** = CA produits / pièces (prix réellement payé, remises déduites). Le prix affiché de la fiche est montré en info-bulle.
+- **Recette nette par pièce** = règlements des lignes de cet article / pièces réglées. Tant qu'aucune pièce n'est réglée : prix de revente × taux de reversement constaté du canal (§6.3), étiqueté « estimé ».
+- **Coût** = prix d'achat (HT ou TTC selon le réglage, converti selon la TVA §6.5).
+- **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = marge / prix de revente.
+
+**Calculateur** (écran Articles, sans vente préalable) : l'utilisateur saisit un prix d'achat et un prix de revente ; le produit affiche, par canal, la marge après les frais du canal, pris dans l'ordre du §12.8 : constatés, sinon saisis par le vendeur. Sans l'un ni l'autre : « marge avant frais de plateforme » et la question du §12.8 — jamais de taux par défaut inventé.
+
+### 12.5 Stock commun
+
+Le stock est porté par la variante d'article. Toute vente sur n'importe quel canal le fait baisser ; une fiche non rattachée ne touche à aucun stock (et l'écran le signale).
+
+### 12.6 TVA et réglage des prix
+
+- `vat_registered` (oui/non), `vat_rate` (20 % par défaut), `purchase_prices_include_vat` (oui/non).
+- Coût retenu : non assujetti → prix TTC (HT × (1 + taux) si saisi HT) ; assujetti → prix HT (TTC / (1 + taux) si saisi TTC).
+- Assujetti : les ventes sont ramenées en hors taxes pour la marge, sauf sur un canal qui collecte et reverse lui-même la TVA (capacité `platform_collects_vat` de l'adaptateur — à établir par pays, à valider avec un comptable).
+
+### 12.7 Ajouter un canal demain
+
+Un adaptateur, sa page de formats (`docs/02x-…`), ses jeux de test avec résultats attendus, son tutoriel d'import (`docs/06`). Aucun changement des règles §4 à §10 ni des écrans.
+
+### 12.8 Frais d'un canal : constatés, sinon saisis
+
+Pour chaque canal, les frais viennent de la première source disponible :
+
+1. **Constatés par commande** — lignes de règlement réelles : export des finances TikTok (`TikTok Shop commission fee`, `Fees`, `Shipping`… : **le taux de TikTok est dans l'export des finances, pas dans l'export des commandes**, qui ne contient aucun frais) ; rapport financier Whatnot obtenu par l'API (`commission_fee`, `processing_fee`, leurs taxes, `seller_shipping_charge`).
+2. **Constatés en moyenne** — pour les commandes pas encore réglées d'un canal qui a un historique : taux de reversement constaté (§6.3).
+3. **Saisis par le vendeur** — quand le canal ne fournit aucun frais (capacité `fees: none`) ou n'a encore aucun règlement connu : TikTok avant le premier import des finances, Whatnot pour un compte sans aucune transaction terminée. Deux réglages par canal :
+   - `manual_fee_rate` : « Sur 100 € vendus, combien la plateforme garde ? » (pourcentage, obligatoire pour activer) ;
+   - `manual_fee_fixed_cents` : frais fixes par commande (facultatif, replié sous « Plus précis »).
+   `frais estimés d'une commande = CA produits × manual_fee_rate + manual_fee_fixed_cents` ; `recette nette estimée = total payé − frais estimés` (hors taxes collectées par la plateforme).
+4. **Rien** — « marge avant frais de plateforme », et une ligne dans « À faire » : « Frais Whatnot : indique ton taux ».
+
+Règles :
+- Une source de rang supérieur remplace toujours les suivantes, commande par commande : dès qu'une commande a ses frais réels, le taux saisi ne lui est plus appliqué.
+- Tout chiffre calculé avec un taux saisi porte la pastille **« taux saisi »** (et le mot « estimé » dans les totaux qui le mélangent à du constaté).
+- Dès qu'il existe au moins 20 commandes à frais constatés sur le canal, l'application compare : si le taux constaté s'écarte de plus de 1 point du taux saisi, elle le signale (« Ton taux réel sur Whatnot est 11,4 %, tu avais indiqué 10 % ») et propose de l'adopter.
+- Le taux saisi ne couvre **que** les frais de plateforme. Remboursements, publicité, emballage restent calculés à part.
+- Aide à la saisie, sans calculatrice : deux champs — « prix de vente d'une commande » et « ce que la plateforme t'a versé pour elle » — remplissent le taux tout seuls.
+- L'application ne propose **aucun taux prérempli** : les barèmes changent selon le pays, la catégorie et les accords du vendeur.

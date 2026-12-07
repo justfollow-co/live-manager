@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Manager — maquette</title>
+<!--
+  MAQUETTE DE RÉFÉRENCE — Live Manager (docs/07-design.md)
+  Fichier autonome : aucune dépendance, données d'exemple fictives et cohérentes (design/maquette-totaux.json).
+  Sert de cible visuelle pour l'application ; ce n'est pas du code à réutiliser tel quel.
+
+  Écarts assumés par rapport aux gabarits du skill dashboard-design :
+  - Téléphone : barre d'onglets fixe en bas (5 entrées, sans défilement) au lieu d'un bouton « Menu » :
+    le produit est pensé « téléphone d'abord » et n'a que cinq écrans.
+  - Les tutoriels de l'écran Importer et l'écran de démarrage contiennent des phrases : ce sont des
+    contenus d'instruction, pas des écrans de chiffres (docs/01 §4, principe 3).
+  - Une troisième teinte (violet) existe pour une troisième entité : le canal Whatnot.
+-->
+<style>
+:root{
+  --page:#f8f8f6;--card:#ffffff;--soft:#f1f1ef;--side:#f3f3f1;
+  --ink:#17171a;--ink2:#48484d;--muted:#66666d;
+  --line:rgb(0 0 0/.075);--line2:rgb(0 0 0/.14);
+  --accent:#3e63dd;--on-accent:#fff;--wn:#8e4ec6;
+  --money:#0f7f57;--up:#0f7f57;--down:#d23f45;--warn:#c98a00;--warn-ink:#7a5300;
+  --tip:#1f2530;--live:#12a150;
+  --hero:#0d5c41;--hero-ink:#ffffff;--hero-sub:rgb(255 255 255/.74);--hero-chip:rgb(255 255 255/.14);
+  --shadow-card:0 1px 2px rgb(0 0 0/.04),0 1px 1px rgb(0 0 0/.02);
+  --shadow-pop:0 12px 32px -8px rgb(0 0 0/.18),0 0 0 1px rgb(0 0 0/.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --page:#0b0b0d;--card:#141417;--soft:#1c1c20;--side:#101013;
+  --ink:#f3f3f5;--ink2:#c4c4ca;--muted:#8c8c95;
+  --line:rgb(255 255 255/.08);--line2:rgb(255 255 255/.16);
+  --accent:#7b96ff;--on-accent:#0b0b0d;--wn:#b98cf0;
+  --money:#34c48b;--up:#34c48b;--down:#ff6b70;--warn:#f6b100;--warn-ink:#f6b100;
+  --tip:#2a3548;--live:#34c48b;
+  --hero:#0f3a2c;--hero-ink:#eafff6;--hero-sub:rgb(234 255 246/.7);--hero-chip:rgb(255 255 255/.1);
+  --shadow-card:none;--shadow-pop:0 12px 32px -8px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.08);
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --page:#0b0b0d;--card:#141417;--soft:#1c1c20;--side:#101013;
+  --ink:#f3f3f5;--ink2:#c4c4ca;--muted:#8c8c95;
+  --line:rgb(255 255 255/.08);--line2:rgb(255 255 255/.16);
+  --accent:#7b96ff;--on-accent:#0b0b0d;--wn:#b98cf0;
+  --money:#34c48b;--up:#34c48b;--down:#ff6b70;--warn:#f6b100;--warn-ink:#f6b100;
+  --tip:#2a3548;--live:#34c48b;
+  --hero:#0f3a2c;--hero-ink:#eafff6;--hero-sub:rgb(234 255 246/.7);--hero-chip:rgb(255 255 255/.1);
+  --shadow-card:none;--shadow-pop:0 12px 32px -8px rgb(0 0 0/.6),0 0 0 1px rgb(255 255 255/.08);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1,"cv11" 1}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+svg{display:block}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* ---------- gabarit */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 8px;font-weight:600;letter-spacing:-.01em;font-size:15px}
+.mark{width:26px;height:26px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:var(--page)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:10px;color:var(--ink2);width:100%;text-align:left}
+.nav button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.nav button[aria-current="page"]{background:var(--card);color:var(--ink);font-weight:500;box-shadow:var(--shadow-card),0 0 0 1px var(--line)}
+.nav .badge{margin-left:auto}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.shop{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px}
+.avatar{width:28px;height:28px;border-radius:9px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px}
+.shop small{display:block;color:var(--muted);font-size:12px}
+.ghost{height:32px;padding:0 10px;border-radius:9px;color:var(--ink2);display:flex;align-items:center;gap:8px;font-size:13px}
+.ghost:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+main{padding:22px 28px 60px;min-width:0}
+.wrap{max-width:1240px;margin:0 auto}
+@media (min-width:112.5rem){.wrap{max-width:1640px}}
+@media (min-width:137.5rem){.wrap{max-width:2100px;margin-left:0}}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0}
+.top .sp{flex:1}
+.pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{height:34px;padding:0 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow-card);display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);white-space:nowrap}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--live)}
+.seg{display:inline-flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;min-width:0}
+.seg button{height:28px;padding:0 12px;border-radius:999px;font-size:13px;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-width:0}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:500;box-shadow:var(--shadow-card),0 0 0 1px var(--line)}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--c);flex:none}
+.c-tiktok{--c:var(--accent)}.c-whatnot{--c:var(--wn)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;background:var(--soft);color:var(--ink2);white-space:nowrap}
+.chip.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn-ink);font-weight:500}
+.chip.down{background:color-mix(in srgb,var(--down) 14%,transparent);color:var(--down);font-weight:500}
+.chip.ok{background:color-mix(in srgb,var(--money) 13%,transparent);color:var(--money)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--warn) 24%,transparent);color:var(--warn-ink);font-size:12px;font-weight:600;display:inline-grid;place-items:center}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-card);min-width:0}
+.card-h{display:flex;align-items:flex-start;gap:12px;padding:18px 20px 0}
+.card-h h2{font-size:15px;font-weight:600;margin:0;letter-spacing:-.01em}
+.card-h .sp{flex:1}
+.card-b{padding:14px 20px 18px}
+.lbl{color:var(--muted);font-size:13px}
+.big{font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.15}
+.grid{display:grid;gap:16px}
+.row-kpi{grid-template-columns:minmax(260px,.9fr) minmax(0,3fr)}
+.row-7-5{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.btn{height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--ink);color:var(--page);border-color:transparent}
+.btn.pri:hover{opacity:.9;background:var(--ink)}
+.btn.sm{height:28px;padding:0 10px;border-radius:9px}
+.hide{display:none!important}
+
+/* ---------- chiffres clés */
+.hero{background:var(--hero);color:var(--hero-ink);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;min-height:148px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgb(255 255 255/.12),transparent)}
+.hero .lbl{color:var(--hero-sub);display:flex;align-items:center;gap:8px}
+.hero .val{font-size:38px;font-weight:600;letter-spacing:-.035em;line-height:1.1;margin-top:auto}
+.hero .foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero .chip{background:var(--hero-chip);color:var(--hero-ink)}
+.hero.neg{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tile{padding:16px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-width:0}
+.tile:last-child{border-right:0}
+.tile .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .lbl[data-tip]{text-decoration:underline dotted color-mix(in srgb,var(--muted) 55%,transparent);text-underline-offset:4px}
+.tile > :last-child{align-self:flex-start;min-height:22px}
+.ico{width:24px;height:24px;border-radius:8px;background:var(--soft);color:var(--ink2);display:grid;place-items:center;flex:none}
+.tile .val{font-size:26px;font-weight:600;letter-spacing:-.03em;margin-top:auto;white-space:nowrap}
+.delta{font-size:12px;font-weight:500;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.delta.up{color:var(--up)}.delta.down{color:var(--down)}.delta.flat{color:var(--muted)}
+.delta i{font-style:normal;color:var(--muted);font-weight:400}
+.hero .delta.up,.hero .delta i{color:var(--hero-ink)}.hero .delta i{opacity:.72}
+
+/* ---------- à faire */
+.todo{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}
+.todo-i{padding:12px 16px 14px;border-right:1px solid var(--line);display:flex;align-items:center;gap:12px;min-width:0;text-align:left;border-radius:0}
+.todo-i:last-child{border-right:0}
+.todo-i:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.todo-i .n{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--warn-ink);white-space:nowrap}
+.todo-i .t{min-width:0;flex:1;font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.todo-i .t small{display:block;color:var(--accent);font-size:12px;font-weight:500}
+.todo-i svg{color:var(--muted);flex:none}
+.todo-h{display:flex;align-items:center;gap:8px;padding:12px 16px 0;font-size:13px;color:var(--ink2);font-weight:500}
+
+/* ---------- barres */
+.chart{position:relative;height:230px;margin-top:8px;padding-left:34px}
+.chart .yl{position:absolute;left:0;right:0;border-top:1px solid var(--line);height:0}
+.chart .yl span{position:absolute;left:0;top:-8px;font-size:11px;color:var(--muted);background:var(--card);padding-right:6px}
+.bars{position:absolute;left:34px;right:0;top:0;bottom:22px;display:flex;align-items:flex-end;gap:4px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative;min-width:0;border-radius:6px}
+.col:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.col .s{width:min(100%,56px);margin-left:auto;margin-right:auto;background:color-mix(in srgb,var(--c) 22%,transparent);border-top:3px solid var(--c);border-radius:4px 4px 0 0;min-height:0}
+.col .s + .s{border-radius:0;margin-top:2px}
+.col{align-items:stretch}
+.col:hover .s,.col.lit .s{background:color-mix(in srgb,var(--c) 55%,transparent)}
+.col.today .s{background:transparent;border:1.5px dashed var(--c);border-bottom:0}
+.col .ld{position:absolute;bottom:-9px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink2)}
+.xl{position:absolute;left:34px;right:0;bottom:-6px;height:16px;font-size:11px;color:var(--muted)}
+.xl span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .ldot{width:4px;height:4px;border-radius:50%;background:var(--ink2)}
+
+/* ---------- cascade */
+.wf{display:grid;grid-template-columns:max-content minmax(60px,1fr) max-content;column-gap:14px;align-items:center;grid-auto-flow:row dense;font-size:13px}
+.wf-r{display:contents}
+.wf-r > *{min-height:42px;display:flex;align-items:center}
+.wf-r .nm{grid-column:1;color:var(--ink2);white-space:nowrap;gap:8px}
+.wf-r .am{grid-column:3;justify-content:flex-end;white-space:nowrap}
+.wf-r .am small{color:var(--muted);font-size:12px;margin-left:8px;display:inline-block;min-width:46px;text-align:right}
+.wf-r .trk{grid-column:2}
+.wf-r .trk span{display:block;flex:1;height:14px;border-radius:5px;position:relative;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.wf-r .fl{position:absolute;top:0;bottom:0;border-radius:5px}
+.wf-r .fl.level{background:color-mix(in srgb,var(--ink) 26%,transparent)}
+.wf-r .fl.move{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--ink) 38%,transparent) 0 2px,transparent 2px 5px),color-mix(in srgb,var(--ink) 8%,transparent)}
+.wf-r .fl.res{background:var(--money)}
+.wf-sep{grid-column:1/-1;border-top:1px solid var(--line);margin:6px 0}
+.wf-r.end .nm,.wf-r.end .am{color:var(--ink);font-weight:600}
+
+/* ---------- tableaux */
+.tbl{width:100%;font-size:13px}
+.tr{display:grid;align-items:center;gap:12px;padding:0 20px;min-height:46px;border-top:1px solid var(--line);position:relative}
+.tr.h{min-height:34px;color:var(--muted);font-size:12px;border-top:0}
+.tr:not(.h):hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.tr .r{text-align:right;white-space:nowrap}
+.tr .nm{min-width:0}
+.tr .nm b{font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .nm small{color:var(--muted);font-size:12px;display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.lives-g{grid-template-columns:minmax(0,2.2fr) .7fr .8fr .9fr 1.25fr .9fr .9fr}
+.mini{display:inline-block;width:46px;height:4px;border-radius:2px;background:var(--line);margin-left:8px;vertical-align:middle;position:relative;overflow:hidden}
+.mini i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--ink) 34%,transparent);border-radius:2px}
+.mini.warn i{background:var(--warn)}
+.rank .tr{grid-template-columns:minmax(0,1fr) auto auto;min-height:48px;padding-bottom:4px}
+.rank .tr.h{min-height:34px;padding-bottom:0}
+.rank .bar{position:absolute;left:20px;right:20px;bottom:5px;height:3px;border-radius:2px;background:var(--line)}
+.rank .bar i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:color-mix(in srgb,var(--c) 75%,transparent)}
+.rank .sh{color:var(--muted);width:48px;text-align:right}
+.muted{color:var(--muted)}
+.clickable{cursor:pointer}
+
+/* ---------- lives : liste et détail */
+.ld-grid{grid-template-columns:minmax(300px,4fr) minmax(0,8fr);align-items:start}
+.lv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 16px;border-top:1px solid var(--line);width:100%;text-align:left}
+.lv:first-child{border-top:0}
+.lv:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.lv[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);border-radius:12px;border-top-color:transparent}
+.lv b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv small{color:var(--muted);font-size:12px;display:flex;gap:6px;align-items:center}
+.lv .r{text-align:right;white-space:nowrap}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 0}
+.six > div{padding:12px 14px;border-right:1px solid var(--line);min-width:0}
+.six > div:last-child{border-right:0}
+.six .v{font-size:20px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.two > div{padding:16px 20px;min-width:0}
+.two > div + div{border-left:1px solid var(--line)}
+.h3{font-size:13px;font-weight:600;margin:0 0 10px}
+.items .tr{grid-template-columns:minmax(0,1fr) auto auto auto;padding:0;min-height:38px}
+.share{height:10px;border-radius:5px;display:flex;gap:2px;overflow:hidden}
+.share i{display:block;height:100%;border-radius:3px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:5px 0}
+.kv > span:first-child{color:var(--ink2);display:flex;gap:8px;align-items:center}
+
+/* ---------- articles */
+.art-g{grid-template-columns:minmax(0,2.1fr) 104px minmax(0,1.5fr) minmax(0,1.5fr) .6fr 76px}
+.in{height:32px;width:100%;border-radius:9px;border:1px solid var(--line2);background:var(--card);padding:0 10px;text-align:right;font-variant-numeric:tabular-nums}
+.in::placeholder{color:var(--muted)}
+.in.need{border-color:color-mix(in srgb,var(--warn) 70%,transparent);background:color-mix(in srgb,var(--warn) 8%,transparent)}
+.in:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pm{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.pm small{font-size:12px;color:var(--muted)}
+.pm .mg{font-weight:500}
+.match{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px}
+.match .pair{display:flex;align-items:center;gap:10px;flex:1;min-width:240px}
+.match .box{flex:1;min-width:0;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.match .box b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match .box small{color:var(--muted);font-size:12px;display:flex;gap:6px;align-items:center}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.res{border-radius:14px;background:var(--soft);padding:12px 14px}
+.res .v{font-size:22px;font-weight:600;letter-spacing:-.02em}
+
+.art-wrap{grid-template-columns:minmax(0,8.4fr) minmax(250px,3.6fr);align-items:start}
+.p100{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}
+.back{display:none}
+/* ---------- argent */
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.four .tile:last-child{border-right:0}
+
+/* ---------- importer */
+.drop{border:1.5px dashed var(--line2);border-radius:18px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;background:color-mix(in srgb,var(--accent) 3%,transparent)}
+.drop b{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.file{padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-card);min-width:0}
+.file[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 6%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.file b{font-weight:500}
+.file small{color:var(--muted);font-size:12px;display:flex;gap:6px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;counter-reset:s}
+.step{display:flex;flex-direction:column;gap:8px;min-width:0}
+.step .shot{aspect-ratio:16/10;border-radius:12px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--ink) 5%,transparent) 0 8px,transparent 8px 16px),var(--soft);display:grid;place-items:center;color:var(--muted);font-size:12px;border:1px solid var(--line)}
+.step b{font-weight:600;display:flex;gap:8px;align-items:baseline}
+.step b::before{counter-increment:s;content:counter(s);width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--page);font-size:12px;display:inline-grid;place-items:center;flex:none}
+.step p{margin:0;color:var(--ink2);font-size:13px}
+.step.key .shot{border-color:color-mix(in srgb,var(--warn) 60%,transparent)}
+.good{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:13px;margin-top:14px}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card);border:1px solid var(--line);padding:2px 7px;border-radius:7px}
+.cov{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 12px;align-items:center;font-size:13px}
+.cov .cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px}
+.cov .cells i{height:18px;border-radius:4px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.cov .cells i.full{background:color-mix(in srgb,var(--c) 30%,transparent)}
+.cov .cells i.part{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--c) 55%,transparent) 0 2px,transparent 2px 5px),color-mix(in srgb,var(--c) 10%,transparent)}
+.cov .cells i.miss{background:color-mix(in srgb,var(--warn) 34%,transparent)}
+
+/* ---------- démarrage */
+.ob{position:fixed;inset:0;background:var(--page);z-index:50;display:grid;place-items:center;padding:20px;overflow:auto}
+.ob-c{width:min(520px,100%);display:flex;flex-direction:column;gap:22px}
+.ob h2{font-size:28px;letter-spacing:-.03em;font-weight:600;margin:0;line-height:1.15}
+.ob p{margin:0;color:var(--ink2)}
+.ob .dots{display:flex;gap:6px}
+.ob .dots i{width:28px;height:4px;border-radius:2px;background:var(--line2)}
+.ob .dots i.on{background:var(--ink)}
+.ob .big-in{height:56px;border-radius:16px;border:1px solid var(--line2);background:var(--card);padding:0 18px;font-size:18px;width:100%}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice button{padding:18px;border-radius:18px;border:1px solid var(--line2);background:var(--card);text-align:left;display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:500;min-height:84px}
+.choice button small{font-size:12px;color:var(--muted);font-weight:400}
+.choice button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 7%,var(--card));box-shadow:0 0 0 2px var(--accent);border-color:transparent}
+.ob .btn.pri{height:52px;border-radius:16px;font-size:16px;justify-content:center}
+.ob-foot{display:flex;gap:10px;align-items:center}
+.ob-foot .btn.pri{flex:1}
+
+/* ---------- info-bulle */
+#tip{position:fixed;z-index:80;pointer-events:none;background:var(--tip);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.4;max-width:260px;box-shadow:var(--shadow-pop);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-size:17px;font-weight:600;letter-spacing:-.02em}
+#tip small{opacity:.72;display:block}
+#tip .l{display:flex;justify-content:space-between;gap:16px}
+[data-tip]{cursor:default}
+button[data-tip],.clickable[data-tip]{cursor:pointer}
+.i{width:15px;height:15px;border-radius:50%;border:1px solid currentColor;opacity:.55;font-size:10px;display:inline-grid;place-items:center;font-weight:600;flex:none}
+
+/* ---------- menu de période */
+.menu{position:absolute;z-index:40;top:40px;right:0;background:var(--card);border-radius:14px;box-shadow:var(--shadow-pop);padding:6px;min-width:190px}
+.menu button{display:flex;width:100%;height:34px;align-items:center;justify-content:space-between;padding:0 10px;border-radius:9px;font-size:13px}
+.menu button:hover{background:var(--soft)}
+.menu button[disabled]{color:var(--muted);cursor:default}
+.menu button[disabled]:hover{background:none}
+.rel{position:relative}
+
+/* ---------- téléphone */
+.tabbar{display:none}
+.ph{display:none}
+@media (max-width:1100px){
+  .row-kpi{grid-template-columns:1fr}
+  .row-7-5,.ld-grid,.art-wrap{grid-template-columns:1fr}
+  .ld-grid.open .lv-list{display:none}
+  .ld-grid:not(.open) #live-detail{display:none}
+  .back{display:inline-flex}
+  .todo{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .todo-i{border-top:1px solid var(--line);margin-top:10px}
+  .todo-h + .todo .todo-i{margin-top:10px}
+  .files{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  main{padding:14px 16px 96px}
+  .top{gap:10px;margin-bottom:14px}
+  .top h1{font-size:20px}
+  .top .sp{display:none}
+  .pills{width:100%}
+  .pills .seg{flex:1}.pills .seg button{flex:1;justify-content:center;padding:0 6px}
+  .pill.upd,.pill .lg{display:none}
+  .pills{flex-wrap:nowrap}
+  .strip,.four{grid-template-columns:1fr 1fr}
+  .strip .tile,.four .tile{border-top:1px solid var(--line)}
+  .strip .tile:nth-child(-n+2),.four .tile:nth-child(-n+2){border-top:0}
+  .strip .tile:nth-child(2n),.four .tile:nth-child(2n){border-right:0}
+  .strip .tile:last-child:nth-child(odd){grid-column:1/-1}
+  .tile .val{font-size:22px}
+  .hero .val{font-size:34px}
+  .todo{grid-template-columns:1fr}
+  .todo-i{border-right:0;margin-top:0;padding:11px 16px}
+  .todo-h{padding-bottom:10px}
+  .chart{height:190px}
+  .bars{gap:2px}
+  .wf{grid-template-columns:minmax(0,1fr) max-content;grid-auto-flow:row}
+  .wf-r > *{min-height:30px}
+  .wf-r .am{grid-column:2}
+  .wf-r .trk{grid-column:1/-1;min-height:12px;margin-bottom:8px}
+  .wf-r .trk span{height:8px}
+  .tr{padding:0 16px}
+  .card-h{padding:16px 16px 0}.card-b{padding:12px 16px 16px}
+  .lives-g{grid-template-columns:minmax(0,1fr) auto}
+  .lives-g > :not(.nm):not(.keep){display:none}
+  .tr.h.lives-g{display:none}
+  .ph{display:inline}
+  .rank .bar{left:16px;right:16px}
+  .six{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .six > div:nth-child(3n){border-right:0}
+  .six > div:nth-child(n+4){border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  .two > div{padding:14px 16px}
+  .two > div + div{border-left:0;border-top:1px solid var(--line)}
+  .art-g{grid-template-columns:minmax(0,1fr) 76px 58px;row-gap:2px;padding-top:10px;padding-bottom:10px}
+  .art-g > .ch,.art-g > .sold{display:none}
+  .tr.h.art-g > .ch{display:none}
+  .files{grid-template-columns:1fr 1fr}
+  .cov{grid-template-columns:1fr}
+  .p100{grid-template-columns:1fr}
+  #art-filters{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;width:100%}
+  #art-filters button{justify-content:center;border-radius:13px}
+  .art-imp,.chip.nw{display:none}
+  .match .pair{flex-direction:column;align-items:stretch;gap:6px}
+  .match .pair > svg{transform:rotate(90deg);align-self:center}
+  #tuto .card-h{flex-wrap:wrap}
+  .in{padding:0 8px}
+  .match .pair{min-width:100%}
+  .match .btn{flex:1;justify-content:center}
+  .steps{grid-template-columns:1fr}
+  .step{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:start}
+  .step .shot{grid-row:1/span 2;font-size:11px}
+  .step p{grid-column:2}
+  .calc{grid-template-columns:1fr 1fr}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:6px 0;border-radius:10px;position:relative}
+  .tabbar button[aria-current="page"]{color:var(--ink);font-weight:500}
+  .tabbar .badge{position:absolute;top:0;right:50%;margin-right:-22px;min-width:16px;height:16px;font-size:10px;padding:0 4px}
+  .choice{grid-template-columns:1fr}
+  .ob h2{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="mark"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span>Live Manager</div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <button class="ghost" id="ob-open"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.2l2 1.3"/></svg>Revoir le démarrage</button>
+      <button class="ghost" id="theme"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg><span>Thème</span></button>
+      <div class="shop"><span class="avatar">B</span><div><span id="shop-name">Boutique Démo</span><small>Réglages</small></div></div>
+    </div>
+  </aside>
+  <main><div class="wrap">
+    <header class="top">
+      <h1 id="title">Accueil</h1>
+      <span class="chip" data-tip="Chiffres fictifs, cohérents entre eux, pour montrer les écrans.">Données d'exemple</span>
+      <span class="sp"></span>
+      <div class="pills" id="pills">
+        <div class="seg" id="chan" role="group" aria-label="Canal"></div>
+        <div class="rel" id="period-w"><button class="pill" id="period"><span class="lg">30 derniers jours</span><span class="ph">30 jours</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 3.5 5 6.5l3-3"/></svg></button></div>
+        <span class="pill upd" data-tip="Dernier fichier déposé : commandes TikTok, 5 déc. à 23 h 40."><i class="dot"></i>À jour au 5 déc.</span>
+      </div>
+    </header>
+    <div id="view"></div>
+  </div></main>
+</div>
+<nav class="tabbar" id="tabbar"></nav>
+<div id="tip" role="tooltip"></div>
+<div id="ob" class="ob hide"></div>
+
+<script>
+const D = {"period":{"start":"2026-11-08","end":"2026-12-07","today":"2026-12-07","label":"30 derniers jours"},"shop":"Boutique Démo","channels":{"tiktok":{"label":"TikTok Shop","short":"TikTok","rate":81.8,"fee_lines":[["Commission",980],["Étiquettes d'envoi",640],["Promotions",290],["Autres",110]],"offlive_paid":1420,"offlive_orders":52,"offlive_result":570,"avg_per_hour":588},"whatnot":{"label":"Whatnot","short":"Whatnot","rate":83.9,"fee_lines":[["Commission",250],["Frais de paiement",110],["Taxes sur les frais",15]],"offlive_paid":0,"offlive_orders":0,"offlive_result":0,"avg_per_hour":376}},"totals":{"all":{"paid":28100,"orders":930,"hours":49.0,"live_paid":26680,"refunds":2640,"fees":2395,"net":23065,"received":18247,"pending":4818,"cogs":9870,"ads":1180,"packaging":465,"result":11550,"pieces":1447,"product_sales":26950,"basket":30.22,"per_hour":544,"prev":{"paid":24310,"orders":842,"result":9420,"basket":28.87,"per_hour":576},"delta":{"paid":15.6,"orders":10.5,"result":22.6,"basket":4.7,"per_hour":-5.6}},"tiktok":{"paid":24338,"orders":790,"hours":39.0,"live_paid":22918,"refunds":2410,"fees":2020,"net":19908,"received":15090,"pending":4818,"cogs":8560,"ads":1180,"packaging":395,"result":9773,"pieces":1254,"product_sales":23330,"basket":30.81,"per_hour":588,"prev":{"paid":21480,"orders":728,"result":8120,"basket":29.51,"per_hour":612},"delta":{"paid":13.3,"orders":8.5,"result":20.4,"basket":4.4,"per_hour":-3.9}},"whatnot":{"paid":3762,"orders":140,"hours":10.0,"live_paid":3762,"refunds":230,"fees":375,"net":3157,"received":3157,"pending":0,"cogs":1310,"ads":0,"packaging":70,"result":1777,"pieces":193,"product_sales":3620,"basket":26.87,"per_hour":376,"prev":{"paid":2830,"orders":114,"result":1300,"basket":24.82,"per_hour":404},"delta":{"paid":32.9,"orders":22.8,"result":36.7,"basket":8.3,"per_hour":-6.9}}},"daily":[{"date":"2026-11-08","day":"dim","tiktok":1766,"whatnot":0,"o_tiktok":59,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-09","day":"lun","tiktok":31,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-11-10","day":"mar","tiktok":1225,"whatnot":0,"o_tiktok":43,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-11","day":"mer","tiktok":26,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-11-12","day":"jeu","tiktok":2403,"whatnot":0,"o_tiktok":79,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-13","day":"ven","tiktok":31,"whatnot":618,"o_tiktok":1,"o_whatnot":24,"live":["whatnot"]},{"date":"2026-11-14","day":"sam","tiktok":29,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-11-15","day":"dim","tiktok":1957,"whatnot":0,"o_tiktok":66,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-16","day":"lun","tiktok":24,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-11-17","day":"mar","tiktok":874,"whatnot":0,"o_tiktok":31,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-18","day":"mer","tiktok":29,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-11-19","day":"jeu","tiktok":2616,"whatnot":0,"o_tiktok":84,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-20","day":"ven","tiktok":47,"whatnot":874,"o_tiktok":2,"o_whatnot":33,"live":["whatnot"]},{"date":"2026-11-21","day":"sam","tiktok":31,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-11-22","day":"dim","tiktok":3769,"whatnot":0,"o_tiktok":115,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-23","day":"lun","tiktok":52,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]},{"date":"2026-11-24","day":"mar","tiktok":71,"whatnot":0,"o_tiktok":3,"o_whatnot":0,"live":[]},{"date":"2026-11-25","day":"mer","tiktok":93,"whatnot":0,"o_tiktok":3,"o_whatnot":0,"live":[]},{"date":"2026-11-26","day":"jeu","tiktok":57,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]},{"date":"2026-11-27","day":"ven","tiktok":4989,"whatnot":1329,"o_tiktok":151,"o_whatnot":47,"live":["tiktok","whatnot"]},{"date":"2026-11-28","day":"sam","tiktok":47,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]},{"date":"2026-11-29","day":"dim","tiktok":2241,"whatnot":0,"o_tiktok":74,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-11-30","day":"lun","tiktok":57,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]},{"date":"2026-12-01","day":"mar","tiktok":26,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-12-02","day":"mer","tiktok":47,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]},{"date":"2026-12-03","day":"jeu","tiktok":1633,"whatnot":0,"o_tiktok":56,"o_whatnot":0,"live":["tiktok"]},{"date":"2026-12-04","day":"ven","tiktok":29,"whatnot":941,"o_tiktok":1,"o_whatnot":36,"live":["whatnot"]},{"date":"2026-12-05","day":"sam","tiktok":52,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]},{"date":"2026-12-06","day":"dim","tiktok":24,"whatnot":0,"o_tiktok":1,"o_whatnot":0,"live":[]},{"date":"2026-12-07","day":"lun","tiktok":62,"whatnot":0,"o_tiktok":2,"o_whatnot":0,"live":[]}],"lives":[{"id":"t01","date":"2026-11-08","day":"dim","channel":"tiktok","start":"18:30","hours":3.5,"orders":58,"pieces":96,"paid":1742,"name":"Nouveautés d'hiver","cancel_pct":17,"cancel_unknown":false,"pending":false,"per_hour":498,"basket":30.03,"vs_avg":0.85,"result":700,"refunds":172,"fees":145,"net":1425,"slots":[270,231,191,324,226,299,201],"new_buyers":19,"returning":39,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":9,"paid":392,"margin":169},{"name":"Sous-pull à pois","qty":22,"paid":281,"margin":122},{"name":"Écharpe strass","qty":17,"paid":173,"margin":null},{"name":"Robe pull côtelée","qty":4,"paid":131,"margin":54},{"name":"Gants daim","qty":13,"paid":103,"margin":45}]},{"id":"t02","date":"2026-11-10","day":"mar","channel":"tiktok","start":"19:00","hours":3.0,"orders":41,"pieces":66,"paid":1168,"name":"Live du mardi","cancel_pct":15,"cancel_unknown":false,"pending":false,"per_hour":389,"basket":28.49,"vs_avg":0.66,"result":469,"refunds":116,"fees":97,"net":955,"slots":[190,245,163,190,190,190],"new_buyers":16,"returning":25,"top":"Blazer oversize","items":[{"name":"Blazer oversize","qty":10,"paid":389,"margin":null},{"name":"Top dentelle","qty":8,"paid":116,"margin":50},{"name":"Pantalon 7/8 simili","qty":6,"paid":105,"margin":52},{"name":"Cardigan torsadé","qty":4,"paid":89,"margin":9},{"name":"Sous-pull à pois","qty":2,"paid":25,"margin":11}]},{"id":"t03","date":"2026-11-12","day":"jeu","channel":"tiktok","start":"18:00","hours":4.0,"orders":77,"pieces":131,"paid":2356,"name":"Arrivage doudounes","cancel_pct":24,"cancel_unknown":false,"pending":false,"per_hour":589,"basket":30.6,"vs_avg":1.0,"result":946,"refunds":233,"fees":195,"net":1928,"slots":[261,249,238,453,408,328,249,170],"new_buyers":22,"returning":55,"top":"Robe pull côtelée","items":[{"name":"Robe pull côtelée","qty":17,"paid":497,"margin":229},{"name":"Ensemble satiné","qty":13,"paid":465,"margin":189},{"name":"Jupe simili noire","qty":10,"paid":199,"margin":91},{"name":"Pull col V écru","qty":7,"paid":166,"margin":80},{"name":"Blazer oversize","qty":3,"paid":133,"margin":null}]},{"id":"w01","date":"2026-11-13","day":"ven","channel":"whatnot","start":"20:00","hours":2.0,"orders":24,"pieces":31,"paid":618,"name":"Enchères du vendredi","cancel_pct":null,"cancel_unknown":false,"pending":false,"per_hour":309,"basket":25.75,"vs_avg":0.82,"result":292,"refunds":38,"fees":62,"net":518,"slots":[160,213,128,117],"new_buyers":8,"returning":16,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":4,"paid":176,"margin":92},{"name":"Robe pull côtelée","qty":3,"paid":92,"margin":48},{"name":"Jupe simili noire","qty":2,"paid":48,"margin":23},{"name":"Pull col V écru","qty":1,"paid":37,"margin":13},{"name":"Blazer oversize","qty":1,"paid":30,"margin":null}]},{"id":"t04","date":"2026-11-15","day":"dim","channel":"tiktok","start":"17:30","hours":3.5,"orders":64,"pieces":104,"paid":1905,"name":"Dimanche cocooning","cancel_pct":16,"cancel_unknown":false,"pending":false,"per_hour":544,"basket":29.77,"vs_avg":0.93,"result":765,"refunds":189,"fees":158,"net":1558,"slots":[190,302,218,330,374,223,268],"new_buyers":24,"returning":40,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":10,"paid":428,"margin":187},{"name":"Sous-pull à pois","qty":24,"paid":308,"margin":133},{"name":"Écharpe strass","qty":19,"paid":189,"margin":null},{"name":"Robe pull côtelée","qty":5,"paid":143,"margin":67},{"name":"Gants daim","qty":14,"paid":113,"margin":48}]},{"id":"t05","date":"2026-11-17","day":"mar","channel":"tiktok","start":"19:30","hours":2.5,"orders":29,"pieces":44,"paid":812,"name":"Live du mardi","cancel_pct":19,"cancel_unknown":false,"pending":false,"per_hour":325,"basket":28.0,"vs_avg":0.55,"result":326,"refunds":80,"fees":67,"net":665,"slots":[132,170,208,170,132],"new_buyers":13,"returning":16,"top":"Blazer oversize","items":[{"name":"Blazer oversize","qty":7,"paid":270,"margin":null},{"name":"Top dentelle","qty":5,"paid":81,"margin":31},{"name":"Pantalon 7/8 simili","qty":4,"paid":73,"margin":35},{"name":"Cardigan torsadé","qty":3,"paid":62,"margin":7},{"name":"Sous-pull à pois","qty":1,"paid":17,"margin":6}]},{"id":"t06","date":"2026-11-19","day":"jeu","channel":"tiktok","start":"18:00","hours":4.0,"orders":83,"pieces":142,"paid":2590,"name":"Avant-première","cancel_pct":14,"cancel_unknown":false,"pending":false,"per_hour":648,"basket":31.2,"vs_avg":1.1,"result":1040,"refunds":256,"fees":215,"net":2119,"slots":[365,306,247,424,330,435,306,177],"new_buyers":28,"returning":55,"top":"Robe pull côtelée","items":[{"name":"Robe pull côtelée","qty":18,"paid":547,"margin":242},{"name":"Ensemble satiné","qty":15,"paid":511,"margin":218},{"name":"Jupe simili noire","qty":11,"paid":219,"margin":100},{"name":"Pull col V écru","qty":7,"paid":182,"margin":80},{"name":"Blazer oversize","qty":4,"paid":146,"margin":null}]},{"id":"w02","date":"2026-11-20","day":"ven","channel":"whatnot","start":"20:00","hours":2.5,"orders":33,"pieces":45,"paid":874,"name":"Enchères du vendredi","cancel_pct":null,"cancel_unknown":false,"pending":false,"per_hour":350,"basket":26.48,"vs_avg":0.93,"result":413,"refunds":53,"fees":87,"net":734,"slots":[151,156,161,230,176],"new_buyers":14,"returning":19,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":5,"paid":249,"margin":116},{"name":"Robe pull côtelée","qty":4,"paid":130,"margin":63},{"name":"Jupe simili noire","qty":3,"paid":67,"margin":34},{"name":"Pull col V écru","qty":2,"paid":53,"margin":26},{"name":"Blazer oversize","qty":1,"paid":42,"margin":null}]},{"id":"t07","date":"2026-11-22","day":"dim","channel":"tiktok","start":"16:00","hours":5.0,"orders":112,"pieces":201,"paid":3684,"name":"Semaine Black Friday","cancel_pct":18,"cancel_unknown":false,"pending":false,"per_hour":737,"basket":32.89,"vs_avg":1.25,"result":1479,"refunds":365,"fees":306,"net":3013,"slots":[358,444,260,347,433,488,509,260,282,303],"new_buyers":47,"returning":65,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":18,"paid":829,"margin":337},{"name":"Sous-pull à pois","qty":46,"paid":595,"margin":255},{"name":"Écharpe strass","qty":37,"paid":365,"margin":null},{"name":"Robe pull côtelée","qty":9,"paid":276,"margin":121},{"name":"Gants daim","qty":28,"paid":219,"margin":97}]},{"id":"t08","date":"2026-11-27","day":"ven","channel":"tiktok","start":"15:00","hours":6.0,"orders":148,"pieces":263,"paid":4911,"name":"Black Friday","cancel_pct":16,"cancel_unknown":false,"pending":false,"per_hour":818,"basket":33.18,"vs_avg":1.39,"result":1972,"refunds":486,"fees":408,"net":4017,"slots":[338,307,276,553,522,491,430,338,552,460,368,276],"new_buyers":46,"returning":102,"top":"Blazer oversize","items":[{"name":"Blazer oversize","qty":41,"paid":1635,"margin":null},{"name":"Top dentelle","qty":33,"paid":488,"margin":204},{"name":"Pantalon 7/8 simili","qty":25,"paid":440,"margin":216},{"name":"Cardigan torsadé","qty":16,"paid":375,"margin":36},{"name":"Sous-pull à pois","qty":8,"paid":106,"margin":44}]},{"id":"w03","date":"2026-11-27","day":"ven","channel":"whatnot","start":"19:30","hours":3.0,"orders":47,"pieces":68,"paid":1329,"name":"Black Friday","cancel_pct":null,"cancel_unknown":false,"pending":false,"per_hour":443,"basket":28.28,"vs_avg":1.18,"result":628,"refunds":81,"fees":132,"net":1116,"slots":[162,259,195,259,292,162],"new_buyers":15,"returning":32,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":8,"paid":378,"margin":185},{"name":"Robe pull côtelée","qty":6,"paid":198,"margin":95},{"name":"Jupe simili noire","qty":5,"paid":102,"margin":56},{"name":"Pull col V écru","qty":3,"paid":80,"margin":38},{"name":"Blazer oversize","qty":2,"paid":65,"margin":null}]},{"id":"t09","date":"2026-11-29","day":"dim","channel":"tiktok","start":"17:00","hours":4.0,"orders":71,"pieces":118,"paid":2148,"name":"Dernière chance","cancel_pct":null,"cancel_unknown":true,"pending":true,"per_hour":537,"basket":30.25,"vs_avg":0.91,"result":863,"refunds":213,"fees":178,"net":1757,"slots":[193,304,213,324,405,253,304,152],"new_buyers":28,"returning":43,"top":"Robe pull côtelée","items":[{"name":"Robe pull côtelée","qty":15,"paid":454,"margin":202},{"name":"Ensemble satiné","qty":12,"paid":424,"margin":175},{"name":"Jupe simili noire","qty":9,"paid":181,"margin":82},{"name":"Pull col V écru","qty":6,"paid":151,"margin":68},{"name":"Blazer oversize","qty":3,"paid":121,"margin":null}]},{"id":"t10","date":"2026-12-03","day":"jeu","channel":"tiktok","start":"18:30","hours":3.5,"orders":55,"pieces":89,"paid":1602,"name":"Idées cadeaux","cancel_pct":null,"cancel_unknown":true,"pending":true,"per_hour":458,"basket":29.13,"vs_avg":0.78,"result":643,"refunds":159,"fees":133,"net":1310,"slots":[212,270,173,230,235,239,243],"new_buyers":21,"returning":34,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":10,"paid":434,"margin":187},{"name":"Robe pull côtelée","qty":8,"paid":231,"margin":108},{"name":"Ensemble satiné","qty":6,"paid":203,"margin":87},{"name":"Jupe simili noire","qty":4,"paid":77,"margin":36},{"name":"Pull col V écru","qty":2,"paid":48,"margin":23}]},{"id":"w04","date":"2026-12-04","day":"ven","channel":"whatnot","start":"20:00","hours":2.5,"orders":36,"pieces":49,"paid":941,"name":"Enchères du vendredi","cancel_pct":null,"cancel_unknown":false,"pending":false,"per_hour":376,"basket":26.14,"vs_avg":1.0,"result":444,"refunds":58,"fees":94,"net":789,"slots":[153,197,241,197,153],"new_buyers":14,"returning":22,"top":"Doudoune matelassée","items":[{"name":"Doudoune matelassée","qty":5,"paid":268,"margin":116},{"name":"Robe pull côtelée","qty":4,"paid":140,"margin":63},{"name":"Jupe simili noire","qty":3,"paid":72,"margin":34},{"name":"Pull col V écru","qty":2,"paid":57,"margin":26},{"name":"Blazer oversize","qty":1,"paid":46,"margin":null}]}],"articles":[{"name":"Doudoune matelassée","cost":18.0,"stock":9,"new":false,"tiktok":{"price":44.9,"sold":84,"margin":{"eur":18.73,"pct":42}},"whatnot":{"price":49.0,"sold":12,"margin":{"eur":23.12,"pct":47}},"sales":4360,"sales_tiktok":3772,"sales_whatnot":588,"sold":96,"low":false},{"name":"Robe pull côtelée","cost":11.0,"stock":23,"new":false,"tiktok":{"price":29.9,"sold":112,"margin":{"eur":13.46,"pct":45}},"whatnot":{"price":32.0,"sold":18,"margin":{"eur":15.85,"pct":50}},"sales":3925,"sales_tiktok":3349,"sales_whatnot":576,"sold":130,"low":false},{"name":"Ensemble satiné","cost":14.0,"stock":2,"new":true,"tiktok":{"price":34.9,"sold":76,"margin":{"eur":14.55,"pct":42}},"whatnot":null,"sales":2652,"sales_tiktok":2652,"sales_whatnot":0,"sold":76,"low":true},{"name":"Jupe simili noire","cost":7.2,"stock":40,"new":false,"tiktok":{"price":19.9,"sold":131,"margin":{"eur":9.08,"pct":46}},"whatnot":{"price":22.0,"sold":21,"margin":{"eur":11.26,"pct":51}},"sales":3069,"sales_tiktok":2607,"sales_whatnot":462,"sold":152,"low":false},{"name":"Pull col V écru","cost":9.0,"stock":3,"new":false,"tiktok":{"price":24.9,"sold":88,"margin":{"eur":11.37,"pct":46}},"whatnot":{"price":26.0,"sold":9,"margin":{"eur":12.82,"pct":49}},"sales":2425,"sales_tiktok":2191,"sales_whatnot":234,"sold":97,"low":true},{"name":"Blazer oversize","cost":null,"stock":null,"new":true,"tiktok":{"price":39.9,"sold":41,"margin":null},"whatnot":{"price":42.0,"sold":7,"margin":null},"sales":1930,"sales_tiktok":1636,"sales_whatnot":294,"sold":48,"low":false},{"name":"Top dentelle","cost":6.0,"stock":31,"new":true,"tiktok":{"price":14.9,"sold":97,"margin":{"eur":6.19,"pct":42}},"whatnot":null,"sales":1445,"sales_tiktok":1445,"sales_whatnot":0,"sold":97,"low":false},{"name":"Pantalon 7/8 simili","cost":6.0,"stock":14,"new":false,"tiktok":{"price":17.9,"sold":72,"margin":{"eur":8.64,"pct":48}},"whatnot":{"price":19.0,"sold":11,"margin":{"eur":9.94,"pct":52}},"sales":1498,"sales_tiktok":1289,"sales_whatnot":209,"sold":83,"low":false},{"name":"Cardigan torsadé","cost":16.5,"stock":12,"new":false,"tiktok":{"price":22.9,"sold":38,"margin":{"eur":2.23,"pct":10}},"whatnot":null,"sales":870,"sales_tiktok":870,"sales_whatnot":0,"sold":38,"low":false},{"name":"Sous-pull à pois","cost":5.0,"stock":1,"new":true,"tiktok":{"price":12.9,"sold":64,"margin":{"eur":5.55,"pct":43}},"whatnot":{"price":14.0,"sold":8,"margin":{"eur":6.75,"pct":48}},"sales":938,"sales_tiktok":826,"sales_whatnot":112,"sold":72,"low":true},{"name":"Écharpe strass","cost":null,"stock":null,"new":true,"tiktok":{"price":9.9,"sold":53,"margin":null},"whatnot":null,"sales":525,"sales_tiktok":525,"sales_whatnot":0,"sold":53,"low":false},{"name":"Gants daim","cost":3.0,"stock":0,"new":false,"tiktok":{"price":7.9,"sold":45,"margin":{"eur":3.46,"pct":44}},"whatnot":{"price":9.0,"sold":5,"margin":{"eur":4.55,"pct":51}},"sales":400,"sales_tiktok":356,"sales_whatnot":45,"sold":50,"low":true}],"catalog":{"total":86,"missing_cost":12,"new":7,"unmatched":3,"low_stock":4},"todo":{"missing_cost":12,"unknown_cancel":2,"low_stock":4,"unmatched":3,"finance_age_days":9},"payouts":[{"date":"2026-12-07","channel":"whatnot","amount":797},{"date":"2026-12-02","channel":"tiktok","amount":2164},{"date":"2026-11-30","channel":"whatnot","amount":1126},{"date":"2026-11-28","channel":"tiktok","amount":3312},{"date":"2026-11-24","channel":"tiktok","amount":1987},{"date":"2026-11-23","channel":"whatnot","amount":741}],"ads":{"total":1180,"entered":"2026-12-01","previous":940,"previous_entered":"2026-11-24"}};
+
+/* ------------------------------------------------------------------ outils */
+const nf0 = new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const nf2 = new Intl.NumberFormat('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf1 = new Intl.NumberFormat('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+const eur = n => n==null ? '—' : nf0.format(n)+' €';
+const eur2 = n => n==null ? '—' : nf2.format(n)+' €';
+const num = n => n==null ? '—' : nf0.format(n);
+const pct1 = n => nf1.format(n)+' %';
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const dshort = iso => { const [y,m,d] = iso.split('-'); return (+d)+' '+MOIS[+m-1]; };
+const hours = h => { const m = Math.round(h*60); return Math.floor(m/60)+' h'+(m%60 ? ' '+String(m%60).padStart(2,'0') : ''); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tipAttr = html => 'data-tip="'+esc(html)+'"';
+const $ = s => document.querySelector(s);
+const chanDot = c => `<i class="cdot c-${c}"></i>`;
+const ICON = {
+  accueil:'<path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5H9.8V10H6.2v3.5H3a.5.5 0 0 1-.5-.5z"/>',
+  lives:'<rect x="2" y="3.5" width="12" height="9" rx="2.2"/><path d="M6.8 6.2v3.6L10 8z"/>',
+  articles:'<path d="M2.5 8.3V3a.5.5 0 0 1 .5-.5h5.3L13.6 8 8 13.6z"/><circle cx="5.4" cy="5.4" r=".9"/>',
+  argent:'<rect x="2" y="4" width="12" height="8.5" rx="2"/><path d="M2 7h12M10.5 10h1.5"/>',
+  importer:'<path d="M8 10.5V3M5 5.7 8 2.7l3 3M3 10.5V12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1.5"/>',
+  bag:'<path d="M3.5 5.5h9l-.7 7a1 1 0 0 1-1 .9H5.2a1 1 0 0 1-1-.9zM6 5.5V4.6a2 2 0 0 1 4 0v.9"/>',
+  cart:'<path d="M2 3h1.6l1.5 7h6.6l1.3-5H4.4"/><circle cx="6" cy="12.3" r=".9"/><circle cx="11" cy="12.3" r=".9"/>',
+  clock:'<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.2l2 1.3"/>',
+  hour:'<path d="M5 2.5h6M5 13.5h6M5.5 2.5c0 3 5 3.5 5 5.5s-5 2.500-5 5.500M10.500 2.500c0 3-5 3.500-5 5.500s5 2.500 5 5.500"/>',
+  back:'<path d="M13 8H3.500M7 4.500 3.500 8 7 11.500"/>',
+};
+const ico = k => `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
+const delta = (v, word, good=1) => {
+  if (v==null) return '';
+  const cls = Math.abs(v) < .05 ? 'flat' : (v*good > 0 ? 'up' : 'down');
+  return `<span class="delta ${cls} num">${v>0?'▲':v<0?'▼':'±'} ${nf1.format(Math.abs(v))} %<i>${word}</i></span>`;
+};
+
+/* ------------------------------------------------------------------ état */
+const S = { view:'accueil', chan:'all', live:null, liveOpen:false, metric:'eur', artFilter:'tous', tuto:'tk-orders', matchIdx:0 };
+const chans = () => S.chan==='all' ? ['tiktok','whatnot'] : [S.chan];
+const T = () => D.totals[S.chan];
+const livesF = () => D.lives.filter(l => S.chan==='all' || l.channel===S.chan);
+const VIEWS = [['accueil','Accueil'],['lives','Lives'],['articles','Articles'],['argent','Argent'],['importer','Importer']];
+const todoCount = () => Object.values(todoItems()).filter(x => x.n > 0).length;
+function todoItems(){
+  const t = D.todo;
+  return {
+    cost:{n:t.missing_cost, t:'Prix manquants', s:'articles sans prix', a:'Compléter', go:()=>{S.artFilter='completer';go('articles');}},
+    cancel:{n:t.unknown_cancel, t:'Annulations inconnues', s:'lives dont l\'export est partiel', a:'Refaire l\'export', go:()=>{S.tuto='tk-orders';go('importer');}},
+    stock:{n:t.low_stock, t:'Stock bas', s:'articles à 3 pièces ou moins', a:'Voir les articles', go:()=>{S.artFilter='stock';go('articles');}},
+    match:{n:t.unmatched, t:'Fiches Whatnot à relier', s:'fiches sans article', a:'Relier', go:()=>{S.artFilter='tous';go('articles');}},
+    fin:{n:t.finance_age_days, u:' j', t:'Relevé TikTok ancien', s:'jours depuis le dernier relevé d\'argent', a:'Importer', go:()=>{S.tuto='tk-income';go('importer');}},
+  };
+}
+
+/* ------------------------------------------------------------------ navigation */
+function renderNav(){
+  const n = todoCount();
+  const item = ([k,l]) => `<button data-go="${k}" ${S.view===k?'aria-current="page"':''}>${ico(k)}<span>${l}</span>${k==='accueil'&&n?`<span class="badge num" ${tipAttr('À faire')}>${n}</span>`:''}</button>`;
+  $('#nav').innerHTML = VIEWS.map(item).join('');
+  $('#tabbar').innerHTML = VIEWS.map(item).join('');
+  $('#title').textContent = VIEWS.find(v => v[0]===S.view)[1];
+  $('#chan').innerHTML = [['all','Tous'],['tiktok','TikTok'],['whatnot','Whatnot']].map(([k,l]) =>
+    `<button data-chan="${k}" aria-pressed="${S.chan===k}">${k==='all'?'':chanDot(k)}${l}</button>`).join('');
+  $('#pills').classList.toggle('hide', S.view==='importer');
+  $('#period-w').classList.toggle('hide', S.view==='articles');
+}
+function go(v){ S.view = v; render(); window.scrollTo(0,0); }
+function render(){
+  renderNav();
+  $('#view').innerHTML = ({accueil:vAccueil, lives:vLives, articles:vArticles, argent:vArgent, importer:vImporter})[S.view]();
+  if (S.view==='articles') calcUpdate();
+}
+
+/* ------------------------------------------------------------------ Accueil */
+function kpis(){
+  const t = T(), d = t.delta, w = 'vs 30 j avant';
+  const share = t.result/t.paid*100;
+  const tile = (k,label,icon,val,dl,tip,id) => `<div class="tile" data-kpi="${id}"><span class="lbl" ${tip?tipAttr(tip)+' tabindex="0"':''}>${label}</span><span class="val num">${val}</span>${dl}</div>`;
+  return `<div class="grid row-kpi">
+    <div class="hero ${t.result<0?'neg':''}" data-kpi="result">
+      <span class="lbl">Résultat estimé <span class="i" ${tipAttr('Ce qu\'il te reste : ce que les plateformes te versent, moins tes prix d\'achat, ta publicité et tes emballages. Estimé tant que des commandes ne sont pas réglées ou que des prix d\'achat manquent.')}>i</span></span>
+      <span class="val num">${eur(t.result)}</span>
+      <div class="foot">${delta(d.result,w)}<span class="chip num" ${tipAttr('Part de ce que tes clientes ont payé qui te reste à la fin.')}>${pct1(share)} du payé</span></div>
+    </div>
+    <div class="card strip">
+      ${tile('paid','Payé par les clientes','bag',eur(t.paid),delta(d.paid,w),'Tout ce que tes clientes ont payé, port compris, commandes annulées exclues.','paid')}
+      ${tile('orders','Commandes','cart',num(t.orders),delta(d.orders,w),'','orders')}
+      ${tile('basket','Panier moyen','articles',eur2(t.basket),delta(d.basket,w),'','basket')}
+      ${tile('ph','Par heure de live','clock',eur(t.per_hour),delta(d.per_hour,w),'Payé pendant tes lives, divisé par tes heures de live : '+hours(t.hours)+' sur la période.','per_hour')}
+      ${tile('pend','À recevoir','argent',eur(t.pending), !t.pending?'<span class="delta flat"><i>tout est réglé</i></span>':'<span class="chip">estimé</span>', !t.pending?'Rien en attente : toutes tes ventes Whatnot de la période sont réglées.':'Commandes TikTok pas encore réglées, estimées d\'après ce que TikTok t\'a reversé jusqu\'ici.','pending')}
+    </div></div>`;
+}
+function todo(){
+  const items = Object.entries(todoItems()).filter(([k,x]) => x.n>0 && !(S.chan==='whatnot' && (k==='cancel'||k==='fin')) && !(S.chan==='tiktok' && k==='match'));
+  if (!items.length) return '';
+  return `<div class="card" id="todo"><div class="todo-h">À faire <span class="badge num">${items.length}</span></div><div class="todo" style="--n:${Math.min(items.length,5)}">${items.map(([k,x]) =>
+    `<button class="todo-i" data-todo="${k}" ${tipAttr(x.n+(x.u||'')+' '+x.s)}><span class="n num">${x.n}${x.u||''}</span><span class="t">${x.t}<small>${x.a}</small></span><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.500 10.500 8 6 12.500"/></svg></button>`).join('')}</div></div>`;
+}
+function niceMax(v){ const steps=[1,1.2,1.6,2,2.4,3,4,5,6,8,10]; const p=Math.pow(10,Math.floor(Math.log10(v))); for(const s of steps){ if(s*p>=v) return s*p; } return 10*p; }
+function barChart(rows, {fmt, h}){
+  // rows : [{label, tipHead, segs:[{c, v}], live:bool, today:bool}]
+  const max = niceMax(Math.max(...rows.map(r => r.segs.reduce((a,s)=>a+s.v,0)))*1.02);
+  const ticks = [0,.25,.5,.75,1].map(f => f*max);
+  const k = v => v>=1000 ? String(Math.round(v/100)/10).replace('.',',')+' k' : nf0.format(v);
+  const top = Math.max(...rows.map(r => r.segs.reduce((a,s)=>a+s.v,0)));
+  return `<div class="chart" style="height:${h}px">
+    ${ticks.map(v => `<div class="yl" style="bottom:${22+(h-22)*(v/max)}px"><span class="num">${k(v)}</span></div>`).join('')}
+    <div class="bars">${rows.map(r => { const tot = r.segs.reduce((a,s)=>a+s.v,0);
+      const tip = `<small>${r.tipHead}</small><b>${fmt(tot)}</b>`+(r.segs.filter(s=>s.v).length>1 ? r.segs.filter(s=>s.v).map(s=>`<span class="l"><span>${s.n}</span><span>${fmt(s.v)}</span></span>`).join('') : (r.segs.find(s=>s.v) ? `<small>${r.segs.find(s=>s.v).n}${r.live?' · live':''}</small>`:''));
+      return `<div class="col${r.today?' today':''}${tot===top&&r.lit?' lit':''}" ${tipAttr(tip)} tabindex="0" aria-label="${esc(r.tipHead+' : '+fmt(tot))}">${[...r.segs].reverse().filter(s=>s.v).map(s => `<div class="s c-${s.c}" style="height:${(s.v/max*100).toFixed(2)}%"></div>`).join('')}${r.live?'<i class="ld"></i>':''}</div>`; }).join('')}</div>
+    <div class="xl">${rows.map((r,i) => r.label ? `<span style="left:${((i+.5)/rows.length*100).toFixed(2)}%">${r.label}</span>` : '').join('')}</div>
+  </div>`;
+}
+function mainChart(){
+  const t = T(), cs = chans(), eurM = S.metric==='eur';
+  const rows = D.daily.map((d,i) => ({
+    label: (i%5===1) ? dshort(d.date) : '',
+    tipHead: d.day+' '+dshort(d.date)+(d.date===D.period.today?' · journée en cours':''),
+    segs: cs.map(c => ({c, n:D.channels[c].short, v: eurM ? d[c] : d['o_'+c]})),
+    live: d.live.some(c => cs.includes(c)), today: d.date===D.period.today }));
+  return `<div class="card"><div class="card-h"><div><div class="lbl">${eurM?'Payé par les clientes':'Commandes'}</div><div class="big num" id="chart-total">${eurM?eur(t.paid):num(t.orders)}</div></div><span class="sp"></span>
+      <div class="seg"><button data-metric="eur" aria-pressed="${eurM}">€</button><button data-metric="cmd" aria-pressed="${!eurM}">Commandes</button></div></div>
+    <div class="card-b">${barChart(rows,{fmt: eurM?eur:num, h:230})}
+      <div class="legend" style="margin-top:18px">${cs.map(c => `<span>${chanDot(c)}${D.channels[c].label}</span>`).join('')}<span><i class="ldot"></i>jour de live</span></div></div></div>`;
+}
+function waterfall(t, {withTitle=true, pendingNote=true}={}){
+  const rows = [
+    ['Payé par les clientes', t.paid, 'level'],
+    ['Remboursements', -t.refunds, 'move', 'Commandes remboursées après paiement.'],
+    ['Frais des plateformes', -t.fees, 'move', 'Commission, étiquettes d\'envoi, frais de paiement, promotions.'],
+    ['Prix d\'achat', -t.cogs, 'move', 'Prix d\'achat des pièces vendues.', (S.chan!=='whatnot' && D.todo.missing_cost) ? `<span class="chip warn num" ${tipAttr('Ces articles comptent pour 0 € d\'achat : le résultat est surestimé tant qu\'ils ne sont pas complétés.')}>${D.todo.missing_cost} sans prix</span>` : ''],
+    ['Publicité', -t.ads, 'move'],
+    ['Emballages', -t.packaging, 'move'],
+  ];
+  let run = 0; const P = t.paid;
+  const html = rows.map(([n,v,k,tip,extra]) => {
+    const left = v<0 ? (run+v)/P*100 : 0, w = Math.abs(v)/P*100; run += v;
+    return `<div class="wf-r" data-wf="${n}"><span class="nm" ${tip?tipAttr(tip):''}>${n}${extra||''}</span><span class="am num">${v===0?'—':v<0?'− '+eur(-v):eur(v)}<small>${v===0?'':pct1(Math.abs(v)/P*100)}</small></span><span class="trk"><span>${v===0?'':`<i class="fl ${k}" style="left:${left.toFixed(2)}%;width:${Math.max(w,.6).toFixed(2)}%"></i>`}</span></span></div>`;
+  }).join('');
+  return `${html}<div class="wf-sep"></div><div class="wf-r end" data-wf="result"><span class="nm">Résultat estimé</span><span class="am num">${eur(t.result)}<small>${pct1(t.result/P*100)}</small></span><span class="trk"><span><i class="fl res" style="left:0;width:${(Math.max(t.result,0)/P*100).toFixed(2)}%"></i></span></span></div>`;
+}
+function liveRow(l, avgMax){
+  const warnPh = l.vs_avg < .7;
+  const canc = l.channel==='whatnot' ? `<span class="muted" ${tipAttr('Whatnot n\'indique pas les commandes annulées.')}>—</span>`
+    : l.cancel_unknown ? `<span class="chip warn" ${tipAttr('Export « À expédier » : les annulations de ce live ne sont pas dans le fichier.')}>export partiel</span>`
+    : l.cancel_pct > 20 ? `<span class="chip warn num">${l.cancel_pct} %</span>` : `<span class="num">${l.cancel_pct} %</span>`;
+  return `<div class="tr lives-g clickable" data-live="${l.id}" tabindex="0">
+    <span class="nm"><b>${l.name}</b><small>${chanDot(l.channel)}${l.day} ${dshort(l.date)}<span class="ph"> · ${hours(l.hours)} · ${l.orders} cmd${warnPh?' · ':''}</span>${warnPh?`<span class="ph chip warn num">${nf0.format(l.per_hour)} €/h</span>`:''}</small></span>
+    <span class="r num">${hours(l.hours)}</span><span class="r num">${l.orders}</span><span class="r num keep">${eur(l.paid)}</span>
+    <span class="r num" ${warnPh?tipAttr('Moins de 0,7 fois ta moyenne sur '+D.channels[l.channel].short+' ('+eur(D.channels[l.channel].avg_per_hour)+' par heure).'):''}>${warnPh?`<span class="chip warn num">${nf0.format(l.per_hour)} €</span>`:eur(l.per_hour)}<span class="mini${warnPh?' warn':''}"><i style="width:${(l.per_hour/avgMax*100).toFixed(0)}%"></i></span></span>
+    <span class="r">${canc}</span><span class="r num" ${l.pending?tipAttr('Estimé : ce live n\'est pas encore réglé.'):''}>${l.pending?'≈ ':''}${eur(l.result)}</span></div>`;
+}
+function livesTable(list){
+  const avgMax = Math.max(...D.lives.map(l => l.per_hour));
+  return `<div class="tbl"><div class="tr h lives-g"><span>Live</span><span class="r">Durée</span><span class="r">Commandes</span><span class="r">Payé</span><span class="r">Par heure</span><span class="r">Annulations</span><span class="r">Résultat</span></div>${list.map(l => liveRow(l,avgMax)).join('')}</div>`;
+}
+function topArticles(n){
+  const key = S.chan==='all' ? 'sales' : 'sales_'+S.chan, tot = T().product_sales;
+  const rows = D.articles.filter(a => a[key]>0).sort((a,b) => b[key]-a[key]).slice(0,n);
+  return `<div class="tbl rank"><div class="tr h"><span>Article</span><span class="r">Ventes</span><span class="sh" ${tipAttr('Part des ventes d\'articles de la période.')}>Part</span></div>${rows.map(a => {
+    const st = a.stock===0 ? '<span class="chip down">rupture</span>' : a.low ? `<span class="chip warn num">reste ${a.stock}</span>` : '';
+    const segs = chans().map(c => a['sales_'+c]/tot*100);
+    return `<div class="tr" data-art="${esc(a.name)}"><span class="nm"><b>${a.name}</b><small><span class="num">${S.chan==='all'?a.sold:a[S.chan].sold} pièces</span>${st}</small></span><span class="r num">${eur(a[key])}</span><span class="sh num">${pct1(a[key]/tot*100)}</span><span class="bar">${segs.map((w,i) => `<i class="c-${chans()[i]}" style="left:${segs.slice(0,i).reduce((x,y)=>x+y,0)}%;width:${w}%"></i>`).join('')}</span></div>`; }).join('')}</div>`;
+}
+function vAccueil(){
+  const last = [...livesF()].reverse().slice(0,6);
+  return `<div class="stack">${kpis()}${todo()}
+    <div class="grid row-7-5">${mainChart()}
+      <div class="card"><div class="card-h"><h2>Où va l'argent</h2></div><div class="card-b"><div class="wf">${waterfall(T())}</div></div></div></div>
+    <div class="grid row-7-5">
+      <div class="card"><div class="card-h"><h2>Derniers lives</h2><span class="sp"></span><button class="btn sm" data-go="lives">Tous les lives</button></div><div style="padding:8px 0 6px">${livesTable(last)}</div></div>
+      <div class="card"><div class="card-h"><h2>Meilleurs articles</h2><span class="sp"></span><button class="btn sm" data-go="articles">Tous les articles</button></div><div style="padding:8px 0 6px">${topArticles(Math.min(6,Math.max(3,last.length)))}</div></div>
+    </div></div>`;
+}
+
+/* ------------------------------------------------------------------ Lives */
+function liveDetail(l){
+  const ch = D.channels[l.channel], warnPh = l.vs_avg < .7;
+  const [h0,m0] = l.start.split(':').map(Number);
+  const best = Math.max(...l.slots);
+  const rows = l.slots.map((v,i) => { const m = h0*60+m0+i*30, lab = String(Math.floor(m/60)%24).padStart(2,'0')+' h'+(m%60?' 30':'');
+    return {label: i%2===0 ? lab : '', tipHead: lab, segs:[{c:l.channel, n:'cette demi-heure', v}], lit: v===best}; });
+  const canc = l.channel==='whatnot' ? '—' : l.cancel_unknown ? '—' : l.cancel_pct+' %';
+  const net = l.net;
+  return `<div class="card" id="live-detail">
+    <div class="card-h" style="flex-wrap:wrap"><button class="btn sm back" data-back="1" aria-label="Tous les lives">${ico('back')}Lives</button><div style="flex-basis:100%;height:0" class="back"></div><div><h2 style="font-size:18px">${l.name}</h2><div class="lbl" style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap">${chanDot(l.channel)}${ch.label} · ${l.day} ${dshort(l.date)} · ${l.start.replace(':',' h ')} · ${hours(l.hours)}${l.pending?' <span class="chip">pas encore réglé</span>':''}</div></div><span class="sp"></span>
+      ${l.channel==='tiktok'?'<button class="btn sm">Corriger les horaires</button>':''}<button class="btn sm">PDF</button><button class="btn sm pri">Partager</button></div>
+    <div class="six">
+      <div><div class="lbl">Payé</div><div class="v num">${eur(l.paid)}</div></div>
+      <div><div class="lbl">Commandes</div><div class="v num">${l.orders}</div></div>
+      <div><div class="lbl">Pièces</div><div class="v num">${l.pieces}</div></div>
+      <div><div class="lbl">Panier</div><div class="v num">${eur2(l.basket)}</div></div>
+      <div><div class="lbl">Par heure</div><div class="v num">${eur(l.per_hour)}</div><span class="${warnPh?'chip warn':'delta flat'} num" ${tipAttr('Ta moyenne sur '+ch.short+' : '+eur(ch.avg_per_hour)+' par heure.')}>${nf2.format(l.vs_avg)} × moyenne</span></div>
+      <div><div class="lbl" ${l.channel==='whatnot'?tipAttr('Whatnot n\'indique pas les commandes annulées.'):''}>Annulations</div><div class="v num">${canc}</div>${l.cancel_unknown?'<span class="chip warn">export partiel</span>':(l.channel==='tiktok'&&l.cancel_pct>20?'<span class="chip warn">au-dessus de 20 %</span>':'')}</div>
+    </div>
+    <div style="padding:16px 20px 6px"><p class="h3">Par demi-heure</p>${barChart(rows,{fmt:eur,h:170})}</div>
+    <div class="two" style="border-top:1px solid var(--line);margin-top:22px">
+      <div><p class="h3">Articles vendus</p><div class="tbl items"><div class="tr h"><span>Article</span><span class="r">Pièces</span><span class="r">Payé</span><span class="r" style="min-width:70px">Marge</span></div>${l.items.map(it =>
+        `<div class="tr"><span class="nm"><b>${it.name}</b></span><span class="r num">${it.qty}</span><span class="r num">${eur(it.paid)}</span><span class="r num" style="min-width:70px">${it.margin==null?`<span class="chip warn" ${tipAttr('Prix d\'achat manquant.')}>à compléter</span>`:eur(it.margin)}</span></div>`).join('')}</div></div>
+      <div><p class="h3">Du payé au résultat</p>
+        <div class="kv"><span>Payé par les clientes</span><span class="num">${eur(l.paid)}</span></div>
+        <div class="kv"><span>Remboursements</span><span class="num">− ${eur(l.refunds)}</span></div>
+        <div class="kv"><span>Frais ${ch.short}</span><span class="num">− ${eur(l.fees)}</span></div>
+        <div class="kv"><span>${l.pending?'À recevoir <span class="chip">estimé</span>':'Reçu'}</span><span class="num">${eur(net)}</span></div>
+        <div class="kv" style="border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-weight:600"><span style="color:var(--ink)">Résultat${l.pending?' estimé':''} <span class="i" ${tipAttr('Après prix d\'achat, emballages et part de publicité de ce live.')}>i</span></span><span class="num" style="color:var(--money)">${eur(l.result)}</span></div>
+        <p class="h3" style="margin-top:18px">Clientes</p>
+        <div class="share c-${l.channel}"><i style="width:${(l.new_buyers/l.orders*100).toFixed(1)}%;background:var(--c)"></i><i style="flex:1;background:color-mix(in srgb,var(--c) 26%,transparent)"></i></div>
+        <div class="kv" style="padding-top:8px"><span>Nouvelles</span><span class="num">${l.new_buyers}</span></div>
+        <div class="kv"><span>Habituées</span><span class="num">${l.returning}</span></div>
+      </div>
+    </div></div>`;
+}
+function vLives(){
+  const list = [...livesF()].reverse();
+  if (!S.live || !list.find(l => l.id===S.live)) S.live = list[0].id;
+  const sel = list.find(l => l.id===S.live);
+  return `<div class="grid ld-grid${S.liveOpen?' open':''}">
+    <div class="card lv-list" style="padding:6px"><div id="live-list">${list.map(l => { const w = l.vs_avg < .7;
+      return `<button class="lv" data-pick="${l.id}" aria-pressed="${l.id===S.live}"><b>${l.name}</b><span class="r num">${eur(l.paid)}</span><small>${chanDot(l.channel)}${l.day} ${dshort(l.date)} · ${hours(l.hours)}</small><span class="r">${w?`<span class="chip warn num">${nf0.format(l.per_hour)} €/h</span>`:`<small class="num" style="justify-content:flex-end">${nf0.format(l.per_hour)} €/h</small>`}</span></button>`; }).join('')}</div></div>
+    ${liveDetail(sel)}</div>`;
+}
+
+/* ------------------------------------------------------------------ Articles */
+const MATCHES = [
+  {w:'Robe pull côtelée beige T.U', ws:'18 vendues · 32,00 €', a:'Robe pull côtelée', as:'TikTok · 112 vendues'},
+  {w:'Doudoune matelassée noire', ws:'12 vendues · 49,00 €', a:'Doudoune matelassée', as:'TikTok · 84 vendues'},
+  {w:'Lot gants daim', ws:'5 vendus · 9,00 €', a:'Gants daim', as:'TikTok · 45 vendus'},
+];
+function margin(a, c){
+  const x = a[c]; if (!x) return null; if (a.cost==null) return {missing:true};
+  const v = x.price*D.channels[c].rate/100 - a.cost; return {eur:v, pct:v/x.price*100};
+}
+function artRow(a, i){
+  const cell = c => { const x = a[c]; if (!x) return `<span class="r ch muted" ${tipAttr('Pas de fiche '+D.channels[c].short+' rattachée.')}>—</span>`;
+    const m = margin(a,c);
+    const mg = m.missing ? '<span class="chip warn">à compléter</span>' : `<span class="mg num" style="color:${m.eur<0?'var(--down)':m.pct<20?'var(--warn-ink)':'var(--ink)'}">${eur2(m.eur)}</span>`;
+    return `<span class="pm ch" data-m="${c}"><span class="num">${eur2(x.price)}</span><small class="num">${m.missing?mg:mg+' · '+nf0.format(m.pct)+' %'}</small></span>`; };
+  const chips = (a.new?'<span class="chip nw">nouveauté</span>':'') + (a.stock===0?'<span class="chip down">rupture</span>':a.low?'<span class="chip warn">stock bas</span>':'') + (margin(a,'tiktok')&&!margin(a,'tiktok').missing&&margin(a,'tiktok').pct<20?'<span class="chip warn">marge faible</span>':'');
+  return `<div class="tr art-g" data-i="${i}"><span class="nm"><b>${a.name}</b><small>${chanDot('tiktok')}${a.whatnot?chanDot('whatnot'):''}${chips}</small></span>
+    <span><input class="in ${a.cost==null?'need':''}" inputmode="decimal" data-cost="${i}" value="${a.cost==null?'':nf2.format(a.cost)}" placeholder="Prix €" aria-label="Prix d'achat de ${esc(a.name)}"></span>
+    ${cell('tiktok')}${cell('whatnot')}
+    <span class="r num sold">${a.sold}</span>
+    <span><input class="in ${a.stock==null?'need':''}" inputmode="numeric" data-stock="${i}" value="${a.stock==null?'':a.stock}" placeholder="Stock" aria-label="Stock de ${esc(a.name)}"></span></div>`;
+}
+function vArticles(){
+  const c = D.catalog, f = S.artFilter;
+  const list = D.articles.map((a,i) => [a,i]).filter(([a]) => f==='tous' || (f==='completer' && (a.cost==null||a.stock==null)) || (f==='stock' && a.low) || (f==='new' && a.new));
+  const m = MATCHES[S.matchIdx];
+  const pillF = (k,l,n,warn) => `<button data-af="${k}" aria-pressed="${f===k}">${l} <span class="${warn&&n?'badge':'muted'} num">${n}</span></button>`;
+  return `<div class="stack">
+    ${m && S.chan!=='tiktok' ? `<div class="card" id="match"><div class="match"><span class="badge num" ${tipAttr('Fiches Whatnot qui ne sont rattachées à aucun article.')}>${c.unmatched - S.matchIdx}</span>
+      <div class="pair"><div class="box"><b>${m.w}</b><small>${chanDot('whatnot')}Whatnot · ${m.ws}</small></div><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" style="color:var(--muted);flex:none"><path d="M3 8h10M10 5l3 3-3 3M6 5 3 8l3 3"/></svg><div class="box"><b>${m.a}</b><small>${chanDot('tiktok')}${m.as}</small></div></div>
+      <button class="btn pri" data-match="yes">C'est le même article</button><button class="btn" data-match="no">Non</button></div></div>` : ''}
+    <div class="grid art-wrap" id="art-grid">
+      <div class="card"><div class="card-h" style="align-items:center;flex-wrap:wrap"><div class="seg" id="art-filters">${pillF('tous','Tous',c.total)}${pillF('completer','À compléter',c.missing_cost,1)}${pillF('stock','Stock bas',c.low_stock,1)}${pillF('new','Nouveautés',c.new)}</div><span class="sp"></span><button class="btn sm art-imp">Importer un fichier de prix</button></div>
+        <div style="padding:10px 0 6px"><div class="tbl"><div class="tr h art-g"><span>Article</span><span class="r">Prix d'achat</span><span class="r ch">${chanDot('tiktok')} Revente · marge</span><span class="r ch">${chanDot('whatnot')} Revente · marge</span><span class="r ch">Vendus</span><span class="r">Stock</span></div>
+        <div id="art-rows">${list.map(([a,i]) => artRow(a,i)).join('')}</div>
+        <div class="tr" style="color:var(--muted)"><span class="num">${list.length} sur ${f==='tous'?c.total:f==='completer'?c.missing_cost:f==='stock'?c.low_stock:c.new} · triés par ventes</span></div></div></div></div>
+      <div class="card"><div class="card-h"><h2>Calculer une marge</h2><span class="sp"></span><span class="i" ${tipAttr('D\'après ce que chaque plateforme t\'a réellement reversé sur les 30 derniers jours.')}>i</span></div>
+        <div class="card-b stack" style="gap:12px"><div class="calc"><div class="field"><label for="c-cost">Prix d'achat</label><input class="in" id="c-cost" inputmode="decimal" value="12,00"></div><div class="field"><label for="c-price">Prix de revente</label><input class="in" id="c-price" inputmode="decimal" value="29,90"></div></div>
+          <div class="res"><div class="lbl" style="display:flex;gap:6px;align-items:center">${chanDot('tiktok')}Marge sur TikTok</div><div class="v num" id="c-tk"></div><small class="muted num" id="c-tk-s"></small></div>
+          <div class="res"><div class="lbl" style="display:flex;gap:6px;align-items:center">${chanDot('whatnot')}Marge sur Whatnot</div><div class="v num" id="c-wn"></div><small class="muted num" id="c-wn-s"></small></div></div></div>
+    </div></div>`;
+}
+const parseFr = s => { const v = parseFloat(String(s).replace(/\s/g,'').replace(',','.')); return isFinite(v) ? v : null; };
+function calcUpdate(){
+  const cost = parseFr($('#c-cost')?.value), price = parseFr($('#c-price')?.value);
+  [['tk','tiktok'],['wn','whatnot']].forEach(([id,c]) => {
+    const el = $('#c-'+id); if (!el) return;
+    if (cost==null || price==null || price<=0) { el.textContent = '—'; $('#c-'+id+'-s').textContent = ''; return; }
+    const get = price*D.channels[c].rate/100, m = get-cost;
+    el.textContent = eur2(m); el.style.color = m<0 ? 'var(--down)' : '';
+    $('#c-'+id+'-s').textContent = nf0.format(m/price*100)+' % · tu reçois '+eur2(get);
+  });
+}
+
+/* ------------------------------------------------------------------ Argent */
+function vArgent(){
+  const t = T();
+  const tile = (id,label,val,sub,tip) => `<div class="tile" data-kpi="${id}"><span class="lbl" ${tip?tipAttr(tip)+' tabindex="0"':''}>${label}</span><span class="val num">${val}</span>${sub||''}</div>`;
+  const per100 = c => { const x = D.totals[c], ch = D.channels[c];
+    const parts = [['Tu reçois', x.net/x.paid*100, 'var(--money)'], ['Remboursements', x.refunds/x.paid*100, 'color-mix(in srgb,var(--ink) 30%,transparent)'], ['Frais', x.fees/x.paid*100, 'color-mix(in srgb,var(--ink) 14%,transparent)']];
+    return `<div class="card" data-per100="${c}"><div class="card-h"><div><div class="lbl" style="display:flex;gap:6px;align-items:center">${chanDot(c)}${ch.label} · pour 100 € payés</div><div class="big num">${eur2(parts[0][1])}</div></div></div>
+      <div class="card-b"><div class="share" style="height:12px">${parts.map(p => `<i style="width:${p[1].toFixed(2)}%;background:${p[2]}" ${tipAttr('<small>'+p[0]+'</small><b>'+eur2(p[1])+'</b>')}></i>`).join('')}</div>
+        <div style="margin-top:12px">${parts.map(p => `<div class="kv"><span><i class="cdot" style="--c:${p[2]}"></i>${p[0]}</span><span class="num">${eur2(p[1])}</span></div>`).join('')}</div>
+        <p class="h3" style="margin-top:14px">Frais ${ch.short}</p>${ch.fee_lines.map(([n,v]) => `<div class="kv"><span>${n}</span><span class="num">${eur(v)}<small class="muted" style="margin-left:8px">${pct1(v/x.paid*100)}</small></span></div>`).join('')}</div></div>`; };
+  const pays = D.payouts.filter(p => S.chan==='all' || p.channel===S.chan).slice(0,4);
+  return `<div class="stack">
+    <div class="card four">
+      ${tile('received','Reçu',eur(t.received),'<span class="chip ok">versé</span>','Ce que les plateformes t\'ont réglé sur les commandes de la période.')}
+      ${tile('pending','À recevoir',eur(t.pending), !t.pending?'<span class="delta flat"><i>tout est réglé</i></span>':'<span class="chip">estimé</span>','')}
+      ${tile('refunds','Remboursé',eur(t.refunds),`<span class="delta flat num"><i>${pct1(t.refunds/t.paid*100)} du payé</i></span>`,'')}
+      ${tile('ads','Publicité',eur(t.ads), S.chan==='whatnot'?'<span class="delta flat"><i>aucune saisie</i></span>':`<span class="delta flat"><i>saisie le ${dshort(D.ads.entered)}</i></span>`,'')}
+    </div>
+    <div class="grid p100" style="--n:${chans().length}" id="per100">${chans().map(per100).join('')}</div>
+    <div class="grid row-7-5" style="align-items:start">
+      <div class="card"><div class="card-h"><h2>Compte de la période</h2></div><div class="card-b"><div class="wf">${waterfall(t)}</div></div></div>
+      <div class="stack">
+        <div class="card"><div class="card-h"><h2>Derniers versements</h2></div><div style="padding:8px 0 6px"><div class="tbl">${pays.map(p => `<div class="tr" style="grid-template-columns:minmax(0,1fr) auto"><span class="nm"><b style="display:flex;gap:8px;align-items:center">${chanDot(p.channel)}${D.channels[p.channel].label}</b><small class="num">${dshort(p.date)}</small></span><span class="r num">${eur(p.amount)}</span></div>`).join('')}</div></div></div>
+        ${S.chan==='whatnot'?'':`<div class="card"><div class="card-h"><h2>Publicité TikTok</h2><span class="sp"></span><span class="i" ${tipAttr('Un seul chiffre : le total dépensé depuis le début. La différence avec ta saisie précédente est répartie sur les lives de la période.')}>i</span></div>
+          <div class="card-b"><div class="field"><label for="ads-in">Total dépensé depuis le début</label><div style="display:flex;gap:8px"><input class="in" id="ads-in" inputmode="decimal" value="${nf0.format(D.ads.total)}" style="height:40px;font-size:16px"><button class="btn pri" style="height:40px">Mettre à jour</button></div></div>
+            <div class="kv" style="margin-top:10px"><span class="num">${dshort(D.ads.entered)}</span><span class="num">${eur(D.ads.total)}</span></div><div class="kv"><span class="num">${dshort(D.ads.previous_entered)}</span><span class="num">${eur(D.ads.previous)}</span></div></div></div>`}
+      </div></div></div>`;
+}
+
+/* ------------------------------------------------------------------ Importer */
+const TUTOS = {
+  'tk-orders':{c:'tiktok', t:'Tes commandes', st:'jusqu\'au 5 déc.', flag:'<span class="chip warn">2 lives partiels</span>', why:'Tes lives, tes ventes, tes annulations. Après chaque live, sur ordinateur.', cta:'Ouvrir le Seller Center',
+    steps:[['Ouvre le Seller Center','Connecte-toi sur ton ordinateur.'],['Commandes → Gérer les commandes','Dans le menu de gauche.'],['Onglet « Toutes »','L\'étape qu\'on oublie. Avec « À expédier », il manque les annulations et les colis déjà partis.',1],['Choisis les dates','Depuis le 28 nov. : un jour de plus ne gêne pas, les doublons sont ignorés.'],['Exporter, puis Télécharger','Choisis le format CSV.']],
+    good:'Toutes commande-2026-12-07-10_38.csv'},
+  'tk-income':{c:'tiktok', t:'L\'argent versé', st:'jusqu\'au 28 nov.', flag:'<span class="chip warn num">9 j</span>', why:'Ce que tu as reçu, ce que TikTok a gardé, ce qu\'il te doit encore. Une fois par semaine.', cta:'Ouvrir le Seller Center',
+    steps:[['Seller Center → Finances','Dans le menu de gauche.'],['Relevés','Ou « Transactions », selon ton compte.'],['Choisis les dates','Depuis le 28 nov.'],['Exporter','Dépose le fichier Excel tel quel, sans l\'ouvrir.']],
+    good:'income_20261207120037(UTC+1).xlsx'},
+  'tk-ads':{c:'tiktok', t:'Ta publicité', st:'1 180 € · 1 déc.', flag:'', why:'Un seul chiffre, pas de fichier : le total dépensé depuis le début.', cta:'Saisir le total',
+    steps:[['Marketing → Annonces de la boutique','Dans le Seller Center.'],['Période « depuis le début »','Ou depuis ta première campagne.'],['Recopie le coût total','Dans l\'écran Argent.']], good:null},
+  'wn-connect':{c:'whatnot', t:'Ton compte', st:'connecté · il y a 12 min', flag:'<span class="chip ok">à jour</span>', why:'Tes lives, tes commandes et tes frais arrivent tout seuls. À faire une seule fois, sur ordinateur.', cta:'Ouvrir Whatnot', conn:true,
+    steps:[['Ouvre ton espace développeur','Onglet « Personal access tokens ».'],['Generate new token','Donne-lui un nom : Live Manager.'],['Coche les 5 cases indiquées','Commandes, lives, rapports (lire et générer), inventaire. Rien d\'autre.',1],['Choisis « No expiration »','Sinon on te prévient une semaine avant.'],['Copie la clé et colle-la ici','Whatnot ne l\'affiche qu\'une fois.']],
+    good:null},
+};
+function vImporter(){
+  const tu = TUTOS[S.tuto];
+  const idx = iso => D.daily.findIndex(d => d.date===iso);
+  const cov = (c, fn) => `<div class="cells c-${c}">${D.daily.map((d,i) => `<i class="${fn(i)}" ${tipAttr('<small>'+d.day+' '+dshort(d.date)+'</small>'+({full:'complet',part:'export partiel',miss:'manquant','':'rien à importer'})[fn(i)])}></i>`).join('')}</div>`;
+  const a = idx('2026-11-28'), b = idx('2026-12-05'), f = idx('2026-11-28'), w = idx('2026-12-06');
+  return `<div class="stack">
+    <div class="drop"><svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)">${ICON.importer}</svg><b>Dépose tes fichiers ici</b><span class="muted">Exports TikTok, plusieurs à la fois : on reconnaît tout seul.</span><button class="btn pri">Choisir des fichiers</button></div>
+    <div class="files" id="files">${Object.entries(TUTOS).map(([k,x]) => `<button class="file" data-tuto="${k}" aria-pressed="${S.tuto===k}"><small>${chanDot(x.c)}${D.channels[x.c].label}</small><b>${x.t}</b><small><span class="num">${x.st}</span>${x.flag}</small></button>`).join('')}</div>
+    <div class="card" id="tuto"><div class="card-h"><div><h2>${D.channels[tu.c].short} — ${tu.t}</h2><div class="lbl" style="margin-top:4px">${tu.why}</div></div><span class="sp"></span><button class="btn sm">${tu.cta}</button></div>
+      <div class="card-b"><div class="steps">${tu.steps.map(([t,p,key],i) => `<div class="step${key?' key':''}"><div class="shot">Capture ${i+1}</div><b>${t}</b>${p?`<p>${p}</p>`:''}</div>`).join('')}</div>
+        ${tu.good?`<div class="good"><span class="chip ok">Le bon fichier</span><code>${tu.good}</code></div>`:''}
+        ${tu.conn?`<div class="good" id="wn-conn"><span class="chip ok">Connecté</span><code>wn_pat_tk_••••••••4f2a</code><span class="chip">5 autorisations</span><span class="chip">sans expiration</span><span style="flex:1"></span><button class="btn sm">Actualiser</button><button class="btn sm">Déconnecter</button></div>
+        <div class="field" style="margin-top:12px"><label for="wn-key">Remplacer la clé</label><div style="display:flex;gap:8px"><input class="in" id="wn-key" style="text-align:left;height:40px" placeholder="wn_pat_tk_…" autocomplete="off"><button class="btn pri" style="height:40px">Connecter</button></div></div>
+        <p class="muted" style="margin:10px 0 0;font-size:12px">Ta clé est chiffrée, on ne s'en sert que pour lire tes ventes et tes frais, et tu peux la supprimer à tout moment ici ou sur Whatnot.</p>`:''}</div></div>
+    <div class="card"><div class="card-h"><h2>Ce qui est importé</h2><span class="sp"></span><div class="legend"><span><i class="cdot" style="--c:color-mix(in srgb,var(--accent) 30%,transparent)"></i>complet</span><span><i class="cdot" style="--c:color-mix(in srgb,var(--accent) 70%,transparent)"></i>partiel</span><span><i class="cdot" style="--c:color-mix(in srgb,var(--warn) 34%,transparent)"></i>manquant</span></div></div>
+      <div class="card-b"><div class="cov">
+        <span>${'TikTok · commandes'}</span>${cov('tiktok', i => i<=a ? 'full' : i<=b ? 'part' : '')}
+        <span>TikTok · argent</span>${cov('tiktok', i => i<=f ? 'full' : 'miss')}
+        <span>Whatnot · connecté</span>${cov('whatnot', i => 'full')}
+      </div><div class="legend" style="margin-top:10px;justify-content:space-between"><span class="num">${dshort(D.period.start)}</span><span class="num">${dshort(D.period.end)}</span></div></div></div>
+  </div>`;
+}
+
+/* ------------------------------------------------------------------ Démarrage */
+const OB = { step:0, name:'', ch:{tiktok:true, whatnot:true}, vat:null, ht:null };
+function renderOb(){
+  const dots = `<div class="dots">${[0,1,2].map(i => `<i class="${i<=OB.step?'on':''}"></i>`).join('')}</div>`;
+  const back = OB.step ? `<button class="btn" data-ob="back" style="height:52px;border-radius:16px;padding:0 16px" aria-label="Retour">${ico('back')}</button>` : '';
+  let body = '';
+  if (OB.step===0) body = `<h2>Comment s'appelle ta boutique ?</h2><input class="big-in" id="ob-name" placeholder="Ma boutique" value="${esc(OB.name)}" autocomplete="off"><div class="ob-foot">${back}<button class="btn pri" data-ob="next">Continuer</button></div>`;
+  if (OB.step===1) body = `<h2>Tu vends où ?</h2><div class="choice">${['tiktok','whatnot'].map(c => `<button data-ob-ch="${c}" aria-pressed="${OB.ch[c]}"><span style="display:flex;gap:8px;align-items:center">${chanDot(c)}${D.channels[c].label}</span><small>${c==='tiktok'?'Tu déposes tes exports':'Tu colles ta clé, c\'est automatique'}</small></button>`).join('')}</div><p class="muted">Tu pourras en ajouter d'autres plus tard.</p><div class="ob-foot">${back}<button class="btn pri" data-ob="next">Continuer</button></div>`;
+  if (OB.step===2) body = `<h2>Tu factures la TVA à tes clientes ?</h2><div class="choice"><button data-ob-vat="1" aria-pressed="${OB.vat===true}">Oui<small>Tes marges seront calculées hors taxes.</small></button><button data-ob-vat="0" aria-pressed="${OB.vat===false}">Non<small>Franchise de TVA, micro-entreprise sous le seuil.</small></button></div>
+    <h2 style="font-size:20px">Tes prix d'achat, tu les connais…</h2><div class="choice"><button data-ob-ht="1" aria-pressed="${OB.ht===true}">Hors taxes<small>Le prix sur la facture du fournisseur.</small></button><button data-ob-ht="0" aria-pressed="${OB.ht===false}">Toutes taxes comprises<small>Ce que tu paies vraiment.</small></button></div>
+    <div class="ob-foot">${back}<button class="btn pri" data-ob="done">C'est parti</button></div>`;
+  $('#ob').innerHTML = `<div class="ob-c"><div class="brand" style="padding:0"><span class="mark"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg></span>Live Manager</div>${dots}${body}</div>`;
+}
+
+/* ------------------------------------------------------------------ événements */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-chan],[data-metric],[data-todo],[data-live],[data-pick],[data-af],[data-match],[data-tuto],[data-ob],[data-ob-ch],[data-ob-vat],[data-ob-ht],[data-back],#theme,#period,#ob-open');
+  const menu = $('#period-menu'); if (menu && !e.target.closest('#period')) menu.remove();
+  if (!t) return;
+  const d = t.dataset;
+  if (t.id==='theme'){ const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme:dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; return; }
+  if (t.id==='period'){ if (menu) return menu.remove(); const m = document.createElement('div'); m.className='menu'; m.id='period-menu';
+    m.innerHTML = ['7 derniers jours','30 derniers jours','Ce mois','Tout'].map(x => `<button ${x===D.period.label?'':'disabled title="Pas de données dans la maquette"'}><span>${x}</span>${x===D.period.label?'<span>✓</span>':''}</button>`).join(''); $('#period-w').appendChild(m); return; }
+  if (t.id==='ob-open'){ OB.step=0; renderOb(); $('#ob').classList.remove('hide'); return; }
+  if (d.back){ S.liveOpen = false; return render(); }
+  if (d.go){ if (d.go==='lives') S.liveOpen = false; return go(d.go); }
+  if (d.chan){ S.chan = d.chan; return render(); }
+  if (d.metric){ S.metric = d.metric; return render(); }
+  if (d.todo) return todoItems()[d.todo].go();
+  if (d.live){ S.live = d.live; S.liveOpen = true; if (S.chan!=='all' && D.lives.find(l=>l.id===d.live).channel!==S.chan) S.chan='all'; return go('lives'); }
+  if (d.pick){ S.live = d.pick; S.liveOpen = true; render(); if (innerWidth<=1100) window.scrollTo(0,0); return; }
+  if (d.af){ S.artFilter = d.af; return render(); }
+  if (d.match){ S.matchIdx++; D.todo.unmatched = Math.max(0, D.catalog.unmatched - S.matchIdx); return render(); }
+  if (d.tuto){ S.tuto = d.tuto; return render(); }
+  if (d.obCh){ OB.ch[d.obCh] = !OB.ch[d.obCh]; return renderOb(); }
+  if (d.obVat){ OB.vat = d.obVat==='1'; return renderOb(); }
+  if (d.obHt){ OB.ht = d.obHt==='1'; return renderOb(); }
+  if (d.ob==='back'){ OB.step--; return renderOb(); }
+  if (d.ob==='next'){ const n = $('#ob-name'); if (n) OB.name = n.value; OB.step++; return renderOb(); }
+  if (d.ob==='done'){ $('#ob').classList.add('hide'); if (OB.name.trim()) $('#shop-name').textContent = OB.name.trim(); return go('importer'); }
+});
+document.addEventListener('keydown', e => { if (e.key==='Enter' && e.target.matches('[data-live]')) e.target.click(); if (e.key==='Escape') { $('#period-menu')?.remove(); $('#ob').classList.add('hide'); } });
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id==='c-cost' || t.id==='c-price') return calcUpdate();
+  if (t.dataset.cost!=null){ const a = D.articles[+t.dataset.cost], was = a.cost==null; a.cost = parseFr(t.value);
+    if (was && a.cost!=null){ D.todo.missing_cost--; D.catalog.missing_cost--; } if (!was && a.cost==null){ D.todo.missing_cost++; D.catalog.missing_cost++; }
+    t.classList.toggle('need', a.cost==null);
+    const row = t.closest('.tr'); ['tiktok','whatnot'].forEach(c => { const el = row.querySelector(`[data-m="${c}"] small`); if (!el) return; const m = margin(a,c);
+      el.innerHTML = m.missing ? '<span class="chip warn">à compléter</span>' : `<span class="mg num" style="color:${m.eur<0?'var(--down)':m.pct<20?'var(--warn-ink)':'var(--ink)'}">${eur2(m.eur)}</span> · ${nf0.format(m.pct)} %`; });
+    renderNav(); const b = document.querySelector('[data-af="completer"] span'); if (b) b.textContent = D.catalog.missing_cost; }
+  if (t.dataset.stock!=null){ const a = D.articles[+t.dataset.stock]; const v = parseFr(t.value); a.stock = v==null?null:Math.round(v); t.classList.toggle('need', a.stock==null); }
+});
+/* info-bulle */
+const tip = $('#tip');
+function showTip(el){ tip.innerHTML = el.dataset.tip; tip.classList.add('on'); const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = r.left + r.width/2 - w/2, y = r.top - h - 8; x = Math.max(8, Math.min(innerWidth - w - 8, x)); if (y < 8) y = r.bottom + 8; tip.style.left = x+'px'; tip.style.top = y+'px'; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); else tip.classList.remove('on'); });
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
+document.addEventListener('focusout', () => tip.classList.remove('on'));
+document.addEventListener('scroll', () => tip.classList.remove('on'), true);
+
+const q = new URLSearchParams(location.search);
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+if (q.get('view')) S.view = q.get('view');
+if (q.get('chan')) S.chan = q.get('chan');
+if (q.get('tuto') && TUTOS[q.get('tuto')]) S.tuto = q.get('tuto');
+if (q.get('live')){ S.live = q.get('live'); S.liveOpen = true; }
+render();
+if (q.get('ob')){ OB.step = +q.get('ob')-1; renderOb(); $('#ob').classList.remove('hide'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+{
+ "order_files": [
+  {
+   "rows": 151,
+   "orders": 110,
+   "from": "2026-11-17 16:35:18",
+   "to": "2026-11-18 23:02:32",
+   "partial": true,
+   "has_cancellations": false,
+   "file": "orders_export_1_a_expedier.csv"
+  },
+  {
+   "rows": 438,
+   "orders": 331,
+   "from": "2026-11-18 08:48:53",
+   "to": "2026-11-23 06:11:55",
+   "partial": false,
+   "has_cancellations": true,
+   "file": "orders_export_2_toutes_commandes.csv"
+  }
+ ],
+ "order_lines_after_merge": 482,
+ "orders_after_merge": 354,
+ "orders_cancelled": 62,
+ "income_detail_lines_after_merge": 408,
+ "statements": 11,
+ "payments": 11,
+ "detected_variants": 104,
+ "variants_missing_in_catalog": []
+}

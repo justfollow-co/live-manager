@@ -1,0 +1,90 @@
+{
+ "orders_alt_geo_header.csv": {
+  "rows": 14,
+  "orders": 10,
+  "partial": false,
+  "countries": {
+   "France": 9,
+   "Belgium": 1
+  },
+  "regions": {
+   "Île-de-France": 5,
+   "Auvergne-Rhône-Alpes": 2,
+   "Corse": 1,
+   "Provence-Alpes-Côte d'Azur": 1,
+   "Brussels-Capital Region": 1
+  },
+  "gift_lines": 0,
+  "kpis": {
+   "orders_paid": 10,
+   "orders_cancelled": 0,
+   "orders_never_paid": 0,
+   "cancel_rate": 0.0,
+   "buyers": 10,
+   "pieces": 14,
+   "gifts": 0,
+   "revenue_products": 316.16,
+   "revenue_total_paid": 346.62,
+   "shipping_paid": 30.46,
+   "platform_discounts": 10.17,
+   "avg_basket": 31.62,
+   "pieces_per_order": 1.4,
+   "orders_multi_piece": 2,
+   "top_product": "Robe Sandra – Robe de soirée femme noire, coupe épurée",
+   "top_product_share": 0.22,
+   "by_channel": {
+    "LIVE": 7,
+    "Product cards": 3
+   },
+   "by_payment_method": {
+    "Klarna": 1,
+    "PayPal": 5,
+    "Apple Pay": 1,
+    "Carte de crédit/débit": 2,
+    "Ajouter une carte Bancontact": 1
+   }
+  }
+ },
+ "orders_with_gifts.csv": {
+  "rows": 13,
+  "orders": 6,
+  "partial": false,
+  "countries": {
+   "France": 6
+  },
+  "regions": {
+   "Auvergne-Rhône-Alpes": 1,
+   "Centre-Val de Loire": 2,
+   "Bretagne": 1,
+   "Occitanie": 2
+  },
+  "gift_lines": 6,
+  "kpis": {
+   "orders_paid": 5,
+   "orders_cancelled": 1,
+   "orders_never_paid": 0,
+   "cancel_rate": 0.17,
+   "buyers": 5,
+   "pieces": 6,
+   "gifts": 5,
+   "revenue_products": 125.75,
+   "revenue_total_paid": 149.7,
+   "shipping_paid": 23.95,
+   "platform_discounts": 23.92,
+   "avg_basket": 25.15,
+   "pieces_per_order": 1.2,
+   "orders_multi_piece": 1,
+   "top_product": "ROBE LONGUE MOULANTE DÉTAILS",
+   "top_product_share": 0.4,
+   "by_channel": {
+    "Product cards": 2,
+    "LIVE": 3
+   },
+   "by_payment_method": {
+    "Carte de crédit/débit": 2,
+    "Apple Pay": 2,
+    "PayPal": 1
+   }
+  }
+ }
+}

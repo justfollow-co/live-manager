@@ -1,0 +1,453 @@
+#!/usr/bin/env python3
+"""
+Implémentation de RÉFÉRENCE des règles de calcul (docs/03-regles-de-calcul.md).
+
+Ce script n'est pas le produit : il sert d'oracle. Il lit les jeux de test de fixtures/,
+applique les règles, et écrit fixtures/expected/*.json. Le moteur TypeScript (packages/core)
+doit reproduire ces fichiers à l'identique (tolérance : 0,01 € sur les montants).
+
+Usage :  python3 reference/compute.py            (régénère fixtures/expected/)
+Dépendance : openpyxl.
+"""
+import csv, json, hashlib, os, sys
+from datetime import datetime, timedelta
+from collections import defaultdict, Counter
+import openpyxl
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FX = os.path.join(ROOT, "fixtures")
+
+# ----------------------------------------------------------------------------------------------
+# Paramètres du moteur (valeurs par défaut du produit)
+# ----------------------------------------------------------------------------------------------
+SESSION_GAP_MIN = 45        # deux commandes LIVE séparées de plus de 45 min = deux sessions
+SESSION_MIN_ORDERS = 5      # en dessous, ce n'est pas une session (commandes « LIVE isolées »)
+LIVE_DAY_CUTOFF_H = 5       # une session qui démarre avant 5h du matin appartient à la veille
+DEFAULT_SETTLE_RATIO = 0.80 # part du (paiement + coupons TikTok) reversée, faute d'historique
+
+
+# ----------------------------------------------------------------------------------------------
+# 1. Lecture des exports
+# ----------------------------------------------------------------------------------------------
+def clean(v):
+    return ("" if v is None else str(v)).replace("\t", "").replace("\xa0", " ").strip()
+
+def money(v):
+    """'5,99 EUR' | '0 EUR' | '23,89 €' | '-4.99' | '/' | '' -> float"""
+    s = clean(v).replace("EUR", "").replace("€", "").replace(" ", "").replace(",", ".")
+    if s in ("", "/"):
+        return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+def parse_order_dt(v):
+    """Export commandes : 'MM/DD/YYYY h:mm:ss AM|PM' (format US même en interface française)."""
+    s = clean(v)
+    if not s:
+        return None
+    return datetime.strptime(s, "%m/%d/%Y %I:%M:%S %p")
+
+def read_orders_csv(path):
+    """Renvoie (lignes normalisées, méta du fichier). Une ligne = un SKU d'une commande."""
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        reader = csv.reader(f)
+        header = [clean(c) for c in next(reader)]
+        raw = [dict(zip(header, r)) for r in reader]
+    # Variante d'en-tête vue le 10/11/2026 : 'State, Country, County, Districts, Villages'
+    # au lieu de 'Country, Region, Department, District, City' (State = pays, Country = région).
+    alt_geo = "Region" not in header and "State" in header
+    lines = []
+    for r in raw:
+        country = clean(r["State"]) if alt_geo else clean(r["Country"])
+        region = clean(r["Country"]) if alt_geo else clean(r.get("Region", ""))
+        cancelled_at = parse_order_dt(r.get("Cancelled Time"))
+        is_cancelled = clean(r.get("Cancelation/Return Type")) == "Cancel" or cancelled_at is not None
+        paid_at = parse_order_dt(r.get("Paid Time"))
+        lines.append({
+            "order_id": clean(r["Order ID"]),
+            "sku_id": clean(r["SKU ID"]),
+            "seller_sku": clean(r["Seller SKU"]),
+            "product_name": clean(r["Product Name"]),
+            "variation": clean(r["Variation"]),
+            "qty": int(clean(r["Quantity"]) or 0),
+            "unit_price": money(r["SKU Unit Original Price"]),
+            "subtotal_before": money(r["SKU Subtotal Before Discount"]),
+            "platform_discount": money(r["SKU Platform Discount"]),
+            "seller_discount": money(r["SKU Seller Discount"]),
+            "line_paid": money(r["SKU Subtotal After Discount"]),
+            # champs de niveau commande, répétés sur chaque ligne de la commande
+            "shipping_paid": money(r["Shipping Fee After Discount"]),
+            "shipping_platform_discount": money(r["Shipping Fee Platform Discount"]),
+            "order_amount": money(r["Order Amount"]),
+            "created_at": parse_order_dt(r["Created Time"]),
+            "paid_at": paid_at,
+            "cancelled_at": cancelled_at,
+            "is_cancelled": is_cancelled,
+            "never_paid": is_cancelled and paid_at is None,
+            "cancel_by": clean(r.get("Cancel By")),
+            "cancel_reason": clean(r.get("Cancel Reason")),
+            "status_raw": clean(r["Order Status"]),
+            "channel": clean(r.get("Order Channel")) or "unknown",
+            "buyer": hashlib.sha256(("fixture-salt:" + clean(r["Buyer Username"])).encode()).hexdigest()[:16],
+            "country": country, "region": region,
+            "payment_method": clean(r.get("Payment Method")),
+            "is_gift": money(r["SKU Subtotal Before Discount"]) == 0,
+        })
+    statuses = Counter(l["status_raw"] for l in lines)
+    meta = {
+        "rows": len(lines),
+        "orders": len({l["order_id"] for l in lines}),
+        "from": min(l["created_at"] for l in lines), "to": max(l["created_at"] for l in lines),
+        # Export partiel = un seul statut présent (ex. filtre « À expédier ») : il ne contient
+        # ni les annulations ni les commandes déjà expédiées.
+        "partial": len(statuses) == 1,
+        "has_cancellations": any(l["is_cancelled"] for l in lines),
+    }
+    return lines, meta
+
+def merge_order_exports(files):
+    """Fusionne des exports dans l'ordre fourni : la dernière version d'une ligne (order_id, sku_id) gagne.
+    Une commande absente d'un export plus récent est conservée telle quelle."""
+    merged, metas = {}, []
+    for path in files:
+        lines, meta = read_orders_csv(path)
+        metas.append({**meta, "file": os.path.basename(path)})
+        for l in lines:
+            merged[(l["order_id"], l["sku_id"])] = l
+    return list(merged.values()), metas
+
+INCOME_NUM = ["Total settlement amount", "Net sales", "Subtotal before discounts", "Seller discounts",
+              "Refund subtotal before seller discounts", "Shipping", "TikTok Shop shipping fee", "Customer shipping fee",
+              "TikTok Shop shipping incentive", "Actual return shipping fee", "Return shipping fee reimbursement",
+              "Fees", "TikTok Shop commission fee", "EPR Pay on Behalf service fee", "Smart Promotion fee",
+              "GMV Max ad fee", "Adjustment amount", "Customer payment", "Customer refund", "Platform discounts",
+              "Platform discounts refund"]
+
+def read_income_xlsx(path):
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    def sheet(name):
+        ws = wb[name]
+        it = ws.iter_rows(values_only=True)
+        header = [clean(c) for c in next(it)]
+        return [dict(zip(header, r)) for r in it if any(v is not None for v in r)]
+    details = []
+    for r in sheet("Order details"):
+        d = {"statement_id": clean(r["Statement ID"]), "statement_date": clean(r["Statement date"]),
+             "payment_id": clean(r["Payment ID"]), "type": clean(r["Type"]),
+             "order_id": clean(r["Order/adjustment ID"]), "sku_id": clean(r["SKU ID"]),
+             "qty": int(money(r["Quantity"])), "adjustment_reason": clean(r.get("Adjustment reason"))}
+        for c in INCOME_NUM:
+            d[c] = money(r.get(c))
+        details.append(d)
+    statements = [{"statement_id": clean(r["Statement ID"]), "payment_id": clean(r["Payment ID"]),
+                   "date": clean(r["Statement date"]), "status": clean(r["Status"]),
+                   "total": money(r["Total settlement amount"])} for r in sheet("Statements")]
+    payments = [{"payment_id": clean(r["Payment ID"]), "date": clean(r["Payment initiation date"]),
+                 "status": clean(r["Status"]), "amount": money(r["Payment amount"])} for r in sheet("Payments")]
+    return details, statements, payments
+
+def merge_income_exports(files):
+    det, st, pay = {}, {}, {}
+    for path in files:
+        d, s, p = read_income_xlsx(path)
+        for x in d:   # clé de dédoublonnage d'une ligne de relevé
+            det[(x["statement_id"], x["type"], x["order_id"], x["sku_id"], x["adjustment_reason"])] = x
+        for x in s:
+            st[x["statement_id"]] = x
+        for x in p:
+            pay[x["payment_id"]] = x
+    return list(det.values()), list(st.values()), list(pay.values())
+
+
+# ----------------------------------------------------------------------------------------------
+# 2. Commandes, sessions de live
+# ----------------------------------------------------------------------------------------------
+def build_orders(lines):
+    by = defaultdict(list)
+    for l in lines:
+        by[l["order_id"]].append(l)
+    orders = {}
+    for oid, ls in by.items():
+        f = ls[0]
+        orders[oid] = {
+            "order_id": oid, "created_at": min(l["created_at"] for l in ls),
+            "is_cancelled": any(l["is_cancelled"] for l in ls), "never_paid": any(l["never_paid"] for l in ls),
+            "channel": f["channel"], "buyer": f["buyer"], "region": f["region"], "country": f["country"],
+            "payment_method": f["payment_method"], "order_amount": f["order_amount"],
+            "shipping_paid": max(l["shipping_paid"] for l in ls),
+            "shipping_platform_discount": max(l["shipping_platform_discount"] for l in ls),
+            "products_paid": round(sum(l["line_paid"] for l in ls), 2),
+            "platform_discount": round(sum(l["platform_discount"] for l in ls), 2),
+            "pieces": sum(l["qty"] for l in ls if not l["is_gift"]),
+            "gifts": sum(l["qty"] for l in ls if l["is_gift"]),
+            "lines": ls,
+        }
+    return orders
+
+def detect_sessions(orders):
+    """Sessions = grappes de commandes du canal LIVE (annulées comprises : elles prouvent que le live tournait)."""
+    live = sorted((o for o in orders.values() if o["channel"] == "LIVE"), key=lambda o: o["created_at"])
+    clusters, cur = [], []
+    for o in live:
+        if cur and (o["created_at"] - cur[-1]["created_at"]) > timedelta(minutes=SESSION_GAP_MIN):
+            clusters.append(cur); cur = []
+        cur.append(o)
+    if cur:
+        clusters.append(cur)
+    sessions = []
+    for c in clusters:
+        if len(c) < SESSION_MIN_ORDERS:
+            continue
+        start, end = c[0]["created_at"], c[-1]["created_at"]
+        sessions.append({"start": start, "end": end,
+                         "live_day": (start - timedelta(hours=LIVE_DAY_CUTOFF_H)).date().isoformat()})
+    return sessions
+
+def assign_sessions(orders, sessions):
+    """Toute commande (quel que soit le canal) passée entre le début et la fin d'une session lui est rattachée."""
+    for o in orders.values():
+        o["session_index"] = None
+        for i, s in enumerate(sessions):
+            if s["start"] <= o["created_at"] <= s["end"]:
+                o["session_index"] = i
+                break
+
+
+# ----------------------------------------------------------------------------------------------
+# 3. Indicateurs
+# ----------------------------------------------------------------------------------------------
+def r2(x):
+    return round(x + 1e-9, 2)
+
+def kpis(order_list, duration_h=None, first_seen=None):
+    paid = [o for o in order_list if not o["is_cancelled"]]
+    cancelled = [o for o in order_list if o["is_cancelled"]]
+    ca = sum(o["products_paid"] for o in paid)
+    pieces = sum(o["pieces"] for o in paid)
+    prod = defaultdict(lambda: [0, 0.0])
+    for o in paid:
+        for l in o["lines"]:
+            if not l["is_gift"]:
+                prod[l["product_name"]][0] += l["qty"]; prod[l["product_name"]][1] += l["line_paid"]
+    top = max(prod.items(), key=lambda kv: kv[1][1]) if prod else None
+    out = {
+        "orders_paid": len(paid), "orders_cancelled": len(cancelled),
+        "orders_never_paid": sum(1 for o in cancelled if o["never_paid"]),
+        "cancel_rate": r2(len(cancelled) / len(order_list)) if order_list else 0,
+        "buyers": len({o["buyer"] for o in paid}),
+        "pieces": pieces, "gifts": sum(o["gifts"] for o in paid),
+        "revenue_products": r2(ca),
+        "revenue_total_paid": r2(sum(o["order_amount"] for o in paid)),
+        "shipping_paid": r2(sum(o["shipping_paid"] for o in paid)),
+        "platform_discounts": r2(sum(o["platform_discount"] for o in paid)),
+        "avg_basket": r2(ca / len(paid)) if paid else 0,
+        "pieces_per_order": r2(pieces / len(paid)) if paid else 0,
+        "orders_multi_piece": sum(1 for o in paid if o["pieces"] >= 2),
+        "top_product": top[0] if top else None,
+        "top_product_share": r2(top[1][1] / ca) if top and ca else 0,
+        "by_channel": dict(Counter(o["channel"] for o in paid)),
+        "by_payment_method": dict(Counter(o["payment_method"] for o in paid)),
+    }
+    if duration_h is not None:
+        out["duration_hours"] = r2(duration_h)
+        out["revenue_per_hour"] = r2(ca / duration_h) if duration_h > 0 else 0
+    if first_seen is not None:
+        out["new_buyers"] = len({o["buyer"] for o in paid if first_seen[o["buyer"]] == o["order_id"]})
+    return out
+
+def live_reports(orders, sessions, metas):
+    paid_sorted = sorted((o for o in orders.values() if not o["is_cancelled"]), key=lambda o: o["created_at"])
+    first_seen = {}
+    for o in paid_sorted:
+        first_seen.setdefault(o["buyer"], o["order_id"])
+    # Annulations connues ? Non si la journée n'est couverte que par des exports partiels.
+    full_ranges = [(m["from"], m["to"]) for m in metas if not m["partial"]]
+    days = defaultdict(list)
+    for i, s in enumerate(sessions):
+        days[s["live_day"]].append(i)
+    reports = []
+    for day, idxs in sorted(days.items()):
+        ol = [o for o in orders.values() if o["session_index"] in idxs]
+        dur = sum((sessions[i]["end"] - sessions[i]["start"]).total_seconds() / 3600 for i in idxs)
+        rep = {"live_day": day, **kpis(ol, dur, first_seen)}
+        rep["cancellations_known"] = all(any(a <= sessions[i]["start"] and sessions[i]["end"] <= b for a, b in full_ranges) for i in idxs)
+        rep["sessions"] = [{"start": sessions[i]["start"].isoformat(sep=" "), "end": sessions[i]["end"].isoformat(sep=" "),
+                            **{k: v for k, v in kpis([o for o in ol if o["session_index"] == i],
+                                                     (sessions[i]["end"] - sessions[i]["start"]).total_seconds() / 3600).items()
+                               if k in ("orders_paid", "pieces", "revenue_products", "revenue_per_hour", "duration_hours", "avg_basket")}}
+                           for i in idxs]
+        reports.append(rep)
+    off = kpis([o for o in orders.values() if o["session_index"] is None])
+    return reports, off
+
+def product_report(orders, details, catalog, settings):
+    vat = 1 + settings["vat"]["rate"] if not settings["vat"]["registered"] else 1
+    cost = {c["sku_id"]: (c["purchase_price_ht"] or 0) * vat for c in catalog}
+    refunded = defaultdict(float)   # CA remboursé par sku (relevés), commandes non annulées
+    for d in details:
+        if d["type"] == "Order" and d["order_id"] in orders and not orders[d["order_id"]]["is_cancelled"]:
+            refunded[d["sku_id"]] += -d["Refund subtotal before seller discounts"]
+    agg = {}
+    for o in orders.values():
+        if o["is_cancelled"]:
+            continue
+        for l in o["lines"]:
+            a = agg.setdefault(l["sku_id"], {"sku_id": l["sku_id"], "seller_sku": l["seller_sku"], "product_name": l["product_name"],
+                                             "variation": l["variation"], "is_gift": l["is_gift"], "pieces": 0, "revenue_paid": 0.0,
+                                             "platform_discounts": 0.0, "orders": 0})
+            a["pieces"] += l["qty"]; a["revenue_paid"] += l["line_paid"]; a["platform_discounts"] += l["platform_discount"]; a["orders"] += 1
+    out = []
+    for a in agg.values():
+        c = cost.get(a["sku_id"], 0)
+        seller_rev = a["revenue_paid"] + a["platform_discounts"]   # le coupon TikTok est reversé au vendeur
+        a.update({"revenue_paid": r2(a["revenue_paid"]), "platform_discounts": r2(a["platform_discounts"]),
+                  "revenue_seller": r2(seller_rev), "unit_cost": r2(c), "cost_total": r2(c * a["pieces"]),
+                  "gross_margin": r2(seller_rev - c * a["pieces"]),
+                  "gross_margin_rate": r2((seller_rev - c * a["pieces"]) / seller_rev) if seller_rev else 0,
+                  "refunded_amount": r2(refunded.get(a["sku_id"], 0))})
+        out.append(a)
+    return sorted(out, key=lambda a: (-a["revenue_paid"], a["sku_id"]))
+
+def finance_report(orders, details, statements, payments, catalog, settings):
+    vat = 1 + settings["vat"]["rate"] if not settings["vat"]["registered"] else 1
+    cost = {c["sku_id"]: (c["purchase_price_ht"] or 0) * vat for c in catalog}
+    per_order = defaultdict(lambda: defaultdict(float))
+    for d in details:
+        if d["type"] != "Order":
+            continue
+        for c in INCOME_NUM:
+            per_order[d["order_id"]][c] += d[c]
+    settled_ids = set(per_order)
+    paid_orders = [o for o in orders.values() if not o["is_cancelled"]]
+    pending = [o for o in paid_orders if o["order_id"] not in settled_ids]
+    # Calibrage : commandes réglées, connues, non annulées et sans remboursement
+    num = den = 0.0
+    for oid, v in per_order.items():
+        o = orders.get(oid)
+        if o and not o["is_cancelled"] and v["Customer refund"] == 0:
+            num += v["Total settlement amount"]; den += v["Customer payment"] + v["Platform discounts"]
+    ratio = num / den if den else DEFAULT_SETTLE_RATIO
+    pending_base = sum(o["order_amount"] + o["platform_discount"] + o["shipping_platform_discount"] for o in pending)
+    pending_est = pending_base * ratio
+    tot = lambda c: sum(d[c] for d in details)
+    statements_total = sum(s["total"] for s in statements)
+    received = sum(p["amount"] for p in payments if p["status"] == "Paid")
+    cogs = gifts = 0.0
+    for o in paid_orders:
+        for l in o["lines"]:
+            if l["is_gift"]:
+                gifts += cost.get(l["sku_id"], 0) * l["qty"]
+            else:
+                cogs += cost.get(l["sku_id"], 0) * l["qty"]
+    # Pièces intégralement remboursées sur une commande non annulée : la marchandise revient en stock (réglage)
+    returned_cost = 0.0
+    if settings.get("returns_back_to_stock", True):
+        for d in details:
+            o = orders.get(d["order_id"])
+            if d["type"] == "Order" and o and not o["is_cancelled"] and d["Refund subtotal before seller discounts"] < 0 \
+               and abs(d["Refund subtotal before seller discounts"] + d["Subtotal before discounts"]) < 0.005:
+                returned_cost += cost.get(d["sku_id"], 0) * d["qty"]
+    packaging = settings["packaging_cost_per_order"] * len(paid_orders)
+    ads = max(settings["ads_gmv_max_entries"], key=lambda e: e["date"])["cumulative_total"] if settings["ads_gmv_max_entries"] else 0
+    tiktok_total = statements_total + pending_est
+    result = tiktok_total - cogs + returned_cost - gifts - packaging - ads
+    return {
+        "orders_paid": len(paid_orders), "orders_settled": len([o for o in paid_orders if o["order_id"] in settled_ids]),
+        "orders_pending": len(pending),
+        "customers_paid_total": r2(sum(o["order_amount"] for o in paid_orders)),
+        "statements_total": r2(statements_total), "payments_received": r2(received),
+        "settled_breakdown": {
+            "customer_payment": r2(tot("Customer payment")), "platform_discounts": r2(tot("Platform discounts")),
+            "platform_discounts_refund": r2(tot("Platform discounts refund")), "customer_refund": r2(tot("Customer refund")),
+            "commission": r2(tot("TikTok Shop commission fee")), "shipping_label": r2(tot("TikTok Shop shipping fee")),
+            "shipping_incentive": r2(tot("TikTok Shop shipping incentive")), "epr": r2(tot("EPR Pay on Behalf service fee")),
+            "smart_promotion": r2(tot("Smart Promotion fee")),
+            "return_shipping_net": r2(tot("Actual return shipping fee") + tot("Return shipping fee reimbursement")),
+            "adjustments": r2(tot("Adjustment amount")), "total_settlement": r2(tot("Total settlement amount")),
+        },
+        # taux de commission constaté : lignes de relevé sans remboursement uniquement
+        "observed_commission_rate_pct": commission_rate(details),
+        "settle_ratio": round(ratio, 4), "pending_base": r2(pending_base), "pending_estimate": r2(pending_est),
+        "tiktok_total_expected": r2(tiktok_total),
+        "cogs": r2(cogs), "returned_goods_cost": r2(returned_cost), "gifts_cost": r2(gifts),
+        "packaging": r2(packaging), "ads": r2(ads),
+        "net_result": r2(result),
+        "net_result_per_order": r2(result / len(paid_orders)) if paid_orders else 0,
+    }
+
+def commission_rate(details):
+    ok = [d for d in details if d["type"] == "Order" and d["Customer refund"] == 0 and (d["Customer payment"] + d["Platform discounts"]) > 0]
+    base = sum(d["Customer payment"] + d["Platform discounts"] for d in ok)
+    return r2(-sum(d["TikTok Shop commission fee"] for d in ok) / base * 100) if base else None
+
+def stock_report(orders, catalog, settings):
+    out = []
+    for c in catalog:
+        if c.get("stock_initial") is None:
+            continue
+        d0 = datetime.fromisoformat(c["stock_date"])
+        sold = sum(l["qty"] for o in orders.values() if not o["is_cancelled"] and o["created_at"] >= d0
+                   for l in o["lines"] if l["sku_id"] == c["sku_id"])
+        out.append({"sku_id": c["sku_id"], "seller_sku": c["seller_sku"], "stock_initial": c["stock_initial"],
+                    "stock_date": c["stock_date"], "sold_since": sold, "stock_theoretical": c["stock_initial"] - sold})
+    return out
+
+
+# ----------------------------------------------------------------------------------------------
+def main():
+    settings = json.load(open(os.path.join(FX, "settings.json"), encoding="utf-8"))
+    order_files = [os.path.join(FX, f) for f in settings["_fixture_files"]["orders"]]
+    income_files = [os.path.join(FX, f) for f in settings["_fixture_files"]["income"]]
+    lines, metas = merge_order_exports(order_files)
+    details, statements, payments = merge_income_exports(income_files)
+    orders = build_orders(lines)
+    sessions = detect_sessions(orders)
+    assign_sessions(orders, sessions)
+    lives, off = live_reports(orders, sessions, metas)
+    catalog = settings["catalog"]
+    known = {c["sku_id"] for c in catalog}
+    out = {
+        "imports.json": {
+            "order_files": [{**m, "from": m["from"].isoformat(sep=" "), "to": m["to"].isoformat(sep=" ")} for m in metas],
+            "order_lines_after_merge": len(lines), "orders_after_merge": len(orders),
+            "orders_cancelled": sum(1 for o in orders.values() if o["is_cancelled"]),
+            "income_detail_lines_after_merge": len(details), "statements": len(statements), "payments": len(payments),
+            "detected_variants": len({l["sku_id"] for l in lines}),
+            "variants_missing_in_catalog": sorted({l["sku_id"] for l in lines} - known),
+        },
+        "lives.json": {"lives": lives, "off_live": off, "all": kpis(list(orders.values()))},
+        "products.json": product_report(orders, details, catalog, settings),
+        "finance.json": finance_report(orders, details, statements, payments, catalog, settings),
+        "stock.json": stock_report(orders, catalog, settings),
+    }
+    os.makedirs(os.path.join(FX, "expected"), exist_ok=True)
+    for name, data in out.items():
+        with open(os.path.join(FX, "expected", name), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1, default=str)
+    f = out["finance.json"]
+    print(f"{len(orders)} commandes, {len(sessions)} sessions, {len(lives)} journées de live")
+    for l in lives:
+        print(f"  {l['live_day']}  {l['orders_paid']:>3} cmd  {l['pieces']:>3} pièces  {l['revenue_products']:>8.2f} €  {l['revenue_per_hour']:>7.2f} €/h  annul. connues: {l['cancellations_known']}")
+    print(f"relevés {f['statements_total']} € · en attente {f['orders_pending']} cmd ≈ {f['pending_estimate']} € · résultat {f['net_result']} €")
+
+def edge_cases():
+    """Petits fichiers de cas limites : en-tête géographique alternatif, lignes cadeau."""
+    out = {}
+    for name in sorted(os.listdir(os.path.join(FX, "edge"))):
+        if not name.endswith(".csv"):
+            continue
+        lines, meta = read_orders_csv(os.path.join(FX, "edge", name))
+        orders = build_orders(lines)
+        out[name] = {"rows": meta["rows"], "orders": meta["orders"], "partial": meta["partial"],
+                     "countries": dict(Counter(o["country"] for o in orders.values())),
+                     "regions": dict(Counter(o["region"] for o in orders.values())),
+                     "gift_lines": sum(1 for l in lines if l["is_gift"]),
+                     "kpis": kpis(list(orders.values()))}
+    with open(os.path.join(FX, "expected", "edge_cases.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=1)
+
+if __name__ == "__main__":
+    edge_cases()
+    sys.exit(main())
