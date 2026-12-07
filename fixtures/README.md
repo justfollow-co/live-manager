@@ -25,7 +25,7 @@ Générés par `python3 reference/compute.py`. Ne pas les modifier à la main.
 | `imports.json` | métadonnées d'import et fusion | 482 lignes, 354 commandes dont 62 annulées, 104 variantes, 408 lignes de relevé, 11 relevés |
 | `lives.json` | une entrée par journée de live, le hors-live, le total | 5 journées, 8 sessions ; le 17/11 a `cancellations_known: false` |
 | `products.json` | indicateurs par variante | triés par CA payé décroissant |
-| `finance.json` | cascade des règlements, attente, résultat | relevés 9 275,88 € ; 22 commandes en attente ≈ 696,35 € ; ratio 0,8604 ; commission constatée 3,99 % ; résultat 4 235,28 € |
+| `finance.json` | cascade des règlements, attente, résultat | relevés 9 275,88 € ; 22 commandes en attente ≈ 696,35 € ; ratio 0,8604 ; commission constatée 3,99 % ; résultat 4 369,60 € |
 | `stock.json` | stock théorique des 5 variantes suivies | |
 | `edge_cases.json` | lecture des deux fichiers de `edge/` | pays et régions correctement répartis ; lignes cadeau comptées |
 

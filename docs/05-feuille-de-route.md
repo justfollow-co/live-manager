@@ -59,7 +59,7 @@ Ordre voulu : **le moteur d'abord** (c'est la valeur, et il se vérifie sans int
 - Calculateur de marge (prix d'achat + prix de revente → marge par canal).
 - Import et export CSV du catalogue, historique des prix.
 
-**Validé quand** : après import des jeux de test puis des prix de `fixtures/settings.json`, l'écran Argent affiche le résultat de `finance.json` (4 235,28 €) ; saisir dix prix au clavier se fait sans toucher la souris.
+**Validé quand** : après import des jeux de test puis des prix de `fixtures/settings.json`, l'écran Argent affiche le résultat de `finance.json` (4 369,60 €) ; saisir dix prix au clavier se fait sans toucher la souris.
 
 ## Étape 7 — Accueil, Lives, Argent
 - Accueil, liste des lives, rapport d'un live, vue créneaux, écran Argent, sélecteur de canal, bandeau « À faire ».

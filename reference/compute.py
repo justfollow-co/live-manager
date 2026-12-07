@@ -306,29 +306,46 @@ def settle_ratio(orders, details):
             num += v["Total settlement amount"]; den += v["Customer payment"] + v["Platform discounts"]
     return (num / den if den else DEFAULT_SETTLE_RATIO), per_order
 
-def returned_pieces(orders, details, settings):
-    """Pièces intégralement remboursées sur une commande non annulée (§6.4, §8). Pilotées par le réglage
-    « les retours reviennent en stock » : la même liste sert au stock ET au coût rajouté au résultat.
-    Renvoie [(order_id, sku_id, qty)]."""
-    if not settings.get("returns_back_to_stock", True):
-        return []
-    out = []
+def settled_lines(orders, details):
+    """Lignes de relevé `Type = Order` cumulées par ligne de commande (order_id, sku_id), tous relevés
+    confondus, pour les commandes connues et non annulées. (Canal implicite : l'oracle ne lit que TikTok ;
+    dans le moteur la clé est (canal, commande, fiche).)"""
+    out = defaultdict(lambda: defaultdict(float))
     for d in details:
         o = orders.get(d["order_id"])
-        if d["type"] == "Order" and o and not o["is_cancelled"] and d["Refund subtotal before seller discounts"] < 0 \
-           and abs(d["Refund subtotal before seller discounts"] + d["Subtotal before discounts"]) < 0.005:
-            out.append((d["order_id"], d["sku_id"], d["qty"]))
+        if d["type"] == "Order" and o and not o["is_cancelled"]:
+            for c in INCOME_NUM:
+                out[(d["order_id"], d["sku_id"])][c] += d[c]
     return out
+
+def detect_returns(orders, details):
+    """LA détection des retours (§6.4, §8, §9), seule utilisée partout : résultat, stock, taux de retour.
+    Une ligne est « revenue » si, cumulée sur tous les relevés, la somme des remboursements annule la somme
+    des sous-totaux (écart < 0,005 €) sur une commande non annulée. Un remboursement partiel (geste
+    commercial) n'est pas un retour. Quantité = celle de la ligne de commande. Renvoie [(order_id, sku_id, qty)]."""
+    out = []
+    for (oid, sku), v in settled_lines(orders, details).items():
+        refund, subtotal = v["Refund subtotal before seller discounts"], v["Subtotal before discounts"]
+        if refund < 0 and abs(refund + subtotal) < 0.005:
+            qty = sum(l["qty"] for l in orders[oid]["lines"] if l["sku_id"] == sku)
+            out.append((oid, sku, qty))
+    return sorted(out)
+
+def returned_pieces(orders, details, settings):
+    """Pièces qui reviennent en stock : les retours détectés, si le réglage « les retours reviennent en stock »
+    est actif. La même liste sert au stock ET au coût rajouté au résultat."""
+    return detect_returns(orders, details) if settings.get("returns_back_to_stock", True) else []
 
 def product_report(orders, details, catalog, settings):
     cost = unit_costs(catalog, settings)
     ratio, _ = settle_ratio(orders, details)
-    refunded = defaultdict(float)   # CA remboursé par sku (relevés), commandes non annulées
-    settled_line = defaultdict(float)   # règlement par ligne (order_id, sku_id), tous relevés confondus
-    for d in details:
-        if d["type"] == "Order" and d["order_id"] in orders and not orders[d["order_id"]]["is_cancelled"]:
-            refunded[d["sku_id"]] += -d["Refund subtotal before seller discounts"]
-            settled_line[(d["order_id"], d["sku_id"])] += d["Total settlement amount"]
+    settled = settled_lines(orders, details)   # relevés cumulés par ligne (order_id, sku_id)
+    refunded = defaultdict(float)   # CA remboursé par sku (relevés), commandes non annulées, retours partiels compris
+    for (_, sku), v in settled.items():
+        refunded[sku] += -v["Refund subtotal before seller discounts"]
+    returned = defaultdict(int)     # pièces revenues par sku : même détection que le résultat et le stock
+    for _, sku, qty in detect_returns(orders, details):
+        returned[sku] += qty
     agg, sold = {}, defaultdict(list)
     for o in orders.values():
         if o["is_cancelled"]:
@@ -351,33 +368,51 @@ def product_report(orders, details, catalog, settings):
                   # « Marge brute » : avant frais de la plateforme (info-bulle, ou seule avec « avant frais »)
                   "gross_margin": r2(gross) if gross is not None else None,
                   "gross_margin_rate": (r2(gross / seller_rev) if seller_rev else 0) if gross is not None else None,
-                  "refunded_amount": r2(refunded.get(a["sku_id"], 0))})
-        a.update(margin_after_fees(sold[a["sku_id"]], settled_line, c, ratio))
+                  "refunded_amount": r2(refunded.get(a["sku_id"], 0)),
+                  # taux de retour de l'article : pièces revenues (detect_returns) / pièces vendues
+                  "returned_pieces": returned.get(a["sku_id"], 0),
+                  "return_rate": r2(returned.get(a["sku_id"], 0) / a["pieces"]) if a["pieces"] else None})
+        a.update(margin_after_fees(sold[a["sku_id"]], settled, c, ratio))
         out.append(a)
     return sorted(out, key=lambda a: (-a["revenue_paid"], a["sku_id"]))
 
-def margin_after_fees(sold, settled_line, c, ratio):
-    """« Marge » (§12.4) : après frais de la plateforme, par pièce. Fenêtre : 30 derniers jours de vente,
-    ou depuis le début si moins de 10 pièces dans la fenêtre."""
+def margin_after_fees(sold, settled, c, ratio):
+    """« Marge » (§12.4) : après frais de la plateforme, par pièce.
+    - Fenêtre : 30 derniers jours de vente, ou depuis le début si moins de 10 pièces dans la fenêtre.
+    - Prix de revente = CA vendeur / pièces (payé pour l'article + coupons de la plateforme), même base que la marge brute.
+    - Recette nette = règlement des lignes / pièces, port compris dans les deux sens, sur les seules lignes réglées
+      SANS remboursement (les retours s'affichent à part, taux de retour).
+    - Taux de marge = (recette nette − prix d'achat) / prix de revente. Peut dépasser la marge brute (port net positif)."""
     last = max(o["created_at"] for o, _ in sold)
     window = [(o, l) for o, l in sold if o["created_at"] >= last - timedelta(days=MARGIN_WINDOW_DAYS)]
     if sum(l["qty"] for _, l in window) < MARGIN_MIN_PIECES:
         window = sold
     pieces = sum(l["qty"] for _, l in window)
-    resale = sum(l["line_paid"] for _, l in window) / pieces if pieces else None
-    settled = [(o, l) for o, l in window if (o["order_id"], l["sku_id"]) in settled_line]
-    pieces_settled = sum(l["qty"] for _, l in settled)
-    if pieces_settled:
-        net, estimated = sum(settled_line[(o["order_id"], l["sku_id"])] for o, l in settled) / pieces_settled, False
+    resale = sum(l["line_paid"] + l["platform_discount"] for _, l in window) / pieces if pieces else None
+    base = [settled[(o["order_id"], l["sku_id"])] for o, l in window
+            if (o["order_id"], l["sku_id"]) in settled and settled[(o["order_id"], l["sku_id"])]["Customer refund"] == 0]
+    base_pieces = sum(l["qty"] for o, l in window
+                      if (o["order_id"], l["sku_id"]) in settled and settled[(o["order_id"], l["sku_id"])]["Customer refund"] == 0)
+    parts = None
+    if base_pieces:
+        per = lambda col: sum(v[col] for v in base) / base_pieces
+        net, estimated = per("Total settlement amount"), False
+        # détail de l'info-bulle : ventes − frais ± port net ± ajustements = recette nette
+        parts = {"sales": per("Net sales"), "fees": per("Fees"), "shipping_net": per("Shipping"),
+                 "adjustments": per("Adjustment amount")}
     elif resale is not None and ratio is not None:
         net, estimated = resale * ratio, True            # étiqueté « estimé »
     else:
         net, estimated = None, False                     # ni règlement ni taux : « avant frais »
     margin = net - c if net is not None and c is not None else None   # coût inconnu : « à compléter »
     return {"resale_price": r2(resale) if resale is not None else None,
-            "pieces_settled": pieces_settled,
+            "pieces_settled": base_pieces,
             "net_per_piece": r2(net) if net is not None else None,
             "net_per_piece_estimated": estimated,
+            "net_sales_per_piece": r2(parts["sales"]) if parts else None,
+            "fees_per_piece": r2(parts["fees"]) if parts else None,
+            "shipping_net_per_piece": r2(parts["shipping_net"]) if parts else None,
+            "adjustments_per_piece": r2(parts["adjustments"]) if parts else None,
             "margin_per_piece": r2(margin) if margin is not None else None,
             "margin_rate": r2(margin / resale) if margin is not None and resale else None}
 
@@ -388,8 +423,17 @@ def finance_report(orders, details, statements, payments, catalog, settings):
     paid_orders = [o for o in orders.values() if not o["is_cancelled"]]
     pending = [o for o in paid_orders if o["order_id"] not in settled_ids]
     pending_base = sum(o["order_amount"] + o["platform_discount"] + o["shipping_platform_discount"] for o in pending)
-    # Sans taux constaté ni taux saisi : pas d'estimation du « à recevoir » (affiché « — », question dans « À faire »)
-    pending_est = pending_base * ratio if ratio is not None else None
+    # Frais des commandes non réglées (§12.8) : taux constaté (rang 2), sinon taux saisi par le vendeur (rang 3),
+    # sinon rien. Sans source, pas d'estimation du « à recevoir » ni de résultat (affichés « — »).
+    manual = settings.get("manual_fees", {}).get("tiktok_shop")
+    if ratio is not None:
+        pending_est, fee_source = pending_base * ratio, "observed"
+    elif manual and manual.get("rate") is not None:
+        pending_est = sum(o["order_amount"] - (o["products_paid"] * manual["rate"] + manual.get("fixed_per_order", 0))
+                          for o in pending)
+        fee_source = "manual_rate"
+    else:
+        pending_est, fee_source = None, None
     tot = lambda c: sum(d[c] for d in details)
     statements_total = sum(s["total"] for s in statements)
     received = sum(p["amount"] for p in payments if p["status"] == "Paid")
@@ -408,8 +452,10 @@ def finance_report(orders, details, statements, payments, catalog, settings):
     returned_cost = sum((cost.get(sku) or 0) * qty for _, sku, qty in returned_pieces(orders, details, settings))
     packaging = settings["packaging_cost_per_order"] * len(paid_orders)
     ads = max(settings["ads_gmv_max_entries"], key=lambda e: e["date"])["cumulative_total"] if settings["ads_gmv_max_entries"] else 0
-    tiktok_total = statements_total + (pending_est or 0)
-    result = tiktok_total - cogs + returned_cost - gifts - packaging - ads
+    # Résultat : jamais faux. Commandes non réglées sans aucune source de frais => null + raison.
+    unavailable = "no_fee_source" if pending and pending_est is None else None
+    tiktok_total = statements_total + (pending_est or 0) if unavailable is None else None
+    result = tiktok_total - cogs + returned_cost - gifts - packaging - ads if unavailable is None else None
     return {
         "orders_paid": len(paid_orders), "orders_settled": len([o for o in paid_orders if o["order_id"] in settled_ids]),
         "orders_pending": len(pending),
@@ -428,11 +474,13 @@ def finance_report(orders, details, statements, payments, catalog, settings):
         "observed_commission_rate_pct": commission_rate(details),
         "settle_ratio": round(ratio, 4) if ratio is not None else None, "pending_base": r2(pending_base),
         "pending_estimate": r2(pending_est) if pending_est is not None else None,
-        "tiktok_total_expected": r2(tiktok_total),
+        "tiktok_total_expected": r2(tiktok_total) if tiktok_total is not None else None,
         "cogs": r2(cogs), "returned_goods_cost": r2(returned_cost), "gifts_cost": r2(gifts),
         "packaging": r2(packaging), "ads": r2(ads),
-        "net_result": r2(result),
-        "net_result_per_order": r2(result / len(paid_orders)) if paid_orders else 0,
+        "net_result": r2(result) if result is not None else None,
+        "net_result_per_order": (r2(result / len(paid_orders)) if paid_orders else 0) if result is not None else None,
+        "net_result_unavailable_reason": unavailable,
+        "pending_fee_source": fee_source if pending else None,
         # Pièces sans prix d'achat : comptées 0 € dans le résultat, qui porte alors « estimé » et « N sans prix »
         "missing_cost_pieces": missing["pieces"], "missing_cost_gift_pieces": missing["gift_pieces"],
         "missing_cost_revenue": r2(missing["revenue"]),

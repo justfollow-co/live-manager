@@ -154,7 +154,7 @@ Toujours présenter ce montant comme une estimation, avec le nombre de commandes
 |---|---|
 | Net TikTok attendu | relevés + estimation des commandes non réglées |
 | − Coût d'achat | pièces des commandes payées × coût unitaire (hors cadeaux) |
-| + Marchandise revenue | coût des pièces intégralement remboursées sur une commande non annulée, si le réglage « les retours reviennent en stock » est actif (activé par défaut, modifiable dans Réglages). Ce réglage pilote toujours ensemble le retour de la pièce dans le stock (§8) et ce coût rajouté au résultat |
+| + Marchandise revenue | coût des **pièces revenues** (§9), si le réglage « les retours reviennent en stock » est actif (activé par défaut, modifiable dans Réglages). Ce réglage pilote toujours ensemble le retour de la pièce dans le stock (§8) et ce coût rajouté au résultat |
 | − Cadeaux | pièces cadeaux × coût unitaire |
 | − Emballages | commandes payées × coût d'emballage |
 | − Publicité | dernier cumul GMV Max saisi |
@@ -164,6 +164,13 @@ Toujours présenter ce montant comme une estimation, avec le nombre de commandes
 Sur une **période** : la publicité de la période = différence entre le cumul saisi à la fin et celui saisi au début (interpolation linéaire entre deux saisies si besoin, marquée « estimé »).
 
 **Résultat d'un live** : règlements réels ou estimés de ses commandes − coût d'achat − cadeaux − emballages − part de publicité. La publicité est répartie entre les lives d'un intervalle de saisie au prorata de leur CA ; c'est une clé de répartition, pas une attribution, et le rapport le dit.
+
+**Résultat non calculable — jamais un résultat faux.**
+- Si un canal a des commandes non réglées et **aucune source de frais** (ni règlements, ni taux saisi, §12.8), son résultat vaut `null` avec une raison exploitable (`no_fee_source`). L'écran affiche « — » et le bouton « Importer l'argent versé » ou « Indiquer mon taux ».
+- La marge brute et « payé par les clientes » restent affichés : ils ne dépendent pas des frais.
+- Le résultat « tous canaux » vaut `null` dès qu'un canal inclus vaut `null` ; les canaux calculables restent visibles par le filtre de canal.
+- Même règle pour le résultat d'un live.
+- Sortie du moteur : `net_result`, `net_result_unavailable_reason`, `pending_fee_source` (`observed` | `manual_rate` | `null`).
 
 ### 6.5 TVA
 Réglage du compte : **non assujetti** (franchise) ou **assujetti**.
@@ -185,7 +192,7 @@ Indicateurs : dépense, part du CA, CA par euro de publicité (global et par int
 
 - Le stock est porté par la **variante d'article**, commun à tous les canaux (§12.5) — pas par la variante TikTok.
 - Par variante d'article : `stock de départ` + `date du stock`. Stock théorique = départ − pièces des commandes payées depuis cette date + pièces revenues depuis cette date.
-- **Pièces revenues** : pièces intégralement remboursées sur une commande non annulée, seulement si le réglage « les retours reviennent en stock » est actif (activé par défaut). C'est la même liste que la « marchandise revenue » du résultat (§6.4) : les deux bougent toujours ensemble.
+- **Pièces revenues** (§9), seulement si le réglage « les retours reviennent en stock » est actif (activé par défaut). C'est la même liste que la « marchandise revenue » du résultat (§6.4) : les deux bougent toujours ensemble.
 - Une commande annulée libère sa pièce dans tous les cas, quel que soit le réglage. Les cadeaux consomment du stock comme les autres.
 - Ajustements manuels datés (réassort, inventaire) ; le dernier inventaire fait foi.
 - Alertes : stock négatif (vendu plus que le stock connu), stock bas, rupture probable = stock / ventes moyennes par jour de live sur les 7 derniers jours.
@@ -195,7 +202,15 @@ Indicateurs : dépense, part du CA, CA par euro de publicité (global et par int
 
 ## 9. Retours
 
-Sans export des retours, on les lit dans les relevés : ligne `Order` avec `Refund subtotal before seller discounts < 0` sur une commande **non annulée** = retour ou remboursement après livraison. Taux par produit = montant remboursé / CA. Signaler que ces chiffres arrivent avec 2 à 3 semaines de décalage.
+Sans export des retours, on les lit dans les relevés. Le remboursement arrive souvent dans un relevé **ultérieur**, sur une ligne séparée de celle de la vente : on ne juge jamais une ligne de relevé seule.
+
+**Détection des pièces revenues — une seule fonction, utilisée partout** (résultat §6.4, stock §8, taux de retour par article) :
+- cumuler les lignes `Order` des relevés par **(canal, commande, article)**, tous relevés confondus ;
+- une pièce est « revenue » si, sur une commande **non annulée**, la somme des remboursements (`Refund subtotal before seller discounts`) annule la somme des sous-totaux (`Subtotal before discounts`) à moins de 0,005 € près ;
+- la quantité revenue est celle de la ligne de commande ;
+- un **remboursement partiel** (geste commercial) n'est pas un retour : rien ne revient en stock, rien n'est rajouté au résultat.
+
+Indicateurs par article : pièces revenues et **taux de retour** = pièces revenues / pièces vendues (`returned_pieces`, `return_rate`) ; montant remboursé, remboursements partiels compris (`refunded_amount`). Signaler que ces chiffres arrivent avec 2 à 3 semaines de décalage.
 
 Avec l'export des retours (facultatif, plus tard) : motifs, statuts, retours en cours.
 
@@ -274,11 +289,13 @@ Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending
 
 Pour chaque article et chaque canal, sur les 30 derniers jours de vente (ou depuis le début s'il y a moins de 10 pièces) :
 
-- **Prix de revente** = CA produits / pièces (prix réellement payé, remises déduites). Le prix affiché de la fiche est montré en info-bulle.
-- **Recette nette par pièce** = règlements des lignes de cet article / pièces réglées. Tant qu'aucune pièce n'est réglée : prix de revente × taux de reversement constaté du canal (§6.3), étiqueté « estimé ».
+- **Prix de revente** = CA vendeur / pièces, c'est-à-dire ce que la cliente a payé pour l'article + les coupons de la plateforme (ils sont reversés au vendeur). Même base que la marge brute. Le prix affiché de la fiche est montré en info-bulle.
+- **Recette nette par pièce** = règlement des lignes de l'article / pièces, **port compris dans les deux sens** (port payé par la cliente, aide au port, étiquette facturée : l'étiquette est un vrai coût de vente, on ne la sort pas). Base : les seules lignes réglées **sans remboursement**, comme pour le taux de commission ; les retours s'affichent à part (taux de retour, §9). Tant qu'aucune pièce de cette base n'est réglée : prix de revente × taux de reversement constaté du canal (§6.3), étiqueté « estimé ».
 - Sans règlement ni taux (constaté ou saisi, §12.8) : pas de recette nette, la marge n'existe pas ; on montre la marge brute avec la mention « avant frais ».
 - **Coût** = prix d'achat (HT ou TTC selon le réglage, converti selon la TVA §6.5), selon l'ordre de repli du §5. Coût inconnu → « à compléter ».
-- **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = marge / prix de revente.
+- **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = (recette nette − prix d'achat) / prix de revente.
+- La marge **peut dépasser la marge brute** quand le port encaissé dépasse l'étiquette (période d'étiquette offerte) : c'est réel, il n'y a pas de contrôle « marge ≤ marge brute ».
+- **Info-bulle** de la marge : ventes, − frais, ± port net, ± ajustements, − prix d'achat (par pièce, sur la base de la recette nette ; la somme des quatre premiers est la recette nette).
 
 Deux marges, deux noms, jamais côte à côte dans un tableau :
 
@@ -287,7 +304,7 @@ Deux marges, deux noms, jamais côte à côte dans un tableau :
 | **Marge** | après frais de la plateforme, par pièce et par canal (ci-dessus) | partout où l'on montre une marge au vendeur |
 | **Marge brute** | CA vendeur (payé + coupons de la plateforme) − coût d'achat, avant frais (§5) | info-bulle seulement ; ou seule, avec « avant frais », quand les frais du canal sont inconnus |
 
-Sortie du moteur par variante (`products.json`) : marge brute `gross_margin`, `gross_margin_rate` ; marge `resale_price`, `pieces_settled`, `net_per_piece`, `net_per_piece_estimated`, `margin_per_piece`, `margin_rate`.
+Sortie du moteur par variante (`products.json`) : marge brute `gross_margin`, `gross_margin_rate` ; marge `resale_price`, `pieces_settled` (pièces de la base sans remboursement), `net_per_piece`, `net_per_piece_estimated`, `margin_per_piece`, `margin_rate` ; détail de l'info-bulle `net_sales_per_piece`, `fees_per_piece`, `shipping_net_per_piece`, `adjustments_per_piece` (nuls quand la recette est estimée) ; retours `returned_pieces`, `return_rate`.
 
 **Calculateur** (écran Articles, sans vente préalable) : l'utilisateur saisit un prix d'achat et un prix de revente ; le produit affiche, par canal, la marge après les frais du canal, pris dans l'ordre du §12.8 : constatés, sinon saisis par le vendeur. Sans l'un ni l'autre : « marge avant frais de plateforme » et la question du §12.8 — jamais de taux par défaut inventé.
 
