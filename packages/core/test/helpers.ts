@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { catalogFrom, shopSettingsFrom } from '../scripts/settings-file';
+import type { SettingsFile } from '../scripts/settings-file';
 import { importFile } from '../src/engine/import';
+import { mergeImports } from '../src/engine/merge';
+import { buildOrders } from '../src/engine/orders';
 import type { ParseContext } from '../src/channels/types';
 import type { ChannelImport } from '../src/model/schemas';
 
@@ -47,4 +51,13 @@ export function importFixture(relativePath: string, name?: string): Promise<Chan
 export async function importAllFixtures(): Promise<ChannelImport[]> {
   const files = [...settings._fixture_files.orders, ...settings._fixture_files.income];
   return Promise.all(files.map((f) => importFixture(f)));
+}
+
+export const shopSettings = shopSettingsFrom(settings as unknown as SettingsFile);
+export const catalog = catalogFrom(settings as unknown as SettingsFile);
+
+/** Tout le jeu de test, fusionné et regroupé en commandes. */
+export async function fixtureData() {
+  const merged = mergeImports(await importAllFixtures());
+  return { merged, orders: buildOrders(merged.orderLines) };
 }
