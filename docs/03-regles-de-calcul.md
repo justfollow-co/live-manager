@@ -279,6 +279,8 @@ Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending
 - **Total payé** : TikTok `Order Amount` ; Whatnot `Buyer Paid` (taxes comprises quand la plateforme les collecte — à afficher en info-bulle).
 - **Règlement** : TikTok `Total settlement amount` ; Whatnot somme des `Transaction Amount`.
 - **Cascade** (§6.1) : mêmes familles de postes pour tous les canaux — paiement, aides de la plateforme, remboursements, commission, frais de paiement, expédition, taxes sur frais, autres. Un poste propre à un canal va dans sa famille ; un poste inconnu va dans « autres », jamais à la trappe.
+  - Chaque adaptateur classe ses postes, ligne par ligne ; « autres » = règlement − familles nommées, si bien que **la somme des familles égale toujours le règlement** (testé sur chaque ligne).
+  - TikTok Shop (d'après `docs/02` §2.2, vérifié sur les 479 lignes des jeux de test) : paiement = `Customer payment` ; aides de la plateforme = `Platform discounts` + `Platform discounts refund` ; remboursements = `Customer refund` ; commission = `TikTok Shop commission fee` ; frais de paiement = 0 ; expédition = `Shipping` − `Customer shipping fee` − `Refunded customer shipping fee` (le port payé est déjà dans le paiement) ; taxes sur frais = `Smart Promotion fee tax` ; autres = le reste (éco-participation, Smart Promotion, affiliation, ajustements, tout poste inconnu).
 - **Un live** appartient à un seul canal. Deux lives simultanés sur deux canaux sont deux lives.
 - **Nouvelles clientes** : comptées par canal (un pseudo TikTok et un pseudo Whatnot ne se rapprochent pas). Whatnot : on reprend les compteurs du live fournis par la plateforme (`first_time_buyers_count`, `returning_buyers_count`), sans stocker aucun identifiant d'acheteur.
 
