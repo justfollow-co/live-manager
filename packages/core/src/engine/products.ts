@@ -5,7 +5,7 @@ import type { CostResolver } from './costs';
 import type { Order } from './orders';
 import { PARAMS } from './params';
 import type { SettledAmounts } from './settlements';
-import { detectReturns, orderLineKey, settledByOrderLine } from './settlements';
+import { detectReturns, orderLineKey, settledByOrderLine, settledExAds } from './settlements';
 
 /** Ce qui permet d'estimer la recette d'une pièce pas encore réglée (docs/03 §12.8, rangs 2 et 3). */
 export interface FeeEstimate {
@@ -62,6 +62,11 @@ export interface ProductReport {
   /** « Marge » : après frais, par pièce. */
   marginPerPieceCents: number | null;
   marginRate: number | null;
+  /**
+   * Boutique assujettie à la TVA : prix, recettes et marges sont TTC (pastille « TTC »). Rien n'est converti en
+   * HT tant que la règle n'est pas validée (docs/03 §6.5).
+   */
+  vatIncluded: boolean;
   firstSaleAt: Date;
   lastSaleAt: Date;
   /** Pièces vendues dans les 3 et 7 premiers jours (réussite d'un lancement, §5). */
@@ -159,10 +164,11 @@ function groupReport(
     marginPrice =
       base.reduce((s, x) => s + x.line.linePaidCents + x.line.platformDiscountCents, 0) /
       basePieces;
-    net = perBase((v) => v.totalSettlementCents);
+    // Publicité prélevée sur le règlement : hors marge de l'article, comptée sur la ligne publicité (§6.4).
+    net = perBase(settledExAds);
     parts = {
       sales: perBase((v) => v.netSales),
-      fees: perBase((v) => v.fees),
+      fees: perBase((v) => v.fees - v.ads),
       shipping: perBase((v) => v.shippingNet),
       adjustments: perBase((v) => v.adjustments),
     };
@@ -221,6 +227,7 @@ function groupReport(
     costPerPieceCents: costPerPiece,
     marginPerPieceCents: margin,
     marginRate: margin === null || !marginPrice ? null : margin / marginPrice,
+    vatIncluded: input.settings.vat.registered,
     firstSaleAt,
     lastSaleAt,
     piecesFirst3Days: within(3),

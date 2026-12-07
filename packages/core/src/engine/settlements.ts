@@ -20,7 +20,13 @@ export function emptySettled(): SettledAmounts {
     fees: 0,
     adjustments: 0,
     commission: 0,
+    ads: 0,
   };
+}
+
+/** Règlement hors publicité prélevée : la publicité ne se compte qu'une fois, sur sa ligne (docs/03 §6.4). */
+export function settledExAds(v: { totalSettlementCents: number; ads: number }): number {
+  return v.totalSettlementCents - v.ads;
 }
 
 export function addSettled(into: SettledAmounts, line: SettlementLine): void {

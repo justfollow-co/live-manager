@@ -87,6 +87,7 @@ export function settlement(
     fees: over.total - l.linePaidCents,
     adjustments: 0,
     commission: 0,
+    ads: 0,
     ...over,
   };
   const families = Object.fromEntries(SETTLEMENT_FAMILIES.map((f) => [f, 0])) as Record<
@@ -95,7 +96,8 @@ export function settlement(
   >;
   families.payment = amounts.customerPayment;
   families.refunds = amounts.customerRefund;
-  families.other = over.total - amounts.customerPayment - amounts.customerRefund;
+  families.ads = amounts.ads;
+  families.other = over.total - amounts.customerPayment - amounts.customerRefund - amounts.ads;
   return {
     channel: l.channel,
     lineKey: `${l.orderId}|${l.listingKey}|${seq++}`,

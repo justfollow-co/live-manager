@@ -3,6 +3,7 @@ import { adsCumulativeAt, adsForPeriod, allocateAds, decreasingAdsEntry } from '
 import { CostResolver, costFromPurchasePrice } from '../src/engine/costs';
 import { feeEstimates, financeReport } from '../src/engine/finance';
 import type { FinanceInput } from '../src/engine/finance';
+import { computeKpis, firstOrderOfBuyer } from '../src/engine/kpis';
 import { liveReports } from '../src/engine/lives';
 import { liveResults } from '../src/engine/live-result';
 import { buildOrders } from '../src/engine/orders';
@@ -362,12 +363,12 @@ describe('résultat non calculable (docs/03 §6.4) et frais saisis (§12.8)', ()
 
   it('taux saisi par le vendeur : estimation arrondie une fois sur le total', () => {
     const settings = settingsWith({
-      manualFees: { test: { rateBps: 1234, fixedPerOrderCents: 10 } },
+      manualFees: { test: { rateBps: 1234 } },
     });
     const { input } = run(lines(), [], settings);
     const f = financeReport(input).channels[0];
-    // 5 × (2499 payé) − 12,34 % de 5 × 2000 − 5 × 0,10 €
-    expect(f?.pendingEstimateCents).toBe(5 * 2499 - 1234 - 50);
+    // 5 × (2499 payé) − 12,34 % de 5 × 2000 ; pas de frais fixes par commande
+    expect(f?.pendingEstimateCents).toBe(5 * 2499 - 1234);
     expect(f?.pendingFeeSource).toBe('manual_rate');
     expect(f?.netResultCents).not.toBeNull();
   });
@@ -375,7 +376,7 @@ describe('résultat non calculable (docs/03 §6.4) et frais saisis (§12.8)', ()
   it('résultat d’un live : même règle, publicité répartie', () => {
     const settings = settingsWith({
       ads: { test: [{ on: '2026-11-18', cumulativeCents: 3_000 }] },
-      manualFees: { test: { rateBps: 1000, fixedPerOrderCents: 0 } },
+      manualFees: { test: { rateBps: 1000 } },
     });
     const r = run(lines(), [], settings);
     const [result] = liveResults({
@@ -401,6 +402,91 @@ describe('résultat non calculable (docs/03 §6.4) et frais saisis (§12.8)', ()
   });
 });
 
+describe('acheteuses (docs/03 §4)', () => {
+  it('sans pseudo : ni nouvelle ni fidèle, comptée à part', () => {
+    const orders = buildOrders([
+      line({ createdAt: at('2026-11-17 20:00'), buyerKey: 'x' }),
+      line({ createdAt: at('2026-11-17 20:10'), buyerKey: 'x' }),
+      line({ createdAt: at('2026-11-17 20:20'), buyerKey: null }),
+      line({ createdAt: at('2026-11-17 20:30'), buyerKey: null }),
+    ]);
+    const k = computeKpis(orders, { timeZone: TZ, firstOrderOfBuyer: firstOrderOfBuyer(orders) });
+    expect(k.buyers).toBe(1);
+    expect(k.newBuyers).toBe(1);
+    expect(k.buyersUnknown).toBe(2);
+  });
+});
+
+describe('publicité prélevée sur les versements (docs/03 §6.4)', () => {
+  const ls = burst('2026-11-17 20:00', 5);
+  // chaque commande : 1 900 € de règlement hors pub, 100 € de pub GMV prélevés
+  const withDeduction = ls.map((l) => settlement(l, { total: 1_800, ads: -100 }));
+  const channel = (settings: ShopSettings, settlements = withDeduction) =>
+    financeReport(run(ls, settlements, settings).input).channels[0];
+  const live = (settings: ShopSettings, settlements = withDeduction) => {
+    const r = run(ls, settlements, settings);
+    return liveResults({
+      lives: r.lives.lives,
+      ordersByKey: r.ordersByKey,
+      settlementLines: settlements,
+      costs: r.costs,
+      settings,
+    })[0];
+  };
+  const entry = (on: string, cumulativeCents: number) =>
+    settingsWith({ ads: { test: [{ on, cumulativeCents }] } });
+
+  it('sans saisie : la pub vient des relevés, sans changer le résultat', () => {
+    const f = channel(settingsWith());
+    expect(f?.adsSource).toBe('from_statements');
+    expect(f?.adsCents).toBe(500);
+    expect(f?.adsDeductedFromPayoutsCents).toBe(500);
+    expect(f?.families.ads).toBe(-500);
+    // le taux de reversement ne compte pas la pub
+    expect(f?.settleRatio).toBeCloseTo(1_900 / 2_499, 10);
+  });
+
+  it('la saisie l’emporte ; le prélèvement est rajouté au règlement, compté une fois', () => {
+    const fromStatements = channel(settingsWith());
+    const noAds = channel(entry('2026-11-30', 0)); // « Je ne fais pas de pub »
+    const entered = channel(entry('2026-11-30', 2_000));
+    expect(noAds?.adsSource).toBe('entered');
+    expect(noAds?.adsCents).toBe(0);
+    expect((noAds?.netResultCents ?? 0) - (fromStatements?.netResultCents ?? 0)).toBe(500);
+    expect((noAds?.netResultCents ?? 0) - (entered?.netResultCents ?? 0)).toBe(2_000);
+  });
+
+  it('ni saisie ni prélèvement : résultat calculé sans la pub, signalé', () => {
+    const f = channel(
+      settingsWith(),
+      ls.map((l) => settlement(l, { total: 1_900 })),
+    );
+    expect(f?.adsSource).toBe('not_entered');
+    expect(f?.adsCents).toBe(0);
+    expect(f?.netResultCents).not.toBeNull();
+    const r = live(
+      settingsWith(),
+      ls.map((l) => settlement(l, { total: 1_900 })),
+    );
+    expect(r?.adsStatus).toBe('not_entered');
+    expect(r?.resultCents).not.toBeNull();
+  });
+
+  it('live : saisie, relevés, ou après la dernière saisie', () => {
+    const fromStatements = live(settingsWith());
+    expect(fromStatements?.adsStatus).toBe('from_statements');
+    expect(fromStatements?.settledCents).toBe(5 * 1_900);
+    expect(fromStatements?.adsShareCents).toBe(500);
+    const entered = live(entry('2026-11-30', 2_000));
+    expect(entered?.adsStatus).toBe('entered');
+    expect(entered?.adsShareCents).toBe(2_000);
+    expect(entered?.adsDeductedCents).toBe(500);
+    const after = live(entry('2026-11-10', 2_000));
+    expect(after?.adsStatus).toBe('after_last_entry');
+    expect(after?.estimated).toBe(true);
+  });
+});
+
 describe('marge d’un article (docs/03 §12.4)', () => {
   const catalog = catalogWith({
     variants: [
@@ -420,7 +506,7 @@ describe('marge d’un article (docs/03 §12.4)', () => {
 
   it('sans pièce réglée : recette estimée au taux du canal, étiquetée « estimé »', () => {
     const settings: ShopSettings = settingsWith({
-      manualFees: { test: { rateBps: 2000, fixedPerOrderCents: 0 } },
+      manualFees: { test: { rateBps: 2000 } },
     });
     const { input } = run([line({ createdAt: at('2026-11-17 20:00') })], [], settings, catalog);
     const [p] = articleReports({ ...input, feeEstimates: feeEstimates(input) });

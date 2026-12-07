@@ -85,6 +85,8 @@ export const settlementFamilySchema = z.enum([
   'payment_fees',
   'shipping',
   'fee_taxes',
+  /** Publicité prélevée sur le règlement : sortie des frais, elle va sur la ligne publicité (docs/03 §6.4). */
+  'ads',
   'other',
 ]);
 export const SETTLEMENT_FAMILIES = settlementFamilySchema.options;
@@ -111,6 +113,11 @@ export const settlementAmountsSchema = z.object({
   adjustments: cents,
   /** Commission de la plateforme (≤ 0), comprise dans `fees`. */
   commission: cents,
+  /**
+   * Publicité prélevée sur le règlement (≤ 0), comprise dans `fees`. Le moteur la sort des frais : elle n'est
+   * comptée qu'une fois, sur la ligne publicité (docs/03 §6.4).
+   */
+  ads: cents,
 });
 
 export const settlementLineSchema = z.object({

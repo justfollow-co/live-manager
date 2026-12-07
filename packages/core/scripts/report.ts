@@ -19,6 +19,11 @@ const fmt = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFr
 const eur = (cents: number | null) => (cents === null ? '—' : `${fmt.format(cents / 100)} €`);
 const pct = (x: number | null) =>
   x === null ? '—' : `${(x * 100).toFixed(1).replace('.', ',')} %`;
+const ADS_SOURCE = {
+  entered: 'saisie',
+  from_statements: 'd’après tes relevés',
+  not_entered: 'sans la pub',
+} as const;
 const pad = (s: string, n: number) => s.padEnd(n).slice(0, n);
 const lpad = (s: string, n: number) => s.padStart(n);
 
@@ -105,13 +110,20 @@ async function main(): Promise<number> {
       `  ${pad(l.liveDay, 12)}${pad(l.channel, 13)}${lpad(String(l.kpis.ordersPaid), 5)}${lpad(String(l.kpis.pieces), 8)}${lpad(eur(l.kpis.revenueProductsCents), 13)}${lpad(eur(l.kpis.revenuePerHourCents === null ? null : Math.round(l.kpis.revenuePerHourCents)), 12)}${lpad(eur(r?.resultCents ?? null) + (r?.estimated ? '*' : ' '), 14)}  ${l.cancellationsKnown ? 'connues' : 'inconnues'}`,
     );
     for (const insight of a.insights[i] ?? []) console.log(`      · ${insight.text}`);
+    for (const alert of a.alerts[i] ?? []) {
+      console.log(
+        alert.id === 'below_average'
+          ? `      ! ${alert.ratio.toFixed(2).replace('.', ',')} × moyenne`
+          : `      ! annulations ${pct(alert.rate)}`,
+      );
+    }
   });
   console.log(
     `  hors live : ${a.lives.offLive.ordersPaid} commandes, ${eur(a.lives.offLive.revenueProductsCents)}`,
   );
 
   console.log('\nArgent');
-  for (const f of a.finance.channels) {
+  a.finance.channels.forEach((f, i) => {
     console.log(`  ${f.channel}`);
     console.log(`    payé par les clientes   ${lpad(eur(f.customersPaidTotalCents), 14)}`);
     console.log(
@@ -127,14 +139,15 @@ async function main(): Promise<number> {
       `    à recevoir (estimé)     ${lpad(eur(f.pendingEstimateCents), 14)}   ${f.ordersPending} commandes non réglées`,
     );
     console.log(
-      `    − achats ${eur(f.cogsCents)} · + revenus ${eur(f.returnedGoodsCents)} · − cadeaux ${eur(f.giftsCostCents)} · − emballages ${eur(f.packagingCents)} · − pub ${eur(f.adsCents)}`,
+      `    − achats ${eur(f.cogsCents)} · + revenus ${eur(f.returnedGoodsCents)} · − cadeaux ${eur(f.giftsCostCents)} · − emballages ${eur(f.packagingCents)} · − pub ${eur(f.adsCents)} (${ADS_SOURCE[f.adsSource]})`,
     );
     const why = f.netResultUnavailableReason ? `  (${f.netResultUnavailableReason})` : '';
     const sans = f.missingCostPieces ? `  ${f.missingCostPieces} sans prix` : '';
     console.log(
       `    = résultat              ${lpad(eur(f.netResultCents), 14)}${f.netResultEstimated ? '  estimé' : ''}${sans}${why}`,
     );
-  }
+    for (const insight of a.channelInsights[i] ?? []) console.log(`    · ${insight.text}`);
+  });
 
   console.log('\nArticles (10 premiers par CA)');
   for (const p of a.listings.slice(0, 10)) {

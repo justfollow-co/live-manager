@@ -183,7 +183,7 @@ export function parseFinance(file: ParsedFile, ctx: ParseContext): AdapterImport
  * Montants communs et familles d'une ligne (docs/03 §6.1, §12.2), d'après docs/02 §2.2 :
  * règlement = ventes nettes + `Shipping` + `Fees` + ajustements, et paiement de la cliente port compris.
  * Expédition = `Shipping` moins le port payé (déjà dans le paiement) et le port remboursé (déjà dans le
- * remboursement). « Autres » = le reste : frais non nommés (éco-participation, Smart Promotion, affiliation…),
+ * remboursement). Publicité = `GMV Max ad fee`, sortie des frais. « Autres » = le reste : frais non nommés (éco-participation, Smart Promotion, affiliation…),
  * ajustements, et tout poste inconnu. La somme des familles égale toujours le règlement.
  */
 function amountsAndFamilies(
@@ -202,6 +202,7 @@ function amountsAndFamilies(
     fees: v(F.fees),
     adjustments: v(F.adjustments),
     commission: v(F.commission),
+    ads: v(F.adsFee),
   };
   const named = {
     payment: amounts.customerPayment,
@@ -211,6 +212,7 @@ function amountsAndFamilies(
     payment_fees: 0,
     shipping: amounts.shippingNet - v(F.customerShippingFee) - v(F.refundedCustomerShippingFee),
     fee_taxes: v(F.smartPromotionFeeTax),
+    ads: amounts.ads,
   };
   const sum = Object.values(named).reduce((s, x) => s + x, 0);
   return { amounts, families: { ...named, other: total - sum } };

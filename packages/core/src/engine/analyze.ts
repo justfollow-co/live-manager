@@ -1,7 +1,7 @@
 import { channelAdapters } from '../channels/registry';
 import type { ChannelAdapter } from '../channels/types';
-import { liveInsights } from '../insights/rules';
-import type { Insight } from '../insights/rules';
+import { channelInsights, liveAlerts, liveInsights } from '../insights/rules';
+import type { Insight, LiveAlert } from '../insights/rules';
 import type { Catalog, ShopSettings } from '../model/settings';
 import { CostResolver } from './costs';
 import { feeEstimates, financeReport } from './finance';
@@ -26,8 +26,12 @@ export interface Analysis {
   sessions: SessionResult;
   lives: LivesResult;
   liveResults: LiveResult[];
-  /** Constats de chaque journée de live, dans l'ordre de `lives.lives`. */
+  /** Constats de chaque journée de live, dans l'ordre de `lives.lives` (phrases : PDF et partage). */
   insights: Insight[][];
+  /** Alertes de chaque journée de live, dans l'ordre de `lives.lives` (pastilles), sur toute la période. */
+  alerts: LiveAlert[][];
+  /** Constats de chaque canal, dans l'ordre de `finance.channels`. */
+  channelInsights: Insight[][];
   listings: ProductReport[];
   articles: ProductReport[];
   finance: FinanceReport;
@@ -72,13 +76,20 @@ export function analyze(
     costs,
     settings,
   });
+  const historyStart = new Map<string, Date>();
+  for (const o of orders) {
+    const known = historyStart.get(o.channel);
+    if (!known || o.createdAt < known) historyStart.set(o.channel, o.createdAt);
+  }
   const insights = lives.lives.map((live, i) =>
     liveInsights({
       live,
       previous: lives.lives.slice(0, i).filter((l) => l.channel === live.channel),
       missingCostPieces: results[i]?.missingCostPieces ?? 0,
+      channelHistoryStart: historyStart.get(live.channel) ?? null,
     }),
   );
+  const finance = financeReport(input);
   const estimates = feeEstimates(input);
   const last = orders.reduce((t, o) => Math.max(t, o.createdAt.getTime()), 0);
   return {
@@ -87,9 +98,11 @@ export function analyze(
     lives,
     liveResults: results,
     insights,
+    alerts: lives.lives.map((live) => liveAlerts(live, lives.lives)),
+    channelInsights: finance.channels.map(channelInsights),
     listings: listingReports({ ...input, feeEstimates: estimates }),
     articles: articleReports({ ...input, feeEstimates: estimates }),
-    finance: financeReport(input),
+    finance,
     stock: stockReports({
       ...input,
       catalog,

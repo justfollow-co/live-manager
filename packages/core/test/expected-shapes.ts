@@ -23,6 +23,7 @@ export function kpisAsExpected(k: Kpis, keys: string[]): Record<string, unknown>
     orders_never_paid: k.ordersNeverPaid,
     cancel_rate: r2(k.cancelRate ?? 0),
     buyers: k.buyers,
+    buyers_unknown: k.buyersUnknown,
     new_buyers: k.newBuyers,
     pieces: k.pieces,
     gifts: k.gifts,

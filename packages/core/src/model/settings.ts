@@ -15,7 +15,6 @@ const localDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 export const manualFeesSchema = z.object({
   /** « Sur 100 € vendus, combien la plateforme garde ? » */
   rateBps: bps,
-  fixedPerOrderCents: cents.nonnegative().default(0),
 });
 
 /** Une saisie de dépense publicitaire : le total dépensé depuis le début, à une date (docs/03 §7). */

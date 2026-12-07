@@ -98,6 +98,8 @@ export const FINANCE_COLUMNS = {
   fees: 'Fees',
   commission: 'TikTok Shop commission fee',
   smartPromotionFeeTax: 'Smart Promotion fee tax',
+  /** Publicité GMV Max prélevée sur les versements (facultative : absente, 0). */
+  adsFee: 'GMV Max ad fee',
   adjustments: 'Adjustment amount',
   customerPayment: 'Customer payment',
   customerRefund: 'Customer refund',

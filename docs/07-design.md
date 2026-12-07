@@ -40,8 +40,9 @@ Disposition « bandeau classique » : chiffres clés → À faire → graphique 
 | Canal à reconnecter | clé refusée, ou expirant dans moins de 7 jours | Reconnecter → tutoriel |
 | Frais inconnus | un canal sans frais lus ni taux saisi | Indiquer mon taux |
 | Taux à revoir | taux constaté à plus de 1 point du taux saisi (≥ 20 commandes) | Adopter le taux réel |
+| Pub inconnue | aucune saisie de pub ni pub prélevée sur un canal ; le résultat porte la pastille « sans la pub » (`docs/03` §6.4) | Saisir mon total · Je ne fais pas de pub (enregistre 0 €) |
 | Live sous la moyenne | payé par heure < 0,7 × moyenne du canal sur la période | pastille chaude sur la ligne, ouvre le rapport |
-| Annulations élevées | > 20 % des commandes d'un live | pastille chaude |
+| Annulations élevées | > 20 % des commandes d'un live (annulations connues) | pastille chaude |
 | Baisse | écart négatif sur une base significative | triangle rouge ; jamais de −100 % rouge sur une base < 5 |
 
 La ligne « À faire » n'existe que s'il y a quelque chose à faire. Sur un compte vide, elle est remplacée par les étapes de mise en route : l'absence de données n'est pas une bonne nouvelle.
@@ -62,6 +63,7 @@ Une ligne par article : nom, canaux (points de couleur), **prix d'achat** (champ
 | Stock bas / rupture | ≤ 3 / 0 | pastille chaude / rouge |
 | Marge faible | taux de marge < 20 % | pastille chaude, marge en teinte chaude |
 | Marge négative | < 0 | marge en rouge |
+| TTC | boutique assujettie à la TVA, en attendant l'avis du comptable (`docs/03` §6.5) | pastille neutre « TTC » sur les marges, une ligne d'explication sous le tableau |
 
 La saisie est au clavier : Entrée et flèches passent à la ligne suivante, virgule ou point acceptés.
 

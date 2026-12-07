@@ -137,7 +137,7 @@ workspaces          (id, owner_id, name, timezone, currency,
 workspace_members   (workspace_id, user_id, role)                         -- plus tard
 
 sales_channels      (workspace_id, channel, enabled, display_name,
-                     manual_fee_rate_bp, manual_fee_fixed_cents,   -- frais saisis par le vendeur quand le canal ne les fournit pas (docs/03 §12.8)
+                     manual_fee_rate_bp,   -- frais saisis par le vendeur quand le canal ne les fournit pas (docs/03 §12.8)
                      settings jsonb)          -- propres au canal : écart de session, coût moyen d'une enchère…
 
 -- Connexion d'un canal par API (Whatnot en v1)

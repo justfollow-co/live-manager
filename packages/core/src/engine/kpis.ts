@@ -11,8 +11,14 @@ export interface Kpis {
   ordersNeverPaid: number;
   /** Annulées / toutes ; `null` sans commande. */
   cancelRate: number | null;
+  /** Acheteuses distinctes au pseudo connu. */
   buyers: number;
-  /** Acheteuses dont c'est la toute première commande payée connue (si l'historique est fourni). */
+  /**
+   * Commandes payées sans pseudo : on ne sait pas qui a acheté, ni si c'est la même personne. Ni nouvelles ni
+   * fidèles, elles sont comptées à part (« inconnues »).
+   */
+  buyersUnknown: number;
+  /** Acheteuses au pseudo connu dont c'est la toute première commande payée connue (si l'historique est fourni). */
   newBuyers: number | null;
   pieces: number;
   gifts: number;
@@ -56,12 +62,12 @@ export function splitVariation(variation: string | null): { color: string; size:
     : { color: variation.slice(0, i), size: variation.slice(i + 2) };
 }
 
-/** Acheteuse « inconnue » (pseudo absent) : comptée comme une seule, comme une valeur vide. */
-const UNKNOWN_BUYER = '';
-
-/** Une acheteuse est comptée par canal : un pseudo de deux canaux ne se rapproche pas (docs/03 §12.2). */
-function buyerId(o: Order): string {
-  return `${o.channel}\u001f${o.buyerKey ?? UNKNOWN_BUYER}`;
+/**
+ * Une acheteuse est comptée par canal : un pseudo de deux canaux ne se rapproche pas (docs/03 §12.2).
+ * `null` : pas de pseudo, acheteuse inconnue.
+ */
+function buyerId(o: Order): string | null {
+  return o.buyerKey ? `${o.channel}\u001f${o.buyerKey}` : null;
 }
 
 function bump(rec: Record<string, number>, key: string, by = 1): void {
@@ -110,7 +116,7 @@ export function computeKpis(orders: readonly Order[], options: KpiOptions): Kpis
     const fresh = new Set<string>();
     for (const o of paid) {
       const buyer = buyerId(o);
-      if (first.get(buyer) === orderKey(o.channel, o.orderId)) fresh.add(buyer);
+      if (buyer !== null && first.get(buyer) === orderKey(o.channel, o.orderId)) fresh.add(buyer);
     }
     newBuyers = fresh.size;
   }
@@ -122,7 +128,8 @@ export function computeKpis(orders: readonly Order[], options: KpiOptions): Kpis
     ordersCancelled: cancelled.length,
     ordersNeverPaid: cancelled.filter((o) => o.neverPaid).length,
     cancelRate: ratio(cancelled.length, orders.length),
-    buyers: new Set(paid.map(buyerId)).size,
+    buyers: new Set(paid.flatMap((o) => buyerId(o) ?? [])).size,
+    buyersUnknown: paid.filter((o) => buyerId(o) === null).length,
     newBuyers,
     pieces,
     gifts: sum((o) => o.gifts),
@@ -157,7 +164,7 @@ export function firstOrderOfBuyer(orders: readonly Order[]): Map<string, string>
   const first = new Map<string, string>();
   for (const o of paid) {
     const buyer = buyerId(o);
-    if (!first.has(buyer)) first.set(buyer, orderKey(o.channel, o.orderId));
+    if (buyer !== null && !first.has(buyer)) first.set(buyer, orderKey(o.channel, o.orderId));
   }
   return first;
 }

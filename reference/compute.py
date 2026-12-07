@@ -94,7 +94,8 @@ def read_orders_csv(path):
             "cancel_reason": clean(r.get("Cancel Reason")),
             "status_raw": clean(r["Order Status"]),
             "channel": clean(r.get("Order Channel")) or "unknown",
-            "buyer": hashlib.sha256(("fixture-salt:" + clean(r["Buyer Username"])).encode()).hexdigest()[:16],
+            "buyer": (hashlib.sha256(("fixture-salt:" + clean(r["Buyer Username"])).encode()).hexdigest()[:16]
+                      if clean(r["Buyer Username"]) else None),
             "country": country, "region": region,
             "payment_method": clean(r.get("Payment Method")),
             "is_gift": money(r["SKU Subtotal Before Discount"]) == 0,
@@ -249,7 +250,9 @@ def kpis(order_list, duration_h=None, first_seen=None):
         "orders_paid": len(paid), "orders_cancelled": len(cancelled),
         "orders_never_paid": sum(1 for o in cancelled if o["never_paid"]),
         "cancel_rate": r2(len(cancelled) / len(order_list)) if order_list else 0,
-        "buyers": len({o["buyer"] for o in paid}),
+        # acheteuses sans pseudo : ni nouvelles ni fidèles, comptées à part (« inconnues »)
+        "buyers": len({o["buyer"] for o in paid if o["buyer"]}),
+        "buyers_unknown": sum(1 for o in paid if not o["buyer"]),
         "pieces": pieces, "gifts": sum(o["gifts"] for o in paid),
         "revenue_products": r2(ca),
         "revenue_total_paid": r2(sum(o["order_amount"] for o in paid)),
@@ -267,14 +270,15 @@ def kpis(order_list, duration_h=None, first_seen=None):
         out["duration_hours"] = r2(duration_h)
         out["revenue_per_hour"] = r2(ca / duration_h) if duration_h > 0 else 0
     if first_seen is not None:
-        out["new_buyers"] = len({o["buyer"] for o in paid if first_seen[o["buyer"]] == o["order_id"]})
+        out["new_buyers"] = len({o["buyer"] for o in paid if o["buyer"] and first_seen[o["buyer"]] == o["order_id"]})
     return out
 
 def live_reports(orders, sessions, metas):
     paid_sorted = sorted((o for o in orders.values() if not o["is_cancelled"]), key=lambda o: o["created_at"])
     first_seen = {}
     for o in paid_sorted:
-        first_seen.setdefault(o["buyer"], o["order_id"])
+        if o["buyer"]:
+            first_seen.setdefault(o["buyer"], o["order_id"])
     # Annulations connues ? Non si la journée n'est couverte que par des exports partiels.
     full_ranges = [(m["from"], m["to"]) for m in metas if not m["partial"]]
     days = defaultdict(list)
@@ -321,7 +325,8 @@ def settle_parts(orders, details):
     for oid, v in per_order.items():
         o = orders.get(oid)
         if o and not o["is_cancelled"] and v["Customer refund"] == 0:
-            num += v["Total settlement amount"]; den += v["Customer payment"] + v["Platform discounts"]
+            # publicité prélevée (GMV Max) : hors taux, elle reste sur la ligne publicité (docs/03 §6.4)
+            num += v["Total settlement amount"] - v["GMV Max ad fee"]; den += v["Customer payment"] + v["Platform discounts"]
     return num, den, per_order
 
 def settled_lines(orders, details):
@@ -418,9 +423,10 @@ def margin_after_fees(sold, settled, c, ratio):
     if base_pieces:
         price = sum(l["line_paid"] + l["platform_discount"] for _, l in base_lines) / base_pieces
         per = lambda col: sum(v[col] for v in base) / base_pieces
-        net, estimated = per("Total settlement amount"), False
+        # publicité prélevée (GMV Max) : hors marge de l'article, comptée sur la ligne publicité (docs/03 §6.4)
+        net, estimated = per("Total settlement amount") - per("GMV Max ad fee"), False
         # détail de l'info-bulle : ventes − frais ± port net ± ajustements = recette nette
-        parts = {"sales": per("Net sales"), "fees": per("Fees"), "shipping_net": per("Shipping"),
+        parts = {"sales": per("Net sales"), "fees": per("Fees") - per("GMV Max ad fee"), "shipping_net": per("Shipping"),
                  "adjustments": per("Adjustment amount")}
     elif resale is not None and ratio is not None:
         net, estimated = resale * ratio, True            # étiqueté « estimé »
@@ -455,8 +461,8 @@ def finance_report(orders, details, statements, payments, catalog, settings):
         pending_est = round_cent(Decimal(cents(pending_base)) * cents(num) / cents(den) / 100)
         fee_source = "observed"
     elif manual and manual.get("rate") is not None:
-        rate, fixed = Decimal(repr(manual["rate"])), Decimal(repr(manual.get("fixed_per_order", 0)))
-        pending_est = round_cent(sum(Decimal(cents(o["order_amount"])) / 100 - Decimal(cents(o["products_paid"])) / 100 * rate - fixed
+        rate = Decimal(repr(manual["rate"]))
+        pending_est = round_cent(sum(Decimal(cents(o["order_amount"])) / 100 - Decimal(cents(o["products_paid"])) / 100 * rate
                                      for o in pending))
         fee_source = "manual_rate"
     else:
@@ -478,11 +484,20 @@ def finance_report(orders, details, statements, payments, catalog, settings):
     # Pièces intégralement remboursées sur une commande non annulée : la marchandise revient en stock (réglage)
     returned_cost = sum((cost.get(sku) or 0) * qty for _, sku, qty in returned_pieces(orders, details, settings))
     packaging = settings["packaging_cost_per_order"] * len(paid_orders)
-    ads = max(settings["ads_gmv_max_entries"], key=lambda e: e["date"])["cumulative_total"] if settings["ads_gmv_max_entries"] else 0
+    # Publicité (§6.4) : la saisie l'emporte ; sinon ce qui a été prélevé sur les versements (« d'après tes
+    # relevés ») ; sinon rien (« sans la pub »). Le prélèvement est rajouté au règlement : compté une seule fois.
+    ads_deducted = -tot("GMV Max ad fee")
+    entries = settings.get("ads_gmv_max_entries") or []
+    if entries:
+        ads, ads_source = max(entries, key=lambda e: e["date"])["cumulative_total"], "entered"
+    elif ads_deducted:
+        ads, ads_source = ads_deducted, "from_statements"
+    else:
+        ads, ads_source = 0, "not_entered"
     # Résultat : jamais faux. Commandes non réglées sans aucune source de frais => null + raison.
     unavailable = "no_fee_source" if pending and pending_est is None else None
     tiktok_total = statements_total + (pending_est or 0) if unavailable is None else None
-    result = tiktok_total - cogs + returned_cost - gifts - packaging - ads if unavailable is None else None
+    result = tiktok_total + ads_deducted - cogs + returned_cost - gifts - packaging - ads if unavailable is None else None
     return {
         "orders_paid": len(paid_orders), "orders_settled": len([o for o in paid_orders if o["order_id"] in settled_ids]),
         "orders_pending": len(pending),
@@ -503,7 +518,8 @@ def finance_report(orders, details, statements, payments, catalog, settings):
         "pending_estimate": r2(pending_est) if pending_est is not None else None,
         "tiktok_total_expected": r2(tiktok_total) if tiktok_total is not None else None,
         "cogs": r2(cogs), "returned_goods_cost": r2(returned_cost), "gifts_cost": r2(gifts),
-        "packaging": r2(packaging), "ads": r2(ads),
+        "packaging": r2(packaging), "ads": r2(ads), "ads_source": ads_source,
+        "ads_deducted_from_payouts": r2(ads_deducted),
         "net_result": r2(result) if result is not None else None,
         "net_result_per_order": (r2(result / len(paid_orders)) if paid_orders else 0) if result is not None else None,
         "net_result_unavailable_reason": unavailable,

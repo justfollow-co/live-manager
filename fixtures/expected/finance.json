@@ -29,6 +29,8 @@
  "gifts_cost": 0.0,
  "packaging": 113.88,
  "ads": 650.0,
+ "ads_source": "entered",
+ "ads_deducted_from_payouts": 0.0,
  "net_result": 4369.97,
  "net_result_per_order": 14.97,
  "net_result_unavailable_reason": null,

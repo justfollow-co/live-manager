@@ -14,7 +14,7 @@ export interface SettingsFile {
   packaging_cost_per_order: number;
   returns_back_to_stock?: boolean;
   ads_gmv_max_entries?: { date: string; cumulative_total: number }[];
-  manual_fees?: Record<string, { rate: number; fixed_per_order?: number }>;
+  manual_fees?: Record<string, { rate: number }>;
   catalog: {
     sku_id: string;
     seller_sku?: string | null;
@@ -49,7 +49,7 @@ export function shopSettingsFrom(file: SettingsFile): ShopSettings {
     manualFees: Object.fromEntries(
       Object.entries(file.manual_fees ?? {}).map(([channel, f]) => [
         channel,
-        { rateBps: Math.round(f.rate * 10_000), fixedPerOrderCents: euros(f.fixed_per_order ?? 0) },
+        { rateBps: Math.round(f.rate * 10_000) },
       ]),
     ),
   });

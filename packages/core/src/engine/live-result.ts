@@ -5,13 +5,25 @@ import type { CostResolver } from './costs';
 import { estimatePending, settleRatioParts } from './finance';
 import type { PendingFeeSource, ResultUnavailableReason } from './finance';
 import type { LiveReport } from './lives';
-import { orderKey, returnedToStock, settledByOrder } from './settlements';
+import { orderKey, returnedToStock, settledByOrder, settledExAds } from './settlements';
+
+/**
+ * Publicité d'un live (§6.4) :
+ * - `entered` : part de la dépense saisie, au prorata du CA ;
+ * - `after_last_entry` : live après la dernière saisie, dépense depuis inconnue (résultat « estimé ») ;
+ * - `from_statements` : aucune saisie, publicité prélevée sur les règlements de ses commandes ;
+ * - `not_entered` : aucune saisie ni prélèvement, résultat calculé sans la pub (pastille « sans la pub »).
+ */
+export type LiveAdsStatus = 'entered' | 'after_last_entry' | 'from_statements' | 'not_entered';
 
 /** Résultat d'un live (docs/03 §6.4). Montants en centimes. */
 export interface LiveResult {
   channel: string;
   liveDay: string;
+  /** Règlements de ses commandes, hors publicité prélevée (comptée dans `adsShareCents`). */
   settledCents: number;
+  /** Publicité prélevée sur les règlements de ses commandes (positive). */
+  adsDeductedCents: number;
   pendingOrders: number;
   pendingEstimateCents: number | null;
   pendingFeeSource: PendingFeeSource | null;
@@ -19,8 +31,9 @@ export interface LiveResult {
   giftsCostCents: number;
   returnedGoodsCents: number;
   packagingCents: number;
-  /** Part de publicité (clé de répartition au prorata du CA) ; `null` : pas de saisie couvrant ce live. */
-  adsShareCents: number | null;
+  /** Publicité du live, selon `adsStatus`. */
+  adsShareCents: number;
+  adsStatus: LiveAdsStatus;
   resultCents: number | null;
   unavailableReason: ResultUnavailableReason | null;
   missingCostPieces: number;
@@ -36,9 +49,9 @@ export interface LiveResultInput {
 }
 
 /**
- * Règlements réels (ou estimés, pour les commandes non réglées) de ses commandes − coût d'achat − cadeaux
- * + marchandise revenue − emballages − part de publicité. Commandes non réglées sans source de frais : pas de
- * résultat (« — »), comme pour le canal.
+ * Règlements réels hors publicité prélevée (ou estimés, pour les commandes non réglées) de ses commandes − coût
+ * d'achat − cadeaux + marchandise revenue − emballages − publicité. Commandes non réglées sans source de frais :
+ * pas de résultat (« — »), comme pour le canal. Publicité inconnue : le résultat est calculé sans elle et le dit.
  */
 export function liveResults(input: LiveResultInput): LiveResult[] {
   const perOrder = settledByOrder(input.settlementLines);
@@ -65,10 +78,14 @@ export function liveResults(input: LiveResultInput): LiveResult[] {
     const paid = live.orders.filter((o) => !o.isCancelled);
     const settledOrders = paid.filter((o) => perOrder.has(orderKey(o.channel, o.orderId)));
     const pending = paid.filter((o) => !perOrder.has(orderKey(o.channel, o.orderId)));
-    const settled = settledOrders.reduce(
-      (s, o) => s + (perOrder.get(orderKey(o.channel, o.orderId))?.totalSettlementCents ?? 0),
-      0,
-    );
+    let settled = 0;
+    let deducted = 0;
+    for (const o of settledOrders) {
+      const v = perOrder.get(orderKey(o.channel, o.orderId));
+      if (!v) continue;
+      settled += settledExAds(v);
+      deducted -= v.ads;
+    }
     const estimate = pending.length
       ? estimatePending(
           pending,
@@ -98,16 +115,24 @@ export function liveResults(input: LiveResultInput): LiveResult[] {
       returnedGoods += (line ? (input.costs.lineCost(line).unitCents ?? 0) : 0) * r.qty;
     }
     const packaging = input.settings.packagingCostPerOrderCents * paid.length;
-    const ads = adsByChannel.get(live.channel)?.get(liveId(live)) ?? null;
+    const share = adsByChannel.get(live.channel)?.get(liveId(live)) ?? null;
+    const entered = (input.settings.ads[live.channel] ?? []).length > 0;
+    let adsStatus: LiveAdsStatus;
+    if (share !== null) adsStatus = 'entered';
+    else if (entered) adsStatus = 'after_last_entry';
+    else adsStatus = deducted !== 0 ? 'from_statements' : 'not_entered';
+    // Sans part saisie, la seule publicité connue du live est celle prélevée sur ses règlements.
+    const ads = share ?? deducted;
     const unavailable: ResultUnavailableReason | null = estimate === null ? 'no_fee_source' : null;
     const result =
       estimate === null
         ? null
-        : settled + estimate.cents - cogs - gifts + returnedGoods - packaging - (ads ?? 0);
+        : settled + estimate.cents - cogs - gifts + returnedGoods - packaging - ads;
     return {
       channel: live.channel,
       liveDay: live.liveDay,
       settledCents: settled,
+      adsDeductedCents: deducted,
       pendingOrders: pending.length,
       pendingEstimateCents: estimate === null ? null : pending.length ? estimate.cents : 0,
       pendingFeeSource: estimate?.source ?? null,
@@ -116,10 +141,11 @@ export function liveResults(input: LiveResultInput): LiveResult[] {
       returnedGoodsCents: returnedGoods,
       packagingCents: packaging,
       adsShareCents: ads,
+      adsStatus,
       resultCents: result,
       unavailableReason: unavailable,
       missingCostPieces: missing,
-      estimated: pending.length > 0 || missing > 0 || ads === null,
+      estimated: pending.length > 0 || missing > 0 || adsStatus === 'after_last_entry',
     };
   });
 }

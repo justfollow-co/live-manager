@@ -12,11 +12,18 @@ import { applyBps, mulDivRound, ratio } from '../values/rounding';
 import type { CostResolver } from './costs';
 import type { Order } from './orders';
 import type { FeeEstimate } from './products';
-import { orderKey, returnedToStock, settledByOrder } from './settlements';
+import { orderKey, returnedToStock, settledByOrder, settledExAds } from './settlements';
 import type { SettledAmounts } from './settlements';
 
 export type ResultUnavailableReason = 'no_fee_source';
 export type PendingFeeSource = 'observed' | 'manual_rate';
+/**
+ * D'où vient la dépense publicitaire (§6.4) :
+ * - `entered` : saisie du vendeur (elle l'emporte toujours) ;
+ * - `from_statements` : aucune saisie, somme de la publicité prélevée sur les versements (« d'après tes relevés ») ;
+ * - `not_entered` : aucune saisie ni prélèvement, résultat calculé sans la pub (pastille « sans la pub »).
+ */
+export type AdsSource = 'entered' | 'from_statements' | 'not_entered';
 
 /** Compte de résultat et argent d'un canal (docs/03 §6). Montants en centimes. */
 export interface ChannelFinance {
@@ -49,6 +56,9 @@ export interface ChannelFinance {
   giftsCostCents: number;
   packagingCents: number;
   adsCents: number;
+  adsSource: AdsSource;
+  /** Publicité prélevée sur les versements (positive), rajoutée au règlement : elle est déjà dans `adsCents`. */
+  adsDeductedFromPayoutsCents: number;
   netResultCents: number | null;
   netResultPerOrderCents: number | null;
   netResultUnavailableReason: ResultUnavailableReason | null;
@@ -79,14 +89,28 @@ export function latestAdsCumulative(entries: readonly AdsEntry[]): number {
   return latest?.cumulativeCents ?? 0;
 }
 
+/**
+ * Publicité d'un canal (§6.4) : la saisie l'emporte quand elle existe ; sinon la publicité prélevée sur les
+ * versements ; sinon rien, et le résultat porte « sans la pub ». `deductedCents` est positif.
+ */
+export function adsSpend(
+  entries: readonly AdsEntry[],
+  deductedCents: number,
+): { cents: number; source: AdsSource } {
+  if (entries.length) return { cents: latestAdsCumulative(entries), source: 'entered' };
+  if (deductedCents !== 0) return { cents: deductedCents, source: 'from_statements' };
+  return { cents: 0, source: 'not_entered' };
+}
+
 export interface RatioParts {
   settledCents: number;
   baseCents: number;
 }
 
 /**
- * Taux de reversement constaté (§6.3) : règlements / (paiement + coupons) sur les commandes réglées, connues,
- * non annulées et sans remboursement, en centimes (numérateur et dénominateur gardés pour un calcul exact).
+ * Taux de reversement constaté (§6.3) : règlements hors publicité prélevée / (paiement + coupons) sur les
+ * commandes réglées, connues, non annulées et sans remboursement, en centimes (numérateur et dénominateur gardés
+ * pour un calcul exact). La publicité ne dépend pas de la commande : elle reste sur sa ligne (§6.4).
  */
 export function settleRatioParts(
   channel: ChannelId,
@@ -98,7 +122,7 @@ export function settleRatioParts(
   for (const [key, v] of perOrder) {
     const o = ordersByKey.get(key);
     if (!o || o.channel !== channel || o.isCancelled || v.customerRefund !== 0) continue;
-    settledCents += v.totalSettlementCents;
+    settledCents += settledExAds(v);
     baseCents += v.customerPayment + v.platformDiscounts;
   }
   return baseCents === 0 ? null : { settledCents, baseCents };
@@ -148,7 +172,7 @@ export function estimatePending(
     const paid = pending.reduce((s, o) => s + o.orderAmountCents, 0);
     const products = pending.reduce((s, o) => s + o.productsPaidCents, 0);
     return {
-      cents: paid - applyBps(products, manual.rateBps) - manual.fixedPerOrderCents * pending.length,
+      cents: paid - applyBps(products, manual.rateBps),
       source: 'manual_rate',
     };
   }
@@ -172,8 +196,10 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
   let settledTotal = 0;
   let commission = 0;
   let commissionBase = 0;
+  let adsDeducted = 0;
   for (const l of lines) {
     settledTotal += l.totalSettlementCents;
+    adsDeducted -= l.amounts.ads;
     for (const f of SETTLEMENT_FAMILIES) families[f] += l.families[f] ?? 0;
     for (const [k, v] of Object.entries(l.components)) components[k] = (components[k] ?? 0) + v;
     const base = l.amounts.customerPayment + l.amounts.platformDiscounts;
@@ -208,7 +234,7 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
     returnedGoods += (c ?? 0) * r.qty;
   }
   const packaging = settings.packagingCostPerOrderCents * paid.length;
-  const ads = latestAdsCumulative(settings.ads[channel] ?? []);
+  const ads = adsSpend(settings.ads[channel] ?? [], adsDeducted);
   const statementsTotal = input.statements
     .filter((s) => s.channel === channel)
     .reduce((s, x) => s + x.totalCents, 0);
@@ -220,8 +246,11 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
   const unavailable: ResultUnavailableReason | null =
     pending.length > 0 && estimate === null ? 'no_fee_source' : null;
   const expected = unavailable ? null : statementsTotal + (estimate?.cents ?? 0);
+  // La publicité prélevée sur les versements est rajoutée au règlement : elle est comptée dans `ads` (§6.4).
   const result =
-    expected === null ? null : expected - cogs + returnedGoods - gifts - packaging - ads;
+    expected === null
+      ? null
+      : expected + adsDeducted - cogs + returnedGoods - gifts - packaging - ads.cents;
 
   let vatCollected: number | null = null;
   if (settings.vat.registered) {
@@ -256,7 +285,9 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
     returnedGoodsCents: returnedGoods,
     giftsCostCents: gifts,
     packagingCents: packaging,
-    adsCents: ads,
+    adsCents: ads.cents,
+    adsSource: ads.source,
+    adsDeductedFromPayoutsCents: adsDeducted,
     netResultCents: result,
     netResultPerOrderCents: result === null ? null : (ratio(result, paid.length) ?? 0),
     netResultUnavailableReason: unavailable,

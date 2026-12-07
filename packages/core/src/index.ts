@@ -57,7 +57,7 @@ export type { Kpis, KpiOptions } from './engine/kpis';
 export { liveReports } from './engine/lives';
 export type { LiveReport, LivesResult, SessionReport } from './engine/lives';
 export { liveResults } from './engine/live-result';
-export type { LiveResult } from './engine/live-result';
+export type { LiveAdsStatus, LiveResult } from './engine/live-result';
 export { CostResolver, costFromPurchasePrice, purchasePriceOn } from './engine/costs';
 export type { CostSource, LineCost } from './engine/costs';
 export {
@@ -66,11 +66,13 @@ export {
   returnedToStock,
   settledByOrder,
   settledByOrderLine,
+  settledExAds,
 } from './engine/settlements';
 export type { ReturnedPiece, SettledAmounts } from './engine/settlements';
 export { articleReports, listingReports } from './engine/products';
 export type { FeeEstimate, ProductReport } from './engine/products';
 export {
+  adsSpend,
   estimatePending,
   feeEstimates,
   financeReport,
@@ -78,6 +80,7 @@ export {
   pendingBase,
 } from './engine/finance';
 export type {
+  AdsSource,
   ChannelFinance,
   FinanceInput,
   FinanceReport,
@@ -102,5 +105,12 @@ export type { LinkCandidate, LinkProposal, LinkResult } from './engine/articles'
 export { PARAMS } from './engine/params';
 
 // Constats automatiques (docs/03 §10)
-export { INSIGHT_RULES, INSIGHT_THRESHOLDS, liveInsights } from './insights/rules';
-export type { Insight, InsightId, InsightInput } from './insights/rules';
+export {
+  ALERT_THRESHOLDS,
+  channelInsights,
+  INSIGHT_RULES,
+  INSIGHT_THRESHOLDS,
+  liveAlerts,
+  liveInsights,
+} from './insights/rules';
+export type { Insight, InsightId, InsightInput, LiveAlert } from './insights/rules';

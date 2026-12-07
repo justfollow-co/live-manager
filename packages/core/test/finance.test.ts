@@ -47,6 +47,8 @@ function asExpected(f: ChannelFinance): Record<string, unknown> {
     gifts_cost: eur(f.giftsCostCents),
     packaging: eur(f.packagingCents),
     ads: eur(f.adsCents),
+    ads_source: f.adsSource,
+    ads_deducted_from_payouts: eur(f.adsDeductedFromPayoutsCents),
     net_result: eurOrNull(f.netResultCents),
     net_result_per_order: eurOrNull(f.netResultPerOrderCents),
     net_result_unavailable_reason: f.netResultUnavailableReason,
@@ -88,6 +90,7 @@ describe('fixtures/expected/finance.json', () => {
         (c['Actual return shipping fee'] ?? 0) +
         (c['Return shipping fee reimbursement'] ?? 0),
       fee_taxes: 0,
+      ads: c['GMV Max ad fee'] ?? 0,
       // aucun poste inexpliqué sur le jeu de test : « autres » = éco-participation + Smart Promotion
       other: (c['EPR Pay on Behalf service fee'] ?? 0) + (c['Smart Promotion fee'] ?? 0),
     });

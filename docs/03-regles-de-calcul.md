@@ -89,8 +89,9 @@ Valables pour une session, une journée de live, le hors-live, une période.
 | Commandes payées | commandes non annulées |
 | Commandes annulées, jamais payées | voir §2 |
 | Taux d'annulation | annulées / (payées + annulées) |
-| Acheteuses | acheteuses distinctes parmi les commandes payées |
-| Nouvelles acheteuses | acheteuses dont c'est la toute première commande payée connue |
+| Acheteuses | acheteuses distinctes **au pseudo connu** parmi les commandes payées |
+| Acheteuses inconnues | commandes payées sans pseudo : on ne sait ni qui a acheté ni si c'est la même personne. Comptées à part (« inconnues »), jamais comme nouvelles ni comme fidèles |
+| Nouvelles acheteuses | acheteuses au pseudo connu dont c'est la toute première commande payée connue |
 | Pièces | quantités hors cadeaux |
 | Cadeaux | quantités des lignes cadeaux |
 | CA produits | somme de `products_paid` — ce que les clientes ont payé pour les articles |
@@ -137,6 +138,8 @@ Pour chaque commande : somme de ses lignes de relevé `Type = Order`, tous relev
 
 « Autres frais » = `Fees` moins les postes nommés : ne jamais perdre un frais inconnu, l'afficher en « autres ».
 
+La publicité prélevée sur les versements (`GMV Max ad fee`) **sort des frais** : elle est rangée sur la ligne publicité du compte de résultat (§6.4), jamais comptée deux fois. Les règlements utilisés pour la marge d'un article (§12.4) et pour le taux de reversement (§6.3) s'entendent hors cette publicité.
+
 **Taux de commission constaté** = − commission / (paiement + coupons), sur les lignes sans remboursement. À afficher : beaucoup de vendeurs ne connaissent pas leur taux réel.
 
 ### 6.2 Versements
@@ -149,7 +152,7 @@ Commandes payées sans aucune ligne de relevé. Estimation v1 :
 
 `estimation = (order_amount + coupons TikTok + port offert par TikTok) × ratio`
 
-où `ratio` = somme des règlements / somme de (paiement + coupons) sur les commandes **réglées, non annulées, sans remboursement** du compte. Sur le jeu de test : 0,8604.
+où `ratio` = somme des règlements hors publicité prélevée / somme de (paiement + coupons) sur les commandes **réglées, non annulées, sans remboursement** du compte. Sur le jeu de test : 0,8604.
 
 Calcul exact (base × règlements / (paiement + coupons), en centimes), arrondi au centime **une seule fois, sur le total** des commandes en attente.
 
@@ -166,13 +169,24 @@ Toujours présenter ce montant comme une estimation, avec le nombre de commandes
 | + Marchandise revenue | coût des **pièces revenues** (§9), si le réglage « les retours reviennent en stock » est actif (activé par défaut, modifiable dans Réglages). Ce réglage pilote toujours ensemble le retour de la pièce dans le stock (§8) et ce coût rajouté au résultat |
 | − Cadeaux | pièces cadeaux × coût unitaire |
 | − Emballages | commandes payées × coût d'emballage |
-| − Publicité | dernier cumul GMV Max saisi |
+| − Publicité | voir « Publicité » ci-dessous |
 | − Autres coûts (facultatif) | heures de live × coût horaire de l'animateur ; charges fixes mensuelles au prorata |
 | **= Résultat** | et résultat par commande, par pièce, par heure de live |
 
+**Publicité — une seule fois.**
+- **Saisie présente** : la saisie l'emporte. Publicité = dernier cumul saisi. Le montant prélevé sur les versements (`GMV Max ad fee`) est **rajouté au règlement** pour ne pas être compté deux fois, et un constat le dit : « X € de pub ont été prélevés sur tes versements. »
+- **Aucune saisie** : publicité = somme des `GMV Max ad fee` des relevés, étiquetée « d'après tes relevés » (le règlement est inchangé).
+- **Aucune saisie ni prélèvement** : le résultat est calculé **sans la pub** et porte la pastille « sans la pub » ; il n'est pas bloqué. « À faire » propose « Saisir mon total » et « Je ne fais pas de pub » ; ce second choix enregistre une saisie à 0 € à la date du jour, qui retire la pastille.
+- **Hypothèse à confirmer** sur un compte où `GMV Max ad fee` n'est pas nul : le total du gestionnaire de publicité **comprend** ce qui est prélevé sur les versements. Si c'est faux, la saisie devra s'ajouter au prélèvement au lieu de le remplacer.
+- Sortie du moteur : `ads`, `ads_source` (`entered` | `from_statements` | `not_entered`), `ads_deducted_from_payouts`.
+
 Sur une **période** : la publicité de la période = différence entre le cumul saisi à la fin et celui saisi au début (interpolation linéaire entre deux saisies si besoin, marquée « estimé »).
 
-**Résultat d'un live** : règlements réels ou estimés de ses commandes − coût d'achat − cadeaux − emballages − part de publicité. La publicité est répartie entre les lives d'un intervalle de saisie au prorata de leur CA ; c'est une clé de répartition, pas une attribution, et le rapport le dit.
+**Résultat d'un live** : règlements réels hors publicité prélevée, ou estimés, de ses commandes − coût d'achat − cadeaux + marchandise revenue (pièces revenues de ses commandes, même règle que ci-dessus) − emballages − publicité. La publicité saisie est répartie entre les lives d'un intervalle de saisie au prorata de leur CA ; c'est une clé de répartition, pas une attribution, et le rapport le dit. État de la publicité d'un live :
+- `entered` : part de la dépense saisie ;
+- `after_last_entry` : live après la dernière saisie ; seule la pub prélevée sur ses règlements est comptée, le résultat est « estimé » ;
+- `from_statements` : aucune saisie ; pub prélevée sur ses règlements, « d'après tes relevés » ;
+- `not_entered` : aucune saisie ni prélèvement ; résultat sans la pub, pastille « sans la pub ».
 
 **Résultat non calculable — jamais un résultat faux.**
 - Si un canal a des commandes non réglées et **aucune source de frais** (ni règlements, ni taux saisi, §12.8), son résultat vaut `null` avec une raison exploitable (`no_fee_source`). L'écran affiche « — » et le bouton « Importer l'argent versé » ou « Indiquer mon taux ».
@@ -187,11 +201,13 @@ Réglage du compte : **non assujetti** (franchise) ou **assujetti**.
 - Assujetti : afficher en plus la TVA collectée (taux/(1+taux) des ventes nettes de retours, coupons TikTok compris) et raisonner en hors taxes pour les coûts.
 Le calcul « assujetti » est une aide à la lecture, pas une déclaration : mention « à valider avec ton comptable » dans l'écran.
 
+**En attendant l'avis du comptable** : pour une boutique assujettie, prix de revente, recettes et marges restent **TTC** et portent la pastille « TTC » (`vatIncluded` sur chaque article) ; l'écran le dit. Rien n'est converti en HT sur une hypothèse.
+
 ---
 
 ## 7. Publicité GMV Max
 
-L'utilisateur saisit **le total dépensé depuis le début** et la date ; rien d'autre. Chaque saisie est conservée. Contrôles : un cumul ne peut pas baisser ; proposer la saisie à chaque import de commandes (« mets à jour ta dépense pub : dernier montant X € le JJ/MM »).
+L'utilisateur saisit **le total dépensé depuis le début** et la date ; rien d'autre. Pas de saisie : voir §6.4 (relevés, sinon « sans la pub »). Chaque saisie est conservée. Contrôles : un cumul ne peut pas baisser ; proposer la saisie à chaque import de commandes (« mets à jour ta dépense pub : dernier montant X € le JJ/MM »).
 
 Indicateurs : dépense, part du CA, CA par euro de publicité (global et par intervalle de saisie). Préciser que ce ratio n'est pas le ROAS de la campagne.
 
@@ -227,15 +243,21 @@ Avec l'export des retours (facultatif, plus tard) : motifs, statuts, retours en 
 
 ## 10. Phrases d'analyse sans IA
 
+Deux niveaux, dans un seul fichier de règles (`packages/core/src/insights/rules.ts`) :
+- les **constats** : des phrases, pour l'export PDF et le lien de partage ;
+- les **alertes** de `docs/07` §2 : des pastilles chaudes à l'écran, sans phrase — live sous 0,7 × le CA par heure moyen du canal sur la période ; annulations au-dessus de 20 % des commandes d'un live (seulement si elles sont connues).
+
 Chaque rapport de live se termine par 3 à 6 constats générés par des règles, par exemple :
 
 - « 476 €/h : +38 % par rapport à ta moyenne des 10 derniers lives. »
 - « 58 % du chiffre vient d'un seul produit. »
 - « 1,9 pièce par commande, ton record. »
 - « 21 % de commandes annulées, contre 15 % d'habitude. »
-- « 88 % de nouvelles acheteuses. »
-- « Le pic : 605 € entre 21h et 21h30. Après 22h30, moins de 100 € par demi-heure. »
-- « 12 pièces vendues sans prix d'achat : ta marge est incomplète. »
+- « 88 % de nouvelles acheteuses. » — seulement si le canal a au moins 30 jours d'historique avant le live (sinon toutes sont « nouvelles »).
+- « Le pic : 605 € entre 21h et 21h30. Creux entre 22h30 et 23h30 : 40 € par demi-heure, contre 300 € en temps normal. » — une demi-heure est creuse sous 50 % de la **médiane** des demi-heures du live ; la première et la dernière demi-heure de chaque session ne comptent ni dans la médiane ni comme creuses ; une demi-heure sans commande au milieu d'une session compte pour 0 € ; pas de seuil en euros.
+- « 12 pièces vendues sans prix d'achat : ta marge est incomplète. » — toujours en premier.
+
+Autres seuils : écart de CA par heure ≥ 15 % de la moyenne des 10 derniers lives ; un produit ≥ 40 % du chiffre ; écart d'annulations ≥ 5 points ; au plus 6 constats. Constat de canal : « X € de pub ont été prélevés sur tes versements » (§6.4).
 
 Seuils et formulations dans un fichier de règles unique, testé. Une rédaction par IA pourra s'ajouter plus tard en option, mais le produit doit être complet sans elle.
 
@@ -278,9 +300,9 @@ Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending
 - **CA produits** = ce que les clientes ont payé pour les articles. TikTok : `SKU Subtotal After Discount`. Whatnot : `Post Coupon Price`.
 - **Total payé** : TikTok `Order Amount` ; Whatnot `Buyer Paid` (taxes comprises quand la plateforme les collecte — à afficher en info-bulle).
 - **Règlement** : TikTok `Total settlement amount` ; Whatnot somme des `Transaction Amount`.
-- **Cascade** (§6.1) : mêmes familles de postes pour tous les canaux — paiement, aides de la plateforme, remboursements, commission, frais de paiement, expédition, taxes sur frais, autres. Un poste propre à un canal va dans sa famille ; un poste inconnu va dans « autres », jamais à la trappe.
+- **Cascade** (§6.1) : mêmes familles de postes pour tous les canaux — paiement, aides de la plateforme, remboursements, commission, frais de paiement, expédition, taxes sur frais, publicité prélevée, autres. Un poste propre à un canal va dans sa famille ; un poste inconnu va dans « autres », jamais à la trappe.
   - Chaque adaptateur classe ses postes, ligne par ligne ; « autres » = règlement − familles nommées, si bien que **la somme des familles égale toujours le règlement** (testé sur chaque ligne).
-  - TikTok Shop (d'après `docs/02` §2.2, vérifié sur les 479 lignes des jeux de test) : paiement = `Customer payment` ; aides de la plateforme = `Platform discounts` + `Platform discounts refund` ; remboursements = `Customer refund` ; commission = `TikTok Shop commission fee` ; frais de paiement = 0 ; expédition = `Shipping` − `Customer shipping fee` − `Refunded customer shipping fee` (le port payé est déjà dans le paiement) ; taxes sur frais = `Smart Promotion fee tax` ; autres = le reste (éco-participation, Smart Promotion, affiliation, ajustements, tout poste inconnu).
+  - TikTok Shop (d'après `docs/02` §2.2, vérifié sur les 479 lignes des jeux de test) : paiement = `Customer payment` ; aides de la plateforme = `Platform discounts` + `Platform discounts refund` ; remboursements = `Customer refund` ; commission = `TikTok Shop commission fee` ; frais de paiement = 0 ; expédition = `Shipping` − `Customer shipping fee` − `Refunded customer shipping fee` (le port payé est déjà dans le paiement) ; taxes sur frais = `Smart Promotion fee tax` ; publicité prélevée = `GMV Max ad fee` (sortie des frais, §6.4) ; autres = le reste (éco-participation, Smart Promotion, affiliation, ajustements, tout poste inconnu).
 - **Un live** appartient à un seul canal. Deux lives simultanés sur deux canaux sont deux lives.
 - **Nouvelles clientes** : comptées par canal (un pseudo TikTok et un pseudo Whatnot ne se rapprochent pas). Whatnot : on reprend les compteurs du live fournis par la plateforme (`first_time_buyers_count`, `returning_buyers_count`), sans stocker aucun identifiant d'acheteur.
 
@@ -303,8 +325,8 @@ Pour chaque article et chaque canal, sur les 30 derniers jours de vente (ou depu
 - **Prix de revente** (liste des articles) = CA vendeur / pièces sur les commandes payées non annulées, c'est-à-dire ce que la cliente a payé pour l'article + les coupons de la plateforme (ils sont reversés au vendeur). Même base que la marge brute ; disponible dès l'import des commandes. Le prix affiché de la fiche est montré en info-bulle.
 - **Base de la marge** : les seules lignes **réglées sans remboursement**, comme pour le taux de commission ; les retours s'affichent à part (taux de retour, §9). Sur ces mêmes lignes, on prend :
   - le **prix de la base** = CA vendeur / pièces (même définition que le prix de revente, sur ces lignes seulement) ;
-  - la **recette nette par pièce** = règlement des lignes / pièces, **port compris dans les deux sens** (port payé par la cliente, aide au port, étiquette facturée : l'étiquette est un vrai coût de vente, on ne la sort pas).
-- Tant qu'aucune pièce de cette base n'est réglée : recette nette = prix de revente × taux de reversement constaté du canal (§6.3), étiquetée « estimé » ; le prix de la base est alors le prix de revente.
+  - la **recette nette par pièce** = règlement des lignes hors publicité prélevée (§6.1) / pièces, **port compris dans les deux sens** (port payé par la cliente, aide au port, étiquette facturée : l'étiquette est un vrai coût de vente, on ne la sort pas).
+- Tant qu'aucune pièce de cette base n'est réglée : recette nette = prix de revente × taux de reversement constaté du canal (§6.3), à défaut prix de revente × (1 − taux saisi) (§12.8), étiquetée « estimé » ; le prix de la base est alors le prix de revente.
 - Sans règlement ni taux (constaté ou saisi, §12.8) : pas de recette nette, la marge n'existe pas ; on montre la marge brute avec la mention « avant frais ».
 - **Coût** = prix d'achat (HT ou TTC selon le réglage, converti selon la TVA §6.5), selon l'ordre de repli du §5. Coût inconnu → « à compléter ».
 - **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = (recette nette − prix d'achat) / **prix de la base** : prix et recette viennent des mêmes lignes. (Sur le jeu de test, `Pull_LEOPARD_BEIGE` : prix de revente 22,75 €, prix de la base 22,71 € ; le taux se rapporte à 22,71 €.)
@@ -342,10 +364,8 @@ Pour chaque canal, les frais viennent de la première source disponible :
 
 1. **Constatés par commande** — lignes de règlement réelles : export des finances TikTok (`TikTok Shop commission fee`, `Fees`, `Shipping`… : **le taux de TikTok est dans l'export des finances, pas dans l'export des commandes**, qui ne contient aucun frais) ; rapport financier Whatnot obtenu par l'API (`commission_fee`, `processing_fee`, leurs taxes, `seller_shipping_charge`).
 2. **Constatés en moyenne** — pour les commandes pas encore réglées d'un canal qui a un historique : taux de reversement constaté (§6.3). Sans historique, on passe au rang 3 ; il n'existe aucun taux par défaut.
-3. **Saisis par le vendeur** — quand le canal ne fournit aucun frais (capacité `fees: none`) ou n'a encore aucun règlement connu : TikTok avant le premier import des finances, Whatnot pour un compte sans aucune transaction terminée. Deux réglages par canal :
-   - `manual_fee_rate` : « Sur 100 € vendus, combien la plateforme garde ? » (pourcentage, obligatoire pour activer) ;
-   - `manual_fee_fixed_cents` : frais fixes par commande (facultatif, replié sous « Plus précis »).
-   `frais estimés d'une commande = CA produits × manual_fee_rate + manual_fee_fixed_cents` ; `recette nette estimée = total payé − frais estimés` (hors taxes collectées par la plateforme).
+3. **Saisis par le vendeur** — quand le canal ne fournit aucun frais (capacité `fees: none`) ou n'a encore aucun règlement connu : TikTok avant le premier import des finances, Whatnot pour un compte sans aucune transaction terminée. Un seul réglage par canal, `manual_fee_rate` : « Sur 100 € vendus, combien la plateforme garde ? » (pourcentage). Pas de frais fixes par commande.
+   `frais estimés d'une commande = CA produits × manual_fee_rate` ; `recette nette estimée = total payé − frais estimés` (hors taxes collectées par la plateforme). Pour la marge d'un article : `recette estimée d'une pièce = prix × (1 − manual_fee_rate)`.
 4. **Rien** — « marge avant frais de plateforme », et une ligne dans « À faire » : « Frais Whatnot : indique ton taux ».
 
 Règles :
