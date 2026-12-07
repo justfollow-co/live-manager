@@ -152,4 +152,27 @@ describe('erreurs : un message clair en français et le bon tutoriel', () => {
       '2 valeurs illisibles dans la colonne “Paid Time” (première : ligne 2) : ignorées.',
     );
   });
+
+  it('un pays au nom inconnu garde son libellé, sans code, et compte dans les avertissements', async () => {
+    const bytes = ordersCsv((rows) => {
+      const col = rows[0]?.indexOf('Country') ?? -1;
+      const id = rows[0]?.indexOf('Order ID') ?? -1;
+      const first = rows[1]?.[id];
+      return rows.map((r, i) =>
+        i > 0 && r[id] === first ? r.map((v, j) => (j === col ? 'Atlantide' : v)) : r,
+      );
+    });
+    const imp = await importFile('Toutes commande.csv', bytes, ctx);
+    const line = imp.orderLines.find((l) => l.country === 'Atlantide');
+    expect(line?.countryCode).toBeNull();
+    const w = imp.meta.warnings.filter((x) => x.code === 'unknown_country');
+    expect(w.map((x) => x.message)).toEqual([
+      'Pays non reconnu : “Atlantide” (1 commande). Gardé tel quel, sans code pays.',
+    ]);
+  });
+
+  it('les exports de test n’ont aucun pays inconnu', async () => {
+    const imp = await importFile(ORDERS, fixtureBytes(ORDERS), ctx);
+    expect(imp.meta.warnings.filter((x) => x.code === 'unknown_country')).toEqual([]);
+  });
 });

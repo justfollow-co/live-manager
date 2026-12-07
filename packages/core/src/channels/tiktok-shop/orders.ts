@@ -136,6 +136,21 @@ export function parseOrders(table: Table, fileName: string, ctx: ParseContext): 
       details: { status: [...statuses][0] ?? '' },
     });
   }
+  // Pays au nom inconnu : libellé gardé, sans code pays, et signalé (un avertissement par nom).
+  const unknownCountries = new Map<string, Set<string>>();
+  for (const l of lines) {
+    if (l.country === null || l.countryCode !== null) continue;
+    const orders = unknownCountries.get(l.country) ?? new Set<string>();
+    orders.add(l.orderId);
+    unknownCountries.set(l.country, orders);
+  }
+  for (const [name, orders] of unknownCountries) {
+    warnings.add({
+      code: 'unknown_country',
+      message: messagesFr.warnings.unknown_country({ name, orders: orders.size }),
+      details: { name, orders: String(orders.size) },
+    });
+  }
   const times = lines.map((l) => l.createdAt.getTime());
 
   return {
