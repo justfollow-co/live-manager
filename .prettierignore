@@ -1,0 +1,11 @@
+# Fichiers de référence : jamais reformatés
+fixtures/
+reference/
+design/
+docs/
+prompts/
+*.md
+pnpm-lock.yaml
+.next/
+node_modules/
+coverage/
