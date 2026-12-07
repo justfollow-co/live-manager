@@ -1,0 +1,1549 @@
+{
+  "data": [
+    {
+      "id": "product_0052",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-17T17:05:16.519Z",
+      "updated_at": "2026-07-17T17:05:16.519Z"
+    },
+    {
+      "id": "product_0053",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-17T17:03:16.983Z",
+      "updated_at": "2026-07-17T17:03:16.983Z"
+    },
+    {
+      "id": "product_0054",
+      "title": "PACK SURPRISES",
+      "description": "PACK SURPRISES COMPOSE CELON LE VENDEUR ",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-07-10T21:35:34.917Z",
+      "updated_at": "2026-12-07T15:37:26.217Z"
+    },
+    {
+      "id": "product_0055",
+      "title": "GIVE ACHETEURS UE ",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-10T17:48:12.660Z",
+      "updated_at": "2026-07-10T17:48:12.660Z"
+    },
+    {
+      "id": "product_0056",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-10T17:47:14.754Z",
+      "updated_at": "2026-07-10T17:47:14.754Z"
+    },
+    {
+      "id": "product_0057",
+      "title": "Give Acheteur ",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-07-09T12:41:01.647Z",
+      "updated_at": "2026-07-09T12:41:01.647Z"
+    },
+    {
+      "id": "product_0058",
+      "title": "Give Abo ",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-07-09T12:39:47.840Z",
+      "updated_at": "2026-07-09T12:39:47.840Z"
+    },
+    {
+      "id": "product_0059",
+      "title": "iPhone 15 PLUS  - ORIGINAL - GRADE A - 128G - POURCENTAGE BATTERIE 86%",
+      "description": "iPhone 15 PLUS  - ORIGINAL - GRADE A - 128G - POURCENTAGE BATTERIE 86%",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Refurbished - Excellent"
+        },
+        {
+          "id": "1091",
+          "name": "Type",
+          "value": "Smartphones"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-07-07T18:03:54.985Z",
+      "updated_at": "2026-12-07T15:37:26.087Z"
+    },
+    {
+      "id": "product_0060",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-07T17:25:50.314Z",
+      "updated_at": "2026-07-07T17:25:50.314Z"
+    },
+    {
+      "id": "product_0061",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-07T16:40:55.607Z",
+      "updated_at": "2026-07-07T16:40:55.607Z"
+    },
+    {
+      "id": "product_0062",
+      "title": "Ventilateur sur pied 75W – Neuf sous emballage",
+      "description": "Taille 1m60\n",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362944",
+        "name": "500 to <750 grams",
+        "weight": {
+          "value": 749,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": {
+        "amount": "34",
+        "currency": "EUR"
+      },
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T17:48:58.661Z",
+      "updated_at": "2026-12-07T15:37:25.948Z"
+    },
+    {
+      "id": "product_0063",
+      "title": "Squeezy Dumplings",
+      "description": "Squeezy Dumplings",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "150",
+        "name": "Other Toys"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": {
+        "amount": "3",
+        "currency": "EUR"
+      },
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T17:34:07.647Z",
+      "updated_at": "2026-12-07T15:37:25.833Z"
+    },
+    {
+      "id": "product_0064",
+      "title": "Squeezy Dumplings #2",
+      "description": "Squeezy Dumplings",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T17:30:46.976Z",
+      "updated_at": "2026-12-07T15:37:25.741Z"
+    },
+    {
+      "id": "product_0065",
+      "title": "Squeezy Dumplings #1",
+      "description": "Squeezy Dumplings",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T17:30:46.539Z",
+      "updated_at": "2026-12-07T15:37:25.642Z"
+    },
+    {
+      "id": "product_0066",
+      "title": "Squeezy Dumplings",
+      "description": "Squeezy Dumplings",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "314",
+        "name": "Kawaii"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T17:27:56.208Z",
+      "updated_at": "2026-12-07T15:37:25.542Z"
+    },
+    {
+      "id": "product_0067",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T12:44:47.338Z",
+      "updated_at": "2026-10-05T12:13:37.317Z"
+    },
+    {
+      "id": "product_0068",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-04T12:11:28.710Z",
+      "updated_at": "2026-07-04T12:11:28.710Z"
+    },
+    {
+      "id": "product_0069",
+      "title": "iPhone 15 PLUS - ORIGINAL - GRADE A - 128G - POURCENTAGE BATTERIE 86%",
+      "description": "iPhone 15 PLUS - ORIGINAL - GRADE A - 128G - POURCENTAGE BATTERIE 86%",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Open-box"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-07-02T17:42:36.544Z",
+      "updated_at": "2026-12-07T15:37:25.421Z"
+    },
+    {
+      "id": "product_0070",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-02T17:37:08.690Z",
+      "updated_at": "2026-07-02T17:37:08.690Z"
+    },
+    {
+      "id": "product_0071",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-02T17:36:29.791Z",
+      "updated_at": "2026-07-02T17:36:29.791Z"
+    },
+    {
+      "id": "product_0072",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-30T18:20:43.864Z",
+      "updated_at": "2026-10-02T19:53:01.490Z"
+    },
+    {
+      "id": "product_0073",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-30T07:44:36.527Z",
+      "updated_at": "2026-10-02T19:58:27.392Z"
+    },
+    {
+      "id": "product_0074",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-30T07:43:58.050Z",
+      "updated_at": "2026-10-02T19:53:58.585Z"
+    },
+    {
+      "id": "product_0075",
+      "title": "🎉 PACK SPÉCIAL ROULETTE – ÉDITION LIMITÉE 🎉",
+      "description": "Profitez de notre pack exclusif comprenant une batterie externe 5000 mAh et un câble de charge rapide 240W pour seulement 79€ au lieu de 100€.                                                  🔥 Bonus exceptionnel : chaque achat du pack vous donne automatiquement 1 participation au tirage au sort en direct pendant notre live. Tirage au sort seulement lorsque tout les articles sont vendus",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-24T14:58:08.647Z",
+      "updated_at": "2026-12-07T15:37:25.306Z"
+    },
+    {
+      "id": "product_0076",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-24T14:53:40.623Z",
+      "updated_at": "2026-10-01T13:41:32.973Z"
+    },
+    {
+      "id": "product_0077",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-24T14:52:57.323Z",
+      "updated_at": "2026-06-24T14:52:57.323Z"
+    },
+    {
+      "id": "product_0078",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-22T17:08:21.386Z",
+      "updated_at": "2026-06-22T17:08:21.386Z"
+    },
+    {
+      "id": "product_0079",
+      "title": "GIVES ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-22T17:07:38.523Z",
+      "updated_at": "2026-06-22T17:07:38.523Z"
+    },
+    {
+      "id": "product_0080",
+      "title": "Give Acheteur ",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-21T12:48:10.894Z",
+      "updated_at": "2026-06-21T12:48:10.894Z"
+    },
+    {
+      "id": "product_0081",
+      "title": "Give Abonnée UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-21T12:46:34.886Z",
+      "updated_at": "2026-06-21T12:46:34.886Z"
+    },
+    {
+      "id": "product_0082",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-19T14:08:17.685Z",
+      "updated_at": "2026-10-01T13:33:03.320Z"
+    },
+    {
+      "id": "product_0083",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-19T14:06:40.994Z",
+      "updated_at": "2026-10-01T13:33:03.320Z"
+    },
+    {
+      "id": "product_0084",
+      "title": "GIVE ACHETTEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-17T12:46:29.416Z",
+      "updated_at": "2026-06-17T12:46:29.416Z"
+    },
+    {
+      "id": "product_0085",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-17T12:45:55.496Z",
+      "updated_at": "2026-06-17T12:45:55.496Z"
+    },
+    {
+      "id": "product_0086",
+      "title": "GIVE ABO",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-15T22:28:24.983Z",
+      "updated_at": "2026-10-01T13:25:09.762Z"
+    },
+    {
+      "id": "product_0087",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-15T21:46:17.187Z",
+      "updated_at": "2026-10-01T13:25:00.888Z"
+    },
+    {
+      "id": "product_0088",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-15T20:29:51.826Z",
+      "updated_at": "2026-10-01T13:25:04.642Z"
+    },
+    {
+      "id": "product_0089",
+      "title": "iPad 8 32go, Wifi - iOs 26  (+Cable +Coque de protection+ Stylet Yesido)",
+      "description": "iPad 8 32go, Wifi/Cellular - iOs 26  (+Cable +Coque de protection+ Stylet Yesido) \n/// Grade A, batterie à +85%",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "580",
+        "name": "Other Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Open-box"
+        },
+        {
+          "id": "1091",
+          "name": "Type",
+          "value": "Tablets"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362944",
+        "name": "500 to <750 grams",
+        "weight": {
+          "value": 749,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": {
+        "amount": "87",
+        "currency": "EUR"
+      },
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-15T17:22:52.382Z",
+      "updated_at": "2026-12-07T15:37:25.184Z"
+    },
+    {
+      "id": "product_0090",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-15T17:17:25.389Z",
+      "updated_at": "2026-06-15T17:17:25.389Z"
+    },
+    {
+      "id": "product_0091",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-15T17:16:48.807Z",
+      "updated_at": "2026-10-01T13:28:16.298Z"
+    },
+    {
+      "id": "product_0092",
+      "title": "Envoi MONDIAL RELAY FRANCE",
+      "description": "RETOUR MONDIAL RELAY",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "520446",
+        "name": "0 to <20 grams",
+        "weight": {
+          "value": 19.99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": {
+        "amount": "15",
+        "currency": "EUR"
+      },
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-15T16:41:30.595Z",
+      "updated_at": "2026-12-07T15:37:25.062Z"
+    },
+    {
+      "id": "product_0093",
+      "title": "SUPPORT VOITURE MAGSAFE SUCCION PUISSANT - 380°",
+      "description": "SUPPORT VOITURE MAGSAFE SUCCION PUISSANT - 380°",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-13T20:31:00.328Z",
+      "updated_at": "2026-12-07T15:37:24.935Z"
+    },
+    {
+      "id": "product_0094",
+      "title": "CABLE 4 EN 1 - 240W -PARFUM - 120MM - SILICONE ET STRESSE",
+      "description": "CABLE 4 EN 1 - 240W -PARFUM - 120MM - SILICONE ET STRESSE ",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "2284",
+        "name": "Embroidery and Needlework"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-13T20:18:48.670Z",
+      "updated_at": "2026-12-07T15:37:24.823Z"
+    },
+    {
+      "id": "product_0095",
+      "title": "POWER BAK MAG SAFE 3 EN 1 - 5000MAH - SECURITE MAXIMAL - IDEAL POUR VOYAGE - 22,5W",
+      "description": "POWER BAK MAG SAFE 3 EN 1 - 5000MAH - SECURITE MAXIMAL - IDEAL POUR VOYAGE - 22,5W",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-13T20:09:21.064Z",
+      "updated_at": "2026-12-07T15:37:24.705Z"
+    },
+    {
+      "id": "product_0096",
+      "title": "APPLE ORIGINAL Câble de charge USB‑C 60 W (1 m)",
+      "description": "APPLE ORIGINAL Câble de charge USB‑C 60 W (1 m)",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "520446",
+        "name": "0 to <20 grams",
+        "weight": {
+          "value": 19.99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-13T20:06:57.634Z",
+      "updated_at": "2026-12-07T15:37:24.588Z"
+    },
+    {
+      "id": "product_0097",
+      "title": "xO chargeur de voiture CC60 60W 1x USB 1x USB-C  noir - avec cable type C type C",
+      "description": "xO chargeur de voiture CC60 60W 1x USB 1x USB-C noir - avec cable type C type C",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-13T19:54:34.378Z",
+      "updated_at": "2026-12-07T15:37:24.470Z"
+    },
+    {
+      "id": "product_0098",
+      "title": "Lunettes Intelligentes Bluetooth avec Appels Mains Libres et Longue Autonomie pour Sport et Cyclisme Yesido – Noir",
+      "description": "Lunettes Intelligentes Bluetooth avec Appels Mains Libres et Longue Autonomie pour Sport et Cyclisme Yesido – Noir",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-13T19:49:57.925Z",
+      "updated_at": "2026-12-07T15:37:24.349Z"
+    },
+    {
+      "id": "product_0099",
+      "title": "LOCALISATEUR XO COMPATIBLE ANDROID ET APPLE",
+      "description": "LOCALISATEUR XO COMPATIBLE ANDORID ET APPLE",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "520446",
+        "name": "0 to <20 grams",
+        "weight": {
+          "value": 19.99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-06-13T19:38:42.545Z",
+      "updated_at": "2026-12-07T15:37:24.230Z"
+    },
+    {
+      "id": "product_0100",
+      "title": "GIVE ACHETEURS",
+      "description": null,
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-13T16:41:37.374Z",
+      "updated_at": "2026-06-13T16:41:37.374Z"
+    },
+    {
+      "id": "product_0101",
+      "title": "GIVE ABONNES UE",
+      "description": null,
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-06-13T16:40:40.816Z",
+      "updated_at": "2026-06-13T16:40:40.816Z"
+    }
+  ],
+  "next_cursor": "cursor_0007"
+}

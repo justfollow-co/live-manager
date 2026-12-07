@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0007",
+  "title": "LIVE Boutique test",
+  "start_time": "2026-09-28T18:27:54.584Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "404.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "326.40",
+    "currency": "EUR"
+  },
+  "orders_count": 29,
+  "average_order_value": {
+    "amount": "13.93",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 11,
+  "giveaway_spend": {
+    "amount": "-31.86",
+    "currency": "EUR"
+  },
+  "show_impression_count": 11468,
+  "show_clickthrough_rate": 19.39,
+  "buyers_count": 21,
+  "first_time_buyers_count": 11,
+  "returning_buyers_count": 10,
+  "giveaway_winners_count": 11,
+  "first_time_giveaway_winners_count": 7,
+  "returning_giveaway_winners_count": 4,
+  "buyer_shares_count": 325,
+  "stream_minutes": 156,
+  "max_concurrent_viewers": 118,
+  "total_views": 1879,
+  "distinct_viewers_count": 885,
+  "average_rating": 4.973214285714
+}

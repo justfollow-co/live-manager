@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0011",
+  "title": "🔥LIVE EXCEPTIONNEL - Départs à 1€ !!🔥Plein de Give !! 🔥Plein de Nouveauté !!🔥",
+  "start_time": "2026-09-15T16:27:44.396Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "276.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "204.59",
+    "currency": "EUR"
+  },
+  "orders_count": 17,
+  "average_order_value": {
+    "amount": "16.24",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 11,
+  "giveaway_spend": {
+    "amount": "-40.95",
+    "currency": "EUR"
+  },
+  "show_impression_count": 13016,
+  "show_clickthrough_rate": 18.29,
+  "buyers_count": 15,
+  "first_time_buyers_count": 8,
+  "returning_buyers_count": 7,
+  "giveaway_winners_count": 10,
+  "first_time_giveaway_winners_count": 8,
+  "returning_giveaway_winners_count": 2,
+  "buyer_shares_count": 26,
+  "stream_minutes": 159,
+  "max_concurrent_viewers": 130,
+  "total_views": 1788,
+  "distinct_viewers_count": 979,
+  "average_rating": 5
+}

@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "item_0069",
+      "order_id": "order_0069",
+      "product_id": "product_0003",
+      "variant_id": null,
+      "product_external_id": null,
+      "variant_external_id": null,
+      "purchased_item": {
+        "title": "GIVE ABONNES #5",
+        "description": "",
+        "sku": null
+      },
+      "quantity": 1,
+      "unit_price": {
+        "amount": "0",
+        "currency": "EUR"
+      },
+      "price_includes_tax": false,
+      "shipment_id": "shipment_0036"
+    }
+  ],
+  "next_cursor": null
+}

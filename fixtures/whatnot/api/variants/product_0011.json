@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "id": "variant_0004",
+      "product_id": "product_0011",
+      "sku": null,
+      "external_id": null,
+      "selected_options": [],
+      "price": {
+        "amount": "69",
+        "currency": "EUR"
+      },
+      "pricing": {
+        "buy_it_now": {
+          "price": {
+            "amount": "69",
+            "currency": "EUR"
+          }
+        },
+        "auction": {
+          "start_price": {
+            "amount": "69",
+            "currency": "EUR"
+          }
+        }
+      },
+      "country_of_origin": null,
+      "inventory": {
+        "available_quantity": 5
+      },
+      "media": []
+    }
+  ],
+  "next_cursor": null
+}

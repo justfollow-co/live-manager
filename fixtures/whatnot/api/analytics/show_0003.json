@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0003",
+  "title": "Boutique test LIVE DE RETOUR",
+  "start_time": "2026-11-28T19:40:19.691Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "1337.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "1251.97",
+    "currency": "EUR"
+  },
+  "orders_count": 59,
+  "average_order_value": {
+    "amount": "22.66",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 13,
+  "giveaway_spend": {
+    "amount": "-31.86",
+    "currency": "EUR"
+  },
+  "show_impression_count": 23884,
+  "show_clickthrough_rate": 13.54,
+  "buyers_count": 37,
+  "first_time_buyers_count": 22,
+  "returning_buyers_count": 15,
+  "giveaway_winners_count": 13,
+  "first_time_giveaway_winners_count": 7,
+  "returning_giveaway_winners_count": 6,
+  "buyer_shares_count": 130,
+  "stream_minutes": 263,
+  "max_concurrent_viewers": 126,
+  "total_views": 2977,
+  "distinct_viewers_count": 1704,
+  "average_rating": 5
+}

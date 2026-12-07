@@ -1,0 +1,1573 @@
+{
+  "data": [
+    {
+      "id": "product_0001",
+      "title": "GIVE ACHETEUR UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-12-04T14:26:58.349Z",
+      "updated_at": "2026-12-04T14:26:58.349Z"
+    },
+    {
+      "id": "product_0003",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-12-04T14:26:04.915Z",
+      "updated_at": "2026-12-04T14:26:04.915Z"
+    },
+    {
+      "id": "product_0008",
+      "title": "Batterie magsafe Remax - 5000mah 2 cables avec support",
+      "description": "Batterie magsafe Remax - 5000mah 2 cables avec support",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-12-02T20:47:05.714Z",
+      "updated_at": "2026-12-07T15:37:28.965Z"
+    },
+    {
+      "id": "product_0009",
+      "title": "Mini Batterie Charge rapide 10 000mah avec cable - remax",
+      "description": "Mini Batterie Charge rapide 10 000mah - remax ",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-12-02T20:21:30.087Z",
+      "updated_at": "2026-12-07T15:37:28.863Z"
+    },
+    {
+      "id": "product_0010",
+      "title": "Support de voiture avec charge magsafe - Remax",
+      "description": "Support de voiture avec charge magsafe - Remax",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-12-02T20:08:18.941Z",
+      "updated_at": "2026-12-07T15:37:28.755Z"
+    },
+    {
+      "id": "product_0011",
+      "title": "Ecouteur traducteur de chez Yesido",
+      "description": "Ecouteur traducteur de chez Yesido",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-12-02T19:50:08.372Z",
+      "updated_at": "2026-12-07T15:37:28.635Z"
+    },
+    {
+      "id": "product_0012",
+      "title": "Support de téléphone avec AI avec LED - Xssive",
+      "description": "Support de téléphone avec AI avec LED - Xssive",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-12-02T19:44:33.869Z",
+      "updated_at": "2026-12-07T15:37:28.501Z"
+    },
+    {
+      "id": "product_0004",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-12-02T18:45:45.753Z",
+      "updated_at": "2026-12-02T18:45:45.753Z"
+    },
+    {
+      "id": "product_0005",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-12-02T18:45:06.139Z",
+      "updated_at": "2026-12-02T18:45:06.139Z"
+    },
+    {
+      "id": "product_0013",
+      "title": "Fontaine à eau sur réseau WL2 Firewall",
+      "description": "La fontaine à eau est une fontaine branchée sur réseau (donc sans bonbonne). Cette version minibar se distingue par son design compact et élégant avec des garnitures argentées. Elle est disponible en version eau froide/eau tempérée ou eau froide/eau chaude. Ce format de comptoir s'intègre facilement dans les salles de pause et les salles de conseil. La purification en fin de circuit de distribution prévient toute rétrocontamination de l’eau.\nZone de distribution protégée BioCote®\nTémoin LED UV, indiquant le bon fonctionnement du Firewall\nBac à égoutture de grande capacité 360ml\nZone de distribution adaptée aux bouteilles\nGaz réfrigérant R600a d’origine naturelle\n10 à 30 utilisateurs\nSpécifications techniques WL 2 Firewall® Minibar\nDimensions : 349 mm (L) x 473 mm (H) x 363 mm (P)\nHauteur de niche : 230 mm\nDébit : Eau froide 45 L/h / Eau chaude 12 L/h\nPoids Minibar : 20-24 kg\nFiltration Standard : 1 x Charbon actif bloc 1 micron (CBC), 1 x Polyphosphate 10 micron (version eau chaude)\nRéservoir eau chaude (minibar) : 2 litres\nCompresseur : (R600a 1/8HP) 230V/50Hz\nTempérature de l’eau : Froid: 3°/ 5°/ 7° C (par défaut 5°C) / Chaud: 85-87°C\nTechnologies exclusives pour une qualité unique\nHaute performance de filtration\n\nLes filtres Waterlogic® sont certifiés pour respecter les exigences Water Quality Association Gold Seal, pour agir sur la qualité organoleptique de l’eau en lui retirant chlore, contaminants et particules.\n\nPurification microbiologique\n\nFirewall L’innovation technologique Firewall, brevetée, dispose d’un système de purification UV exclusif, garantissant à chaque utilisateur une qualité microbiologique optimale de l’eau délivrée. Le Firewall garantit une eau pure à 99,9999% à chaque instant.\n\nIntégrité sanitaire BioCote®\n\nLes principales surfaces en plastique entourant la zone de distribution sont traitées par BioCote®, un additif ions argent qui offre une protection antimicrobienne continue contre un large éventail de bactéries, de moisissures et de champignons, et réduit les risques de rétro-contamination et participe à l’intégrité sanitaire du lieu de travail.",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        },
+        {
+          "id": "137293",
+          "name": "Brand",
+          "value": "CULLIGAN"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362955",
+        "name": "7 to <10 KGs",
+        "weight": {
+          "value": 9999,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": {
+        "amount": "600",
+        "currency": "EUR"
+      },
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-12-02T18:38:11.313Z",
+      "updated_at": "2026-12-07T15:37:28.378Z"
+    },
+    {
+      "id": "product_0006",
+      "title": "GIVE ACHETEUR",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-11-28T19:43:45.427Z",
+      "updated_at": "2026-11-28T19:43:45.427Z"
+    },
+    {
+      "id": "product_0007",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-11-28T19:37:50.608Z",
+      "updated_at": "2026-11-28T19:37:50.608Z"
+    },
+    {
+      "id": "product_0014",
+      "title": "GIVE ACHETEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-10-23T17:41:09.746Z",
+      "updated_at": "2026-10-23T17:41:09.746Z"
+    },
+    {
+      "id": "product_0015",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-10-23T17:40:19.824Z",
+      "updated_at": "2026-10-23T17:40:19.824Z"
+    },
+    {
+      "id": "product_0016",
+      "title": "GIVE ABO",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-10-21T19:03:58.148Z",
+      "updated_at": "2026-10-21T19:03:58.148Z"
+    },
+    {
+      "id": "product_0017",
+      "title": "GIVE ACHETEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-28T18:28:44.675Z",
+      "updated_at": "2026-09-28T18:28:44.675Z"
+    },
+    {
+      "id": "product_0018",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-28T18:26:43.902Z",
+      "updated_at": "2026-09-28T18:26:43.902Z"
+    },
+    {
+      "id": "product_0019",
+      "title": "GIVE ACHETEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-18T07:09:14.886Z",
+      "updated_at": "2026-09-18T07:09:14.886Z"
+    },
+    {
+      "id": "product_0020",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-18T07:06:48.459Z",
+      "updated_at": "2026-09-18T07:06:48.459Z"
+    },
+    {
+      "id": "product_0021",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-17T13:19:15.773Z",
+      "updated_at": "2026-09-17T13:19:15.773Z"
+    },
+    {
+      "id": "product_0022",
+      "title": "GIVE ACHETEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-17T13:18:33.227Z",
+      "updated_at": "2026-09-17T13:18:33.227Z"
+    },
+    {
+      "id": "product_0023",
+      "title": "GIVE ACHETEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-15T09:19:55.699Z",
+      "updated_at": "2026-09-15T09:19:55.699Z"
+    },
+    {
+      "id": "product_0024",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-15T09:18:00.133Z",
+      "updated_at": "2026-09-15T09:18:00.133Z"
+    },
+    {
+      "id": "product_0025",
+      "title": "GIVE ACHETEURS",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-15T08:59:50.480Z",
+      "updated_at": "2026-09-15T08:59:50.480Z"
+    },
+    {
+      "id": "product_0026",
+      "title": "GIVE ABONNES",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-15T07:12:55.272Z",
+      "updated_at": "2026-09-15T07:12:55.272Z"
+    },
+    {
+      "id": "product_0027",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "standard",
+      "created_at": "2026-09-08T10:11:26.518Z",
+      "updated_at": "2026-09-08T10:11:26.518Z"
+    },
+    {
+      "id": "product_0028",
+      "title": "GIVE ABONNES UE",
+      "description": "GIVE ABONNES UE",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "standard",
+      "created_at": "2026-09-08T10:04:17.533Z",
+      "updated_at": "2026-09-08T10:04:17.533Z"
+    },
+    {
+      "id": "product_0029",
+      "title": "Chargeur Secteur REMAX 100W GaN – USB-C + USB-A – Charge Ultra Rapide – Câble 120W Inclus",
+      "description": "Chargeur Secteur REMAX 100W GaN – USB-C + USB-A – Charge Ultra Rapide – Câble 120W Inclus",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T13:06:06.875Z",
+      "updated_at": "2026-12-07T15:37:28.258Z"
+    },
+    {
+      "id": "product_0030",
+      "title": "Chargeur Voiture REMAX 60W – USB-A + USB-C – Charge Rapide PD 30W – Double Port – Alliage Métallique",
+      "description": "Chargeur Voiture REMAX 60W – USB-A + USB-C – Charge Rapide PD 30W – Double Port – Alliage Métallique",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T13:02:55.562Z",
+      "updated_at": "2026-12-07T15:37:28.139Z"
+    },
+    {
+      "id": "product_0031",
+      "title": "Support Magnétique à Ventouse REMAX – Rotation 360° – Fixation Puissante pour Smartphone",
+      "description": "Support Magnétique à Ventouse REMAX – Rotation 360° – Fixation Puissante pour Smartphone",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "14",
+        "name": "Other"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-07T12:55:06.082Z",
+      "updated_at": "2026-12-07T15:37:28.038Z"
+    },
+    {
+      "id": "product_0032",
+      "title": "Câble REMAX 4-en-1 240W – USB-A/USB-C vers USB-C/Lightning – Charge Rapide – 1,2 m",
+      "description": "Câble REMAX 4-en-1 240W – USB-A/USB-C vers USB-C/Lightning – Charge Rapide – 1,2 m",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:48:27.492Z",
+      "updated_at": "2026-12-07T15:37:27.923Z"
+    },
+    {
+      "id": "product_0033",
+      "title": "Câble REMAX 4-en-1 240W – Charge Ultra Rapide – USB/USB-C vers USB-C/Lightning – Affichage LED – 2 m",
+      "description": "Câble REMAX 4-en-1 240W – Charge Ultra Rapide – USB/USB-C vers USB-C/Lightning – Affichage LED – 2 m",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:34:00.034Z",
+      "updated_at": "2026-12-07T15:37:27.804Z"
+    },
+    {
+      "id": "product_0034",
+      "title": "Localisateur d’Objets REMAX – Compatible Google Android Find Hub – Tracker Sans Fil pour Clés, Sacs & Bagages",
+      "description": "Localisateur d’Objets REMAX – Compatible Google Android Find Hub – Tracker Sans Fil pour Clés, Sacs & Bagages",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:27:37.326Z",
+      "updated_at": "2026-12-07T15:37:27.692Z"
+    },
+    {
+      "id": "product_0035",
+      "title": "Montre Connectée REMAX WATCH 27 – Appels Bluetooth, Suivi Santé & Sport – IP67 - Blanc",
+      "description": "Montre Connectée REMAX WATCH 27 – Appels Bluetooth, Suivi Santé & Sport  – IP67 - Blanc",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:23:02.947Z",
+      "updated_at": "2026-12-07T15:37:27.574Z"
+    },
+    {
+      "id": "product_0036",
+      "title": "Localisateur MOMAX PinCard² X Mini – Apple Find My & Android Find Hub – Rechargeable USB-C – IP68 - Blanc",
+      "description": "Localisateur MOMAX PinCard² X Mini – Apple Find My & Android Find Hub – Rechargeable USB-C – IP68 - Blanc",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:13:00.010Z",
+      "updated_at": "2026-12-07T15:37:27.456Z"
+    },
+    {
+      "id": "product_0037",
+      "title": "Station de Charge Sans Fil REMAX  3-en-1 – 22W – Smartphone, Montre & Écouteurs – Pliable",
+      "description": "Station de Charge Sans Fil REMAX 3-en-1 – 22W – Smartphone, Montre & Écouteurs – Pliable",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:09:15.645Z",
+      "updated_at": "2026-12-07T15:37:27.335Z"
+    },
+    {
+      "id": "product_0038",
+      "title": "Aspirateur à Main Sans Fil XO – 3200 Pa, 38 000 tr/min, Filtration Haute Précision & Recharge USB-C",
+      "description": "Aspirateur à Main Sans Fil XO – 3200 Pa, 38 000 tr/min, Filtration Haute Précision & Recharge USB-C",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T12:04:40.185Z",
+      "updated_at": "2026-12-07T15:37:27.212Z"
+    },
+    {
+      "id": "product_0039",
+      "title": "Chargeur Secteur REMAX 40W – USB-A + USB-C – Charge Rapide PD / PPS",
+      "description": "Chargeur Secteur REMAX 40W – USB-A + USB-C – Charge Rapide PD / PPS",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T09:19:24.601Z",
+      "updated_at": "2026-12-07T15:37:27.094Z"
+    },
+    {
+      "id": "product_0040",
+      "title": "Localisateur MOMAX Pinpop² X – Compatible Apple Find My & Android Find Hub – Rechargeable USB-C - Noir",
+      "description": "Localisateur MOMAX Pinpop² X – Compatible Apple Find My & Android Find Hub – Rechargeable USB-C - Noir",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T09:13:00.020Z",
+      "updated_at": "2026-12-07T15:37:26.972Z"
+    },
+    {
+      "id": "product_0041",
+      "title": "Support Tablette Rotatif 360° REMAX RM-C60 – Pliable & Réglable en Alliage Métallique",
+      "description": "Support Tablette Rotatif 360° REMAX RM-C60 – Pliable & Réglable en Alliage Métallique",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "14",
+        "name": "Other"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-09-07T09:08:05.913Z",
+      "updated_at": "2026-12-07T15:37:26.868Z"
+    },
+    {
+      "id": "product_0042",
+      "title": "BATTERIE EXTERNE 22.5W REMAX – Charge Rapide, support et cable type C intégré - Noir",
+      "description": "BATTERIE EXTERNE 22.5W REMAX – Charge Rapide, support et cable type C intégré - Noir",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-09-07T09:03:52.130Z",
+      "updated_at": "2026-12-07T15:37:26.748Z"
+    },
+    {
+      "id": "product_0043",
+      "title": "Câble USB-C 240W REMAX 3-en-1 – Charge Rapide, Lampe Torche & Allume-Cigare – 1,2 m",
+      "description": "Câble USB-C 240W REMAX 3-en-1 – Charge Rapide, Lampe Torche & Allume-Cigare – 1,2 m",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "standard",
+      "created_at": "2026-09-07T08:54:02.443Z",
+      "updated_at": "2026-12-07T15:37:26.628Z"
+    },
+    {
+      "id": "product_0044",
+      "title": "GIVE ACHETEUR ",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362942",
+        "name": "250 to <500 grams",
+        "weight": {
+          "value": 499,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "standard",
+      "created_at": "2026-08-07T18:43:43.441Z",
+      "updated_at": "2026-08-07T18:43:43.441Z"
+    },
+    {
+      "id": "product_0045",
+      "title": "GIVE ABO ",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "standard",
+      "created_at": "2026-08-07T18:43:13.376Z",
+      "updated_at": "2026-08-07T18:43:13.376Z"
+    },
+    {
+      "id": "product_0046",
+      "title": "Apple iPhone 14 128 Go / Batterie 100% / Grade A/",
+      "description": "Apple iPhone 14 128 Go Bleu + Cable + Hydrogel /\nBatterie 100%",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Open-box"
+        },
+        {
+          "id": "1091",
+          "name": "Type",
+          "value": "Smartphones"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362940",
+        "name": "100 to <250 grams",
+        "weight": {
+          "value": 249,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": {
+        "amount": "230",
+        "currency": "EUR"
+      },
+      "hazardous_material": "lithium_battery",
+      "created_at": "2026-07-24T18:18:49.616Z",
+      "updated_at": "2026-12-07T15:37:26.480Z"
+    },
+    {
+      "id": "product_0047",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-24T17:29:25.682Z",
+      "updated_at": "2026-07-24T17:29:25.682Z"
+    },
+    {
+      "id": "product_0048",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-24T17:28:09.607Z",
+      "updated_at": "2026-07-24T17:28:09.607Z"
+    },
+    {
+      "id": "product_0049",
+      "title": "Kingston pendrive 64GB USB 3.2 Gen1 Exodia G2 black",
+      "description": "Kingston pendrive 64GB USB 3.2 Gen1 Exodia G2 black",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [
+        {
+          "id": "208",
+          "name": "Condition",
+          "value": "Brand New"
+        }
+      ],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "520446",
+        "name": "0 to <20 grams",
+        "weight": {
+          "value": 19.99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "standard",
+      "created_at": "2026-07-22T18:30:28.605Z",
+      "updated_at": "2026-12-07T15:37:26.351Z"
+    },
+    {
+      "id": "product_0050",
+      "title": "GIVE ACHETEURS UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-22T18:19:18.033Z",
+      "updated_at": "2026-07-22T18:19:18.033Z"
+    },
+    {
+      "id": "product_0051",
+      "title": "GIVE ABONNES UE",
+      "description": "",
+      "external_id": null,
+      "url": null,
+      "category": {
+        "id": "264",
+        "name": "Everyday Electronics"
+      },
+      "attributes": [],
+      "options": [],
+      "media": [],
+      "dimension_profile": {
+        "id": "362934",
+        "name": "20 to <100 grams",
+        "weight": {
+          "value": 99,
+          "unit": "gram"
+        },
+        "dimensions": null,
+        "ownership": "whatnot",
+        "active": true
+      },
+      "cost_per_item": null,
+      "hazardous_material": "not_hazardous",
+      "created_at": "2026-07-22T18:18:31.787Z",
+      "updated_at": "2026-07-22T18:18:31.787Z"
+    }
+  ],
+  "next_cursor": "cursor_0006"
+}

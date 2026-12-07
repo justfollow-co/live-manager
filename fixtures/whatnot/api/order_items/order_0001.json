@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "item_0001",
+      "order_id": "order_0001",
+      "product_id": "product_0001",
+      "variant_id": null,
+      "product_external_id": null,
+      "variant_external_id": null,
+      "purchased_item": {
+        "title": "GIVE ACHETEUR UE #1",
+        "description": "",
+        "sku": null
+      },
+      "quantity": 1,
+      "unit_price": {
+        "amount": "0",
+        "currency": "EUR"
+      },
+      "price_includes_tax": false,
+      "shipment_id": "shipment_0001"
+    }
+  ],
+  "next_cursor": null
+}

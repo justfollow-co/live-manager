@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0010",
+  "title": "LIVE",
+  "start_time": "2026-09-16T19:21:54.724Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "2442.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "2142.35",
+    "currency": "EUR"
+  },
+  "orders_count": 68,
+  "average_order_value": {
+    "amount": "35.91",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 21,
+  "giveaway_spend": {
+    "amount": "-57.28",
+    "currency": "EUR"
+  },
+  "show_impression_count": 14232,
+  "show_clickthrough_rate": 20.57,
+  "buyers_count": 48,
+  "first_time_buyers_count": 35,
+  "returning_buyers_count": 13,
+  "giveaway_winners_count": 18,
+  "first_time_giveaway_winners_count": 13,
+  "returning_giveaway_winners_count": 5,
+  "buyer_shares_count": 55,
+  "stream_minutes": 179,
+  "max_concurrent_viewers": 160,
+  "total_views": 2961,
+  "distinct_viewers_count": 1368,
+  "average_rating": 5
+}
