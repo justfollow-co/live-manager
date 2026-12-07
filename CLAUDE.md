@@ -67,12 +67,12 @@ Node 22 (`.nvmrc`), pnpm 10 par corepack (`packageManager` dans `package.json`).
 |---|---|
 | `pnpm install` | installe l'espace de travail (`apps/web`, `packages/core`, `packages/services`, `packages/db`) |
 | `pnpm dev` | application web (Next.js) sur le port 3000 |
-| `pnpm test` | Vitest dans chaque paquet (`pnpm --filter @live-manager/core test` pour un seul) |
+| `pnpm test` | Vitest dans chaque paquet (`pnpm --filter @live-manager/core test` pour un seul) ; le moteur échoue sous 90 % de couverture |
 | `pnpm lint` | ESLint sur tout le dépôt, zéro avertissement |
 | `pnpm typecheck` | TypeScript strict dans chaque paquet (`packages/core` compilé sans types Node) |
 | `pnpm format:check` / `pnpm format` | Prettier : vérifier / corriger |
 | `pnpm build` | compilation de l'application web |
-| `pnpm core:report <dossier>` | résumé d'un dossier d'exports — **arrive à l'étape 2** |
+| `pnpm core:report <dossier>` | résumé d'un dossier d'exports dans la console (lit `settings.json` s'il y en a un) |
 
 Oracle : `python3 reference/compute.py` (nécessite `openpyxl==3.1.5`) régénère `fixtures/expected/` ; un `git diff` vide prouve que rien n'a bougé. L'intégration continue le vérifie à chaque poussée.
 

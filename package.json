@@ -13,7 +13,8 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "pnpm -r --if-present typecheck",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "core:report": "pnpm --filter @live-manager/core run report"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
