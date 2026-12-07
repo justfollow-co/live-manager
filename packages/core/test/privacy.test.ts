@@ -22,7 +22,23 @@ const FORBIDDEN = [
   'Tracking ID',
 ];
 
+/**
+ * Une valeur personnelle se retrouve-t-elle dans la sortie ?
+ * Un nombre court (code postal, 6 chiffres ou moins) peut se trouver par hasard dans un identifiant :
+ * égalité exacte. Tout le reste, dont les longs numéros (téléphone, suivi), se cherche en sous-chaîne.
+ */
+function leaks(value: string, strings: string[]): boolean {
+  return /^\d{1,6}$/.test(value) ? strings.includes(value) : strings.some((s) => s.includes(value));
+}
+
 describe('données personnelles', () => {
+  it('règle de recherche : code postal exact, numéro long même glissé dans un texte', () => {
+    expect(leaks('06000', ['578060007356304478'])).toBe(false);
+    expect(leaks('06000', ['06000'])).toBe(true);
+    expect(leaks('0612345678', ['appelle-moi au 0612345678'])).toBe(true);
+    expect(leaks('33612345678', ['578033612345678'])).toBe(true);
+  });
+
   it.each(settings._fixture_files.orders)(
     '%s : aucune valeur personnelle dans la sortie',
     async (file) => {
@@ -47,10 +63,7 @@ describe('données personnelles', () => {
         }
       }
       expect(values.size).toBeGreaterThan(0);
-      // Un code postal (que des chiffres) peut se trouver par hasard dans un identifiant : égalité exacte.
-      const leaks = (v: string) =>
-        /^\d+$/.test(v) ? strings.includes(v) : strings.some((s) => s.includes(v));
-      for (const v of values) expect(leaks(v), v).toBe(false);
+      for (const v of values) expect(leaks(v, strings), v).toBe(false);
     },
   );
 
