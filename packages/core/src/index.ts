@@ -42,3 +42,65 @@ export {
   zonedTimeToInstant,
 } from './values/dates';
 export type { LocalDate } from './values/dates';
+export { applyBps, divRound, mulDivRound, perUnit, ratio, roundCents } from './values/rounding';
+
+// Réglages de la boutique et catalogue
+export * from './model/settings';
+
+// Calculs (docs/03 §3 à §10, §12)
+export { analyze } from './engine/analyze';
+export type { Analysis } from './engine/analyze';
+export { buildSessions, detectSessions } from './engine/sessions';
+export type { Session, SessionResult } from './engine/sessions';
+export { computeKpis, firstOrderOfBuyer, splitVariation } from './engine/kpis';
+export type { Kpis, KpiOptions } from './engine/kpis';
+export { liveReports } from './engine/lives';
+export type { LiveReport, LivesResult, SessionReport } from './engine/lives';
+export { liveResults } from './engine/live-result';
+export type { LiveResult } from './engine/live-result';
+export { CostResolver, costFromPurchasePrice, purchasePriceOn } from './engine/costs';
+export type { CostSource, LineCost } from './engine/costs';
+export {
+  detectReturns,
+  indexOrders,
+  returnedToStock,
+  settledByOrder,
+  settledByOrderLine,
+} from './engine/settlements';
+export type { ReturnedPiece, SettledAmounts } from './engine/settlements';
+export { articleReports, listingReports } from './engine/products';
+export type { FeeEstimate, ProductReport } from './engine/products';
+export {
+  estimatePending,
+  feeEstimates,
+  financeReport,
+  latestAdsCumulative,
+  pendingBase,
+} from './engine/finance';
+export type {
+  ChannelFinance,
+  FinanceInput,
+  FinanceReport,
+  PendingFeeSource,
+  ResultUnavailableReason,
+} from './engine/finance';
+export { stockReports } from './engine/stock';
+export type { StockReport } from './engine/stock';
+export { adsCumulativeAt, adsForPeriod, allocateAds, decreasingAdsEntry } from './engine/ads';
+export {
+  acceptProposal,
+  candidatesFor,
+  linkListings,
+  mergeVariants,
+  normalizeName,
+  normalizeSku,
+  openProposals,
+  refuseProposal,
+  trigramSimilarity,
+} from './engine/articles';
+export type { LinkCandidate, LinkProposal, LinkResult } from './engine/articles';
+export { PARAMS } from './engine/params';
+
+// Constats automatiques (docs/03 §10)
+export { INSIGHT_RULES, INSIGHT_THRESHOLDS, liveInsights } from './insights/rules';
+export type { Insight, InsightId, InsightInput } from './insights/rules';
