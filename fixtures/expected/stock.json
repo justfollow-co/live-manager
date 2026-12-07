@@ -5,6 +5,7 @@
   "stock_initial": 40,
   "stock_date": "2026-11-18T00:00:00",
   "sold_since": 27,
+  "returned_since": 0,
   "stock_theoretical": 13
  },
  {
@@ -13,6 +14,7 @@
   "stock_initial": 40,
   "stock_date": "2026-11-18T00:00:00",
   "sold_since": 12,
+  "returned_since": 0,
   "stock_theoretical": 28
  },
  {
@@ -21,6 +23,7 @@
   "stock_initial": 40,
   "stock_date": "2026-11-18T00:00:00",
   "sold_since": 26,
+  "returned_since": 0,
   "stock_theoretical": 14
  },
  {
@@ -29,6 +32,7 @@
   "stock_initial": 40,
   "stock_date": "2026-11-18T00:00:00",
   "sold_since": 9,
+  "returned_since": 0,
   "stock_theoretical": 31
  },
  {
@@ -37,6 +41,7 @@
   "stock_initial": 40,
   "stock_date": "2026-11-18T00:00:00",
   "sold_since": 10,
+  "returned_since": 0,
   "stock_theoretical": 30
  }
 ]

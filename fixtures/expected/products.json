@@ -14,7 +14,13 @@
   "cost_total": 372.0,
   "gross_margin": 333.2,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 19.61,
+  "pieces_settled": 29,
+  "net_per_piece": 21.74,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.74,
+  "margin_rate": 0.5
  },
  {
   "sku_id": "1729992260176288123",
@@ -31,7 +37,13 @@
   "cost_total": 324.0,
   "gross_margin": 321.3,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.79,
+  "pieces_settled": 26,
+  "net_per_piece": 22.54,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.54,
+  "margin_rate": 0.51
  },
  {
   "sku_id": "1729994688865606011",
@@ -48,7 +60,13 @@
   "cost_total": 240.0,
   "gross_margin": 238.0,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.65,
+  "pieces_settled": 20,
+  "net_per_piece": 23.7,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 11.7,
+  "margin_rate": 0.57
  },
  {
   "sku_id": "1729967236119042427",
@@ -65,7 +83,13 @@
   "cost_total": 201.6,
   "gross_margin": 276.3,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 19.35,
+  "pieces_settled": 20,
+  "net_per_piece": 22.4,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 12.8,
+  "margin_rate": 0.66
  },
  {
   "sku_id": "1729994694023879035",
@@ -82,7 +106,13 @@
   "cost_total": 228.0,
   "gross_margin": 226.1,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.5,
+  "pieces_settled": 19,
+  "net_per_piece": 24.01,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 12.01,
+  "margin_rate": 0.59
  },
  {
   "sku_id": "1730002675317381499",
@@ -99,7 +129,13 @@
   "cost_total": 141.24,
   "gross_margin": 238.76,
   "gross_margin_rate": 0.63,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 34.01,
+  "pieces_settled": 10,
+  "net_per_piece": 35.65,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.52,
+  "margin_rate": 0.63
  },
  {
   "sku_id": "1730002687805856123",
@@ -116,7 +152,13 @@
   "cost_total": 141.24,
   "gross_margin": 238.76,
   "gross_margin_rate": 0.63,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 32.87,
+  "pieces_settled": 7,
+  "net_per_piece": 35.45,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.33,
+  "margin_rate": 0.65
  },
  {
   "sku_id": "1730002687805790587",
@@ -133,7 +175,13 @@
   "cost_total": 141.24,
   "gross_margin": 238.76,
   "gross_margin_rate": 0.63,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 32.07,
+  "pieces_settled": 9,
+  "net_per_piece": 35.6,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.47,
+  "margin_rate": 0.67
  },
  {
   "sku_id": "1730002675317315963",
@@ -150,7 +198,13 @@
   "cost_total": 141.24,
   "gross_margin": 238.76,
   "gross_margin_rate": 0.63,
-  "refunded_amount": 76.0
+  "refunded_amount": 76.0,
+  "resale_price": 30.97,
+  "pieces_settled": 10,
+  "net_per_piece": 27.18,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 13.06,
+  "margin_rate": 0.42
  },
  {
   "sku_id": "1729998453323635067",
@@ -167,7 +221,13 @@
   "cost_total": 136.8,
   "gross_margin": 183.2,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 40.0
+  "refunded_amount": 40.0,
+  "resale_price": 34.75,
+  "pieces_settled": 8,
+  "net_per_piece": 33.03,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 15.93,
+  "margin_rate": 0.46
  },
  {
   "sku_id": "1729994061907335547",
@@ -184,7 +244,13 @@
   "cost_total": 144.0,
   "gross_margin": 142.8,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 23.9
+  "refunded_amount": 23.9,
+  "resale_price": 20.39,
+  "pieces_settled": 12,
+  "net_per_piece": 20.8,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 8.8,
+  "margin_rate": 0.43
  },
  {
   "sku_id": "1730002675317447035",
@@ -201,7 +267,13 @@
   "cost_total": 98.87,
   "gross_margin": 167.13,
   "gross_margin_rate": 0.63,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 32.3,
+  "pieces_settled": 5,
+  "net_per_piece": 35.6,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.47,
+  "margin_rate": 0.66
  },
  {
   "sku_id": "1729998476241246587",
@@ -218,7 +290,13 @@
   "cost_total": 102.42,
   "gross_margin": 142.58,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 49.0
+  "refunded_amount": 49.0,
+  "resale_price": 44.59,
+  "pieces_settled": 5,
+  "net_per_piece": 36.56,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 16.08,
+  "margin_rate": 0.36
  },
  {
   "sku_id": "1729998476241377659",
@@ -235,7 +313,13 @@
   "cost_total": 102.42,
   "gross_margin": 142.58,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 43.12,
+  "pieces_settled": 4,
+  "net_per_piece": 46.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.99,
+  "margin_rate": 0.6
  },
  {
   "sku_id": "1729998476241115515",
@@ -252,7 +336,13 @@
   "cost_total": 102.42,
   "gross_margin": 142.58,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 41.65,
+  "pieces_settled": 5,
+  "net_per_piece": 46.45,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.97,
+  "margin_rate": 0.62
  },
  {
   "sku_id": "1729998476241312123",
@@ -269,7 +359,13 @@
   "cost_total": 102.42,
   "gross_margin": 142.58,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 41.65,
+  "pieces_settled": 4,
+  "net_per_piece": 46.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.99,
+  "margin_rate": 0.62
  },
  {
   "sku_id": "1729998476241049979",
@@ -286,7 +382,13 @@
   "cost_total": 102.42,
   "gross_margin": 142.58,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 41.16,
+  "pieces_settled": 4,
+  "net_per_piece": 46.49,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 26.0,
+  "margin_rate": 0.63
  },
  {
   "sku_id": "1729972080756562299",
@@ -303,7 +405,13 @@
   "cost_total": 120.0,
   "gross_margin": 107.1,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 23.9
+  "refunded_amount": 23.9,
+  "resale_price": 19.72,
+  "pieces_settled": 10,
+  "net_per_piece": 18.79,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.79,
+  "margin_rate": 0.34
  },
  {
   "sku_id": "1729998476241181051",
@@ -320,7 +428,13 @@
   "cost_total": 81.94,
   "gross_margin": 114.06,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 45.33,
+  "pieces_settled": 4,
+  "net_per_piece": 45.73,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.25,
+  "margin_rate": 0.56
  },
  {
   "sku_id": "1730002675317512571",
@@ -337,7 +451,13 @@
   "cost_total": 70.62,
   "gross_margin": 119.38,
   "gross_margin_rate": 0.63,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 33.44,
+  "pieces_settled": 5,
+  "net_per_piece": 35.16,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.04,
+  "margin_rate": 0.63
  },
  {
   "sku_id": "1729998475925625211",
@@ -354,7 +474,13 @@
   "cost_total": 61.45,
   "gross_margin": 85.55,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 44.1,
+  "pieces_settled": 3,
+  "net_per_piece": 46.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.99,
+  "margin_rate": 0.59
  },
  {
   "sku_id": "1729998476240918907",
@@ -371,7 +497,13 @@
   "cost_total": 61.45,
   "gross_margin": 85.55,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 44.1,
+  "pieces_settled": 3,
+  "net_per_piece": 46.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.99,
+  "margin_rate": 0.59
  },
  {
   "sku_id": "1729968383255943547",
@@ -388,7 +520,13 @@
   "cost_total": 79.2,
   "gross_margin": 76.56,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 11.65,
+  "pieces_settled": 11,
+  "net_per_piece": 13.38,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.18,
+  "margin_rate": 0.53
  },
  {
   "sku_id": "1729998476241443195",
@@ -405,7 +543,13 @@
   "cost_total": 61.45,
   "gross_margin": 85.55,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 49.0
+  "refunded_amount": 49.0,
+  "resale_price": 41.65,
+  "pieces_settled": 3,
+  "net_per_piece": 29.92,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.43,
+  "margin_rate": 0.23
  },
  {
   "sku_id": "1729936723230955899",
@@ -422,7 +566,13 @@
   "cost_total": 72.0,
   "gross_margin": 59.6,
   "gross_margin_rate": 0.45,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 30.43,
+  "pieces_settled": 4,
+  "net_per_piece": 28.5,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.5,
+  "margin_rate": 0.35
  },
  {
   "sku_id": "1729968383256009083",
@@ -439,7 +589,13 @@
   "cost_total": 50.4,
   "gross_margin": 48.72,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.85,
+  "pieces_settled": 7,
+  "net_per_piece": 13.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.27,
+  "margin_rate": 0.49
  },
  {
   "sku_id": "1730002634832976251",
@@ -456,7 +612,13 @@
   "cost_total": 54.0,
   "gross_margin": 50.5,
   "gross_margin_rate": 0.48,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 17.97,
+  "pieces_settled": 4,
+  "net_per_piece": 19.38,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 8.58,
+  "margin_rate": 0.48
  },
  {
   "sku_id": "1730002634833041787",
@@ -473,7 +635,13 @@
   "cost_total": 54.0,
   "gross_margin": 50.5,
   "gross_margin_rate": 0.48,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 17.5,
+  "pieces_settled": 4,
+  "net_per_piece": 19.26,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 8.46,
+  "margin_rate": 0.48
  },
  {
   "sku_id": "1730003985845229947",
@@ -490,7 +658,13 @@
   "cost_total": 48.0,
   "gross_margin": 47.6,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 21.44,
+  "pieces_settled": 4,
+  "net_per_piece": 22.2,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.2,
+  "margin_rate": 0.48
  },
  {
   "sku_id": "1729936723231021435",
@@ -507,7 +681,13 @@
   "cost_total": 54.0,
   "gross_margin": 44.7,
   "gross_margin_rate": 0.45,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 27.41,
+  "pieces_settled": 3,
+  "net_per_piece": 27.27,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.27,
+  "margin_rate": 0.34
  },
  {
   "sku_id": "1729999664320387451",
@@ -524,7 +704,13 @@
   "cost_total": 48.0,
   "gross_margin": 47.6,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 23.9
+  "refunded_amount": 23.9,
+  "resale_price": 20.32,
+  "pieces_settled": 4,
+  "net_per_piece": 17.19,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 5.19,
+  "margin_rate": 0.26
  },
  {
   "sku_id": "1730003985845295483",
@@ -541,7 +727,13 @@
   "cost_total": 48.0,
   "gross_margin": 47.6,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.15,
+  "pieces_settled": 4,
+  "net_per_piece": 22.36,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.36,
+  "margin_rate": 0.51
  },
  {
   "sku_id": "1729972080756627835",
@@ -558,7 +750,13 @@
   "cost_total": 48.0,
   "gross_margin": 42.84,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 19.78,
+  "pieces_settled": 4,
+  "net_per_piece": 21.68,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.68,
+  "margin_rate": 0.49
  },
  {
   "sku_id": "1729998476240722299",
@@ -575,7 +773,13 @@
   "cost_total": 40.97,
   "gross_margin": 57.03,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 37.98,
+  "pieces_settled": 2,
+  "net_per_piece": 46.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.99,
+  "margin_rate": 0.68
  },
  {
   "sku_id": "1729961086320286075",
@@ -592,7 +796,13 @@
   "cost_total": 48.0,
   "gross_margin": 42.8,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.93,
+  "pieces_settled": 4,
+  "net_per_piece": 21.61,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.61,
+  "margin_rate": 0.51
  },
  {
   "sku_id": "1729968383256074619",
@@ -609,7 +819,13 @@
   "cost_total": 43.2,
   "gross_margin": 41.76,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.51,
+  "pieces_settled": 6,
+  "net_per_piece": 13.61,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.41,
+  "margin_rate": 0.51
  },
  {
   "sku_id": "1730002634833107323",
@@ -626,7 +842,13 @@
   "cost_total": 43.2,
   "gross_margin": 40.4,
   "gross_margin_rate": 0.48,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.74,
+  "pieces_settled": 3,
+  "net_per_piece": 19.9,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.1,
+  "margin_rate": 0.49
  },
  {
   "sku_id": "1729968383256271227",
@@ -643,7 +865,13 @@
   "cost_total": 43.2,
   "gross_margin": 41.76,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.39,
+  "pieces_settled": 6,
+  "net_per_piece": 13.77,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.57,
+  "margin_rate": 0.53
  },
  {
   "sku_id": "1729964565142673787",
@@ -660,7 +888,13 @@
   "cost_total": 43.2,
   "gross_margin": 36.2,
   "gross_margin_rate": 0.46,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.05,
+  "pieces_settled": 4,
+  "net_per_piece": 19.44,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 8.64,
+  "margin_rate": 0.48
  },
  {
   "sku_id": "1730002674858760571",
@@ -677,7 +911,13 @@
   "cost_total": 30.91,
   "gross_margin": 47.09,
   "gross_margin_rate": 0.6,
-  "refunded_amount": 39.0
+  "refunded_amount": 39.0,
+  "resale_price": 33.15,
+  "pieces_settled": 2,
+  "net_per_piece": 14.46,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": -1.0,
+  "margin_rate": -0.03
  },
  {
   "sku_id": "1729968383256205691",
@@ -694,7 +934,13 @@
   "cost_total": 36.0,
   "gross_margin": 34.8,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 13.24,
+  "pieces_settled": 5,
+  "net_per_piece": 13.58,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.38,
+  "margin_rate": 0.48
  },
  {
   "sku_id": "1730004055082178939",
@@ -711,7 +957,13 @@
   "cost_total": 28.8,
   "gross_margin": 42.9,
   "gross_margin_rate": 0.6,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 21.51,
+  "pieces_settled": 3,
+  "net_per_piece": 22.19,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 12.59,
+  "margin_rate": 0.59
  },
  {
   "sku_id": "1730001290028358011",
@@ -728,7 +980,13 @@
   "cost_total": 34.01,
   "gross_margin": 45.79,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 30.93,
+  "pieces_settled": 2,
+  "net_per_piece": 38.52,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.51,
+  "margin_rate": 0.7
  },
  {
   "sku_id": "1729994382635800955",
@@ -745,7 +1003,13 @@
   "cost_total": 36.0,
   "gross_margin": 35.7,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.32,
+  "pieces_settled": 3,
+  "net_per_piece": 23.77,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 11.77,
+  "margin_rate": 0.58
  },
  {
   "sku_id": "1729963225615341947",
@@ -762,7 +1026,13 @@
   "cost_total": 36.0,
   "gross_margin": 32.1,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.77,
+  "pieces_settled": 3,
+  "net_per_piece": 21.49,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.49,
+  "margin_rate": 0.51
  },
  {
   "sku_id": "1729996355135641979",
@@ -779,7 +1049,13 @@
   "cost_total": 32.4,
   "gross_margin": 30.3,
   "gross_margin_rate": 0.48,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 17.76,
+  "pieces_settled": 3,
+  "net_per_piece": 20.65,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.85,
+  "margin_rate": 0.55
  },
  {
   "sku_id": "1729964565142739323",
@@ -796,7 +1072,13 @@
   "cost_total": 32.4,
   "gross_margin": 27.15,
   "gross_margin_rate": 0.46,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 16.87,
+  "pieces_settled": 3,
+  "net_per_piece": 18.72,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 7.92,
+  "margin_rate": 0.47
  },
  {
   "sku_id": "1729961096450578811",
@@ -813,7 +1095,13 @@
   "cost_total": 24.0,
   "gross_margin": 21.42,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 23.9
+  "refunded_amount": 23.9,
+  "resale_price": 21.01,
+  "pieces_settled": 2,
+  "net_per_piece": 6.49,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": -5.51,
+  "margin_rate": -0.26
  },
  {
   "sku_id": "1729998475925756283",
@@ -830,7 +1118,13 @@
   "cost_total": 20.48,
   "gross_margin": 28.52,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 41.65,
+  "pieces_settled": 1,
+  "net_per_piece": 46.41,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.93,
+  "margin_rate": 0.62
  },
  {
   "sku_id": "1729998476240787835",
@@ -847,7 +1141,13 @@
   "cost_total": 20.48,
   "gross_margin": 28.52,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 41.65,
+  "pieces_settled": 1,
+  "net_per_piece": 46.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.99,
+  "margin_rate": 0.62
  },
  {
   "sku_id": "1729998476240853371",
@@ -864,7 +1164,13 @@
   "cost_total": 20.48,
   "gross_margin": 28.52,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 41.65,
+  "pieces_settled": 1,
+  "net_per_piece": 46.37,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 25.89,
+  "margin_rate": 0.62
  },
  {
   "sku_id": "1729968383256402299",
@@ -881,7 +1187,13 @@
   "cost_total": 21.6,
   "gross_margin": 20.88,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.75,
+  "pieces_settled": 3,
+  "net_per_piece": 13.8,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.6,
+  "margin_rate": 0.52
  },
  {
   "sku_id": "1729968383256140155",
@@ -898,7 +1210,13 @@
   "cost_total": 21.6,
   "gross_margin": 20.88,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 11.57,
+  "pieces_settled": 3,
+  "net_per_piece": 13.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.27,
+  "margin_rate": 0.54
  },
  {
   "sku_id": "1729998453323569531",
@@ -915,7 +1233,13 @@
   "cost_total": 17.1,
   "gross_margin": 22.9,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 34.0,
+  "pieces_settled": 1,
+  "net_per_piece": 37.29,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 20.19,
+  "margin_rate": 0.59
  },
  {
   "sku_id": "1730001520410335611",
@@ -932,7 +1256,13 @@
   "cost_total": 17.0,
   "gross_margin": 22.9,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 33.92,
+  "pieces_settled": 1,
+  "net_per_piece": 37.82,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 20.82,
+  "margin_rate": 0.61
  },
  {
   "sku_id": "1730001520410401147",
@@ -949,7 +1279,13 @@
   "cost_total": 17.0,
   "gross_margin": 22.9,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 33.91,
+  "pieces_settled": 1,
+  "net_per_piece": 37.83,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 20.83,
+  "margin_rate": 0.61
  },
  {
   "sku_id": "1730002674858826107",
@@ -966,7 +1302,13 @@
   "cost_total": 15.46,
   "gross_margin": 23.54,
   "gross_margin_rate": 0.6,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 33.15,
+  "pieces_settled": 1,
+  "net_per_piece": 36.54,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 21.08,
+  "margin_rate": 0.64
  },
  {
   "sku_id": "1729936723231152507",
@@ -983,7 +1325,13 @@
   "cost_total": 18.0,
   "gross_margin": 14.9,
   "gross_margin_rate": 0.45,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 32.9,
+  "pieces_settled": 1,
+  "net_per_piece": 28.69,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.69,
+  "margin_rate": 0.32
  },
  {
   "sku_id": "1729936619173812603",
@@ -1000,7 +1348,13 @@
   "cost_total": 20.4,
   "gross_margin": 11.44,
   "gross_margin_rate": 0.36,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 31.84,
+  "pieces_settled": 1,
+  "net_per_piece": 25.44,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 5.04,
+  "margin_rate": 0.16
  },
  {
   "sku_id": "1730002669172726139",
@@ -1017,7 +1371,13 @@
   "cost_total": 15.46,
   "gross_margin": 20.44,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 30.51,
+  "pieces_settled": 1,
+  "net_per_piece": 33.98,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 18.52,
+  "margin_rate": 0.61
  },
  {
   "sku_id": "1729992276260002171",
@@ -1034,7 +1394,13 @@
   "cost_total": 16.8,
   "gross_margin": 17.1,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 28.82,
+  "pieces_settled": 1,
+  "net_per_piece": 32.33,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 15.53,
+  "margin_rate": 0.54
  },
  {
   "sku_id": "1729936723231218043",
@@ -1051,7 +1417,13 @@
   "cost_total": 18.0,
   "gross_margin": 14.9,
   "gross_margin_rate": 0.45,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 27.96,
+  "pieces_settled": 1,
+  "net_per_piece": 29.1,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 11.1,
+  "margin_rate": 0.4
  },
  {
   "sku_id": "1729936723231283579",
@@ -1068,7 +1440,13 @@
   "cost_total": 18.0,
   "gross_margin": 14.9,
   "gross_margin_rate": 0.45,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 27.96,
+  "pieces_settled": 1,
+  "net_per_piece": 25.8,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 7.8,
+  "margin_rate": 0.28
  },
  {
   "sku_id": "1729936723231349115",
@@ -1085,7 +1463,13 @@
   "cost_total": 18.0,
   "gross_margin": 14.9,
   "gross_margin_rate": 0.45,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 27.96,
+  "pieces_settled": 1,
+  "net_per_piece": 25.8,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 7.8,
+  "margin_rate": 0.28
  },
  {
   "sku_id": "1729964666653415803",
@@ -1102,7 +1486,13 @@
   "cost_total": 19.2,
   "gross_margin": 14.7,
   "gross_margin_rate": 0.43,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 27.12,
+  "pieces_settled": 1,
+  "net_per_piece": 29.03,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.83,
+  "margin_rate": 0.36
  },
  {
   "sku_id": "1729994398303492475",
@@ -1119,7 +1509,13 @@
   "cost_total": 13.8,
   "gross_margin": 16.1,
   "gross_margin_rate": 0.54,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 25.42,
+  "pieces_settled": 1,
+  "net_per_piece": 24.18,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.38,
+  "margin_rate": 0.41
  },
  {
   "sku_id": "1729972131078183291",
@@ -1136,7 +1532,13 @@
   "cost_total": 7.2,
   "gross_margin": 19.91,
   "gross_margin_rate": 0.73,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.57,
+  "pieces_settled": 2,
+  "net_per_piece": 11.23,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 7.63,
+  "margin_rate": 0.61
  },
  {
   "sku_id": "1729972131078052219",
@@ -1153,7 +1555,13 @@
   "cost_total": 7.2,
   "gross_margin": 19.22,
   "gross_margin_rate": 0.73,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.22,
+  "pieces_settled": 2,
+  "net_per_piece": 12.03,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 8.43,
+  "margin_rate": 0.69
  },
  {
   "sku_id": "1729992427126823291",
@@ -1170,7 +1578,13 @@
   "cost_total": 14.4,
   "gross_margin": 15.4,
   "gross_margin_rate": 0.52,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 11.9,
+  "pieces_settled": 2,
+  "net_per_piece": 14.17,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.97,
+  "margin_rate": 0.59
  },
  {
   "sku_id": "1729967243789834619",
@@ -1187,7 +1601,13 @@
   "cost_total": 12.0,
   "gross_margin": 10.78,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 22.78,
+  "pieces_settled": 0,
+  "net_per_piece": 19.6,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 7.6,
+  "margin_rate": 0.33
  },
  {
   "sku_id": "1729994387649960315",
@@ -1204,7 +1624,13 @@
   "cost_total": 12.0,
   "gross_margin": 10.78,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 22.78,
+  "pieces_settled": 0,
+  "net_per_piece": 19.6,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 7.6,
+  "margin_rate": 0.33
  },
  {
   "sku_id": "1729972072888310139",
@@ -1221,7 +1647,13 @@
   "cost_total": 9.6,
   "gross_margin": 13.11,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 22.71,
+  "pieces_settled": 1,
+  "net_per_piece": 19.89,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.29,
+  "margin_rate": 0.45
  },
  {
   "sku_id": "1729961096450513275",
@@ -1238,7 +1670,13 @@
   "cost_total": 12.0,
   "gross_margin": 10.7,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 22.7,
+  "pieces_settled": 1,
+  "net_per_piece": 18.81,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.81,
+  "margin_rate": 0.3
  },
  {
   "sku_id": "1729972085571688827",
@@ -1255,7 +1693,13 @@
   "cost_total": 12.0,
   "gross_margin": 13.27,
   "gross_margin_rate": 0.53,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 21.48,
+  "pieces_settled": 0,
+  "net_per_piece": 18.48,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 6.48,
+  "margin_rate": 0.3
  },
  {
   "sku_id": "1729953842770516347",
@@ -1272,7 +1716,13 @@
   "cost_total": 12.0,
   "gross_margin": 16.0,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 21.0,
+  "pieces_settled": 1,
+  "net_per_piece": 26.5,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 14.5,
+  "margin_rate": 0.69
  },
  {
   "sku_id": "1729978047963175291",
@@ -1289,7 +1739,13 @@
   "cost_total": 12.0,
   "gross_margin": 11.9,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.32,
+  "pieces_settled": 0,
+  "net_per_piece": 17.48,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 5.48,
+  "margin_rate": 0.27
  },
  {
   "sku_id": "1729978047963306363",
@@ -1306,7 +1762,13 @@
   "cost_total": 12.0,
   "gross_margin": 11.9,
   "gross_margin_rate": 0.5,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.32,
+  "pieces_settled": 1,
+  "net_per_piece": 23.2,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 11.2,
+  "margin_rate": 0.55
  },
  {
   "sku_id": "1729972085571623291",
@@ -1323,7 +1785,13 @@
   "cost_total": 12.0,
   "gross_margin": 13.27,
   "gross_margin_rate": 0.53,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.27,
+  "pieces_settled": 0,
+  "net_per_piece": 17.44,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 5.44,
+  "margin_rate": 0.27
  },
  {
   "sku_id": "1729992261769730427",
@@ -1340,7 +1808,13 @@
   "cost_total": 12.0,
   "gross_margin": 13.27,
   "gross_margin_rate": 0.53,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 20.27,
+  "pieces_settled": 0,
+  "net_per_piece": 17.44,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 5.44,
+  "margin_rate": 0.27
  },
  {
   "sku_id": "1729994064823622011",
@@ -1357,7 +1831,13 @@
   "cost_total": 12.0,
   "gross_margin": 10.78,
   "gross_margin_rate": 0.47,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 19.36,
+  "pieces_settled": 0,
+  "net_per_piece": 16.66,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 4.66,
+  "margin_rate": 0.24
  },
  {
   "sku_id": "1729936712440191355",
@@ -1374,7 +1854,13 @@
   "cost_total": 9.6,
   "gross_margin": 9.31,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.91,
+  "pieces_settled": 1,
+  "net_per_piece": 16.64,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 7.04,
+  "margin_rate": 0.37
  },
  {
   "sku_id": "1729969523448846715",
@@ -1391,7 +1877,13 @@
   "cost_total": 9.36,
   "gross_margin": 12.54,
   "gross_margin_rate": 0.57,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.62,
+  "pieces_settled": 1,
+  "net_per_piece": 20.73,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 11.37,
+  "margin_rate": 0.61
  },
  {
   "sku_id": "1729972779362392443",
@@ -1408,7 +1900,13 @@
   "cost_total": 10.8,
   "gross_margin": 11.1,
   "gross_margin_rate": 0.51,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 18.62,
+  "pieces_settled": 1,
+  "net_per_piece": 20.73,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.93,
+  "margin_rate": 0.53
  },
  {
   "sku_id": "1729972779362457979",
@@ -1425,7 +1923,13 @@
   "cost_total": 10.8,
   "gross_margin": 11.1,
   "gross_margin_rate": 0.51,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 17.52,
+  "pieces_settled": 1,
+  "net_per_piece": 20.51,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 9.71,
+  "margin_rate": 0.55
  },
  {
   "sku_id": "1729972779362326907",
@@ -1442,7 +1946,13 @@
   "cost_total": 10.8,
   "gross_margin": 10.01,
   "gross_margin_rate": 0.48,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 16.65,
+  "pieces_settled": 1,
+  "net_per_piece": 19.48,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 8.68,
+  "margin_rate": 0.52
  },
  {
   "sku_id": "1729972072888244603",
@@ -1459,7 +1969,13 @@
   "cost_total": 9.6,
   "gross_margin": 13.11,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 15.9,
+  "pieces_settled": 1,
+  "net_per_piece": 24.05,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 14.45,
+  "margin_rate": 0.91
  },
  {
   "sku_id": "1729992427126692219",
@@ -1476,7 +1992,13 @@
   "cost_total": 7.2,
   "gross_margin": 7.7,
   "gross_margin_rate": 0.52,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 14.9,
+  "pieces_settled": 1,
+  "net_per_piece": 13.6,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.4,
+  "margin_rate": 0.43
  },
  {
   "sku_id": "1729973107606067579",
@@ -1493,7 +2015,13 @@
   "cost_total": 7.2,
   "gross_margin": 9.0,
   "gross_margin_rate": 0.56,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 14.54,
+  "pieces_settled": 0,
+  "net_per_piece": 12.51,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 5.31,
+  "margin_rate": 0.37
  },
  {
   "sku_id": "1729972098877856123",
@@ -1510,7 +2038,13 @@
   "cost_total": 6.0,
   "gross_margin": 12.91,
   "gross_margin_rate": 0.68,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 14.23,
+  "pieces_settled": 1,
+  "net_per_piece": 16.51,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 10.51,
+  "margin_rate": 0.74
  },
  {
   "sku_id": "1729973107605543291",
@@ -1527,7 +2061,13 @@
   "cost_total": 7.2,
   "gross_margin": 9.0,
   "gross_margin_rate": 0.56,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 13.77,
+  "pieces_settled": 0,
+  "net_per_piece": 11.85,
+  "net_per_piece_estimated": true,
+  "margin_per_piece": 4.65,
+  "margin_rate": 0.34
  },
  {
   "sku_id": "1729967286159645051",
@@ -1544,7 +2084,13 @@
   "cost_total": 7.56,
   "gross_margin": 10.39,
   "gross_margin_rate": 0.58,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.57,
+  "pieces_settled": 1,
+  "net_per_piece": 12.31,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 4.75,
+  "margin_rate": 0.38
  },
  {
   "sku_id": "1729968383256467835",
@@ -1561,7 +2107,13 @@
   "cost_total": 7.2,
   "gross_margin": 6.96,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.04,
+  "pieces_settled": 1,
+  "net_per_piece": 13.47,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.27,
+  "margin_rate": 0.52
  },
  {
   "sku_id": "1729968383256336763",
@@ -1578,7 +2130,13 @@
   "cost_total": 7.2,
   "gross_margin": 6.96,
   "gross_margin_rate": 0.49,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 12.03,
+  "pieces_settled": 1,
+  "net_per_piece": 13.39,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 6.19,
+  "margin_rate": 0.51
  },
  {
   "sku_id": "1729972131078248827",
@@ -1595,6 +2153,12 @@
   "cost_total": 3.6,
   "gross_margin": 10.3,
   "gross_margin_rate": 0.74,
-  "refunded_amount": 0.0
+  "refunded_amount": 0.0,
+  "resale_price": 11.81,
+  "pieces_settled": 1,
+  "net_per_piece": 11.19,
+  "net_per_piece_estimated": false,
+  "margin_per_piece": 7.59,
+  "margin_rate": 0.64
  }
 ]

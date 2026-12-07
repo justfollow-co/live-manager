@@ -108,7 +108,11 @@ Comparaisons affichées dans un rapport de live : contre la moyenne des 10 lives
 - **Variante** = un `sku_id` TikTok (toujours présent). Attributs : `seller_sku`, titre de fiche, variation, prix affiché le plus récent.
 - **Produit** = regroupement de variantes. Par défaut : les variantes d'un même `Product Name`. L'utilisateur peut **fusionner** plusieurs fiches en un produit (un vendeur recrée souvent une fiche pour un même article) et renommer le produit (les titres TikTok font 80 caractères).
 - **Découpage couleur / taille** : `Variation` coupée sur la première `, ` ; à défaut, tout va dans la couleur. Champs modifiables.
-- À chaque import, les **nouvelles variantes** sont listées « à compléter » : prix d'achat, stock de départ. Tant qu'un prix manque, la marge du produit est marquée incomplète et le résultat global affiche un bandeau « X pièces vendues sans prix d'achat ». Ne jamais inventer un prix.
+- À chaque import, les **nouvelles variantes** sont listées « à compléter » : prix d'achat, stock de départ. Ne jamais inventer un prix.
+- **Prix d'achat manquant = coût inconnu** (`unit_cost = null`), jamais 0 :
+  - la marge de l'article, et celle de ses lignes dans un rapport de live, s'affiche « à compléter », jamais un nombre ;
+  - le résultat global est quand même calculé, ces pièces comptées pour 0 € d'achat, mais il porte « estimé » et la pastille « N sans prix » ; le moteur expose le nombre de pièces (cadeaux à part) et le CA concernés (`missing_cost_pieces`, `missing_cost_gift_pieces`, `missing_cost_revenue`).
+- **Coût d'une pièce, ordre de repli** : prix d'achat de l'article → pour Whatnot, `cost_of_goods` du rapport financier s'il est rempli → coût moyen par canal saisi par le vendeur (enchères au titre générique, §12.3) → inconnu.
 - Saisie rapide : un prix pour tout un produit, appliqué à ses variantes ; modifiable variante par variante.
 - **Prix d'achat** saisi hors taxes. Coût unitaire retenu = `prix HT × (1 + taux de TVA)` si la boutique n'est pas assujettie (TVA non récupérable), sinon `prix HT`.
 - Historique des prix d'achat avec date d'effet (un réassort peut changer de prix) : le coût d'une vente est celui en vigueur à la date de la commande.
@@ -138,7 +142,9 @@ Commandes payées sans aucune ligne de relevé. Estimation v1 :
 
 `estimation = (order_amount + coupons TikTok + port offert par TikTok) × ratio`
 
-où `ratio` = somme des règlements / somme de (paiement + coupons) sur les commandes **réglées, non annulées, sans remboursement** du compte. Sans historique : le taux saisi par le vendeur s'il existe (§12.8), sinon 0,80. Sur le jeu de test : 0,8604.
+où `ratio` = somme des règlements / somme de (paiement + coupons) sur les commandes **réglées, non annulées, sans remboursement** du compte. Sur le jeu de test : 0,8604.
+
+Sans historique de règlements : le taux saisi par le vendeur s'il existe (§12.8). Sinon **aucune estimation** — aucun taux par défaut n'est inventé : « à recevoir » s'affiche « — » et la question « Sur 100 € vendus, combien la plateforme garde ? » remonte dans « À faire ». Le résultat porte alors « estimé ».
 
 Toujours présenter ce montant comme une estimation, avec le nombre de commandes concernées. Ne pas y inclure de provision pour retours : l'afficher à part (« d'après ton historique, environ X % des paiements sont remboursés »).
 
@@ -148,7 +154,7 @@ Toujours présenter ce montant comme une estimation, avec le nombre de commandes
 |---|---|
 | Net TikTok attendu | relevés + estimation des commandes non réglées |
 | − Coût d'achat | pièces des commandes payées × coût unitaire (hors cadeaux) |
-| + Marchandise revenue | coût des pièces intégralement remboursées sur une commande non annulée, si le réglage « les retours reviennent en stock » est actif |
+| + Marchandise revenue | coût des pièces intégralement remboursées sur une commande non annulée, si le réglage « les retours reviennent en stock » est actif (activé par défaut, modifiable dans Réglages). Ce réglage pilote toujours ensemble le retour de la pièce dans le stock (§8) et ce coût rajouté au résultat |
 | − Cadeaux | pièces cadeaux × coût unitaire |
 | − Emballages | commandes payées × coût d'emballage |
 | − Publicité | dernier cumul GMV Max saisi |
@@ -177,8 +183,10 @@ Indicateurs : dépense, part du CA, CA par euro de publicité (global et par int
 
 ## 8. Stock
 
-- Par variante : `stock de départ` + `date du stock`. Stock théorique = départ − pièces des commandes payées depuis cette date (+ pièces revenues si le réglage est actif).
-- Une commande annulée libère sa pièce. Les cadeaux consomment du stock comme les autres.
+- Le stock est porté par la **variante d'article**, commun à tous les canaux (§12.5) — pas par la variante TikTok.
+- Par variante d'article : `stock de départ` + `date du stock`. Stock théorique = départ − pièces des commandes payées depuis cette date + pièces revenues depuis cette date.
+- **Pièces revenues** : pièces intégralement remboursées sur une commande non annulée, seulement si le réglage « les retours reviennent en stock » est actif (activé par défaut). C'est la même liste que la « marchandise revenue » du résultat (§6.4) : les deux bougent toujours ensemble.
+- Une commande annulée libère sa pièce dans tous les cas, quel que soit le réglage. Les cadeaux consomment du stock comme les autres.
 - Ajustements manuels datés (réassort, inventaire) ; le dernier inventaire fait foi.
 - Alertes : stock négatif (vendu plus que le stock connu), stock bas, rupture probable = stock / ventes moyennes par jour de live sur les 7 derniers jours.
 - C'est ce stock, par `seller_sku`, qui sera exposé plus tard aux connecteurs (Shopify, WooCommerce).
@@ -268,8 +276,18 @@ Pour chaque article et chaque canal, sur les 30 derniers jours de vente (ou depu
 
 - **Prix de revente** = CA produits / pièces (prix réellement payé, remises déduites). Le prix affiché de la fiche est montré en info-bulle.
 - **Recette nette par pièce** = règlements des lignes de cet article / pièces réglées. Tant qu'aucune pièce n'est réglée : prix de revente × taux de reversement constaté du canal (§6.3), étiqueté « estimé ».
-- **Coût** = prix d'achat (HT ou TTC selon le réglage, converti selon la TVA §6.5).
+- Sans règlement ni taux (constaté ou saisi, §12.8) : pas de recette nette, la marge n'existe pas ; on montre la marge brute avec la mention « avant frais ».
+- **Coût** = prix d'achat (HT ou TTC selon le réglage, converti selon la TVA §6.5), selon l'ordre de repli du §5. Coût inconnu → « à compléter ».
 - **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = marge / prix de revente.
+
+Deux marges, deux noms, jamais côte à côte dans un tableau :
+
+| Nom | Définition | Où |
+|---|---|---|
+| **Marge** | après frais de la plateforme, par pièce et par canal (ci-dessus) | partout où l'on montre une marge au vendeur |
+| **Marge brute** | CA vendeur (payé + coupons de la plateforme) − coût d'achat, avant frais (§5) | info-bulle seulement ; ou seule, avec « avant frais », quand les frais du canal sont inconnus |
+
+Sortie du moteur par variante (`products.json`) : marge brute `gross_margin`, `gross_margin_rate` ; marge `resale_price`, `pieces_settled`, `net_per_piece`, `net_per_piece_estimated`, `margin_per_piece`, `margin_rate`.
 
 **Calculateur** (écran Articles, sans vente préalable) : l'utilisateur saisit un prix d'achat et un prix de revente ; le produit affiche, par canal, la marge après les frais du canal, pris dans l'ordre du §12.8 : constatés, sinon saisis par le vendeur. Sans l'un ni l'autre : « marge avant frais de plateforme » et la question du §12.8 — jamais de taux par défaut inventé.
 
@@ -292,7 +310,7 @@ Un adaptateur, sa page de formats (`docs/02x-…`), ses jeux de test avec résul
 Pour chaque canal, les frais viennent de la première source disponible :
 
 1. **Constatés par commande** — lignes de règlement réelles : export des finances TikTok (`TikTok Shop commission fee`, `Fees`, `Shipping`… : **le taux de TikTok est dans l'export des finances, pas dans l'export des commandes**, qui ne contient aucun frais) ; rapport financier Whatnot obtenu par l'API (`commission_fee`, `processing_fee`, leurs taxes, `seller_shipping_charge`).
-2. **Constatés en moyenne** — pour les commandes pas encore réglées d'un canal qui a un historique : taux de reversement constaté (§6.3).
+2. **Constatés en moyenne** — pour les commandes pas encore réglées d'un canal qui a un historique : taux de reversement constaté (§6.3). Sans historique, on passe au rang 3 ; il n'existe aucun taux par défaut.
 3. **Saisis par le vendeur** — quand le canal ne fournit aucun frais (capacité `fees: none`) ou n'a encore aucun règlement connu : TikTok avant le premier import des finances, Whatnot pour un compte sans aucune transaction terminée. Deux réglages par canal :
    - `manual_fee_rate` : « Sur 100 € vendus, combien la plateforme garde ? » (pourcentage, obligatoire pour activer) ;
    - `manual_fee_fixed_cents` : frais fixes par commande (facultatif, replié sous « Plus précis »).

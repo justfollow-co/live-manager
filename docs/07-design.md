@@ -128,7 +128,7 @@ Règles :
 | Résultat | Bénéfice net, EBITDA |
 | Prix d'achat | COGS, coût de revient |
 | Prix de revente | PVC, prix public |
-| Marge | Marge brute unitaire |
+| Marge (après frais de la plateforme) · Marge brute (avant frais : info-bulle, ou seule avec « avant frais ») — jamais côte à côte, `docs/03` §12.4 | Marge brute unitaire |
 | Frais des plateformes | Commissions et fees |
 | Article · Fiche | SKU, listing, variante (sauf dans le dépliage) |
 | Canal | Marketplace, source |

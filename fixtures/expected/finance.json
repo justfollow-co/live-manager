@@ -30,5 +30,9 @@
  "packaging": 113.88,
  "ads": 650.0,
  "net_result": 4235.28,
- "net_result_per_order": 14.5
+ "net_result_per_order": 14.5,
+ "missing_cost_pieces": 0,
+ "missing_cost_gift_pieces": 0,
+ "missing_cost_revenue": 0.0,
+ "net_result_estimated": true
 }
