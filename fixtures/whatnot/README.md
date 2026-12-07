@@ -25,7 +25,7 @@ Vendeur français en EUR ; disposition :
 - `users_me.json`, `orders/page-NNN.json` (4 pages de 50), `order_items/<commande>.json` (200), `shows/<statut>-page-NNN.json`, `analytics/<live>.json` (15), `products/page-NNN.json`, `variants/<fiche>.json`, `reports/create.json`, `reports/completed.json`, `reports/financial.csv`.
 - Identifiants remplacés par `order_0001`, `show_0001`… : une même valeur d'origine donne le même pseudonyme partout, CSV compris ; le format d'origine des identifiants n'est plus visible (il est noté dans `docs/02c` §6). `buyer_name`, `buyer_state`, pseudos, nom de la boutique, images et liens retirés ; titres de lives et d'articles gardés.
 
-Cet enregistrement a été produit par une autre version du script que celle de `scripts/` (qui écrit `NNNN-<méthode>-<route>.json`, `financial_report.csv` et `findings.json`, avec des pseudonymes de même forme). Les tests de l'adaptateur rejouent cet enregistrement-ci.
+Cet enregistrement a été produit par une autre version du script. Celui de `scripts/` écrit désormais la même disposition (`manifest.json`, un fichier par réponse rangé par route, `reports/financial.csv`), plus `findings.json` (constats pour `docs/02c` §6) ; ses pseudonymes gardent la forme des identifiants d'origine (chiffres → chiffres de même longueur) au lieu de `order_0001`. Les tests du moteur rejouent n'importe quel enregistrement de cette disposition.
 
 Ce compte n'a aucune référence (SKU) : le jeu croisé TikTok + Whatnot est dérivé de ces réponses dans `packages/core/test/whatnot-cross.test.ts` (trois lots reçoivent un produit à eux et la référence d'un article du jeu TikTok).
 

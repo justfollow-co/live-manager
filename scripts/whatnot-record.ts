@@ -16,7 +16,7 @@
  *   --out DOSSIER         dossier de sortie (par défaut fixtures/whatnot/api)
  */
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { redact } from './whatnot/client';
 import { DEFAULT_OPTIONS, record } from './whatnot/record';
 import type { RecordOptions } from './whatnot/record';
@@ -76,17 +76,23 @@ async function main(): Promise<number> {
       log: (m) => console.log(redact(m, key)),
       fs: {
         list: async (dir) => readdir(dir).catch(() => []),
-        remove: (path) => rm(path),
+        // Seulement les noms de RECORDING_FILE (record.ts) : fichiers et dossiers de l'enregistrement.
+        remove: (path) => rm(path, { recursive: true, force: true }),
         mkdir: async (dir) => {
           await mkdir(dir, { recursive: true });
         },
-        write: (path, content) => writeFile(path, content, 'utf8'),
+        write: async (path, content) => {
+          await mkdir(dirname(path), { recursive: true });
+          await writeFile(path, content, 'utf8');
+        },
       },
     });
     console.log(
       `\n${result.files.length} fichiers anonymisés dans ${options.outDir} (${result.requests} requêtes).`,
     );
-    console.log('Relis-les avant de les committer ; findings.json résume ce qu’ils montrent.');
+    console.log(
+      'Relis-les avant de les committer ; manifest.json liste chaque requête, findings.json résume ce qu’elles montrent.',
+    );
     return 0;
   } catch (e) {
     console.error(redact(e instanceof Error ? e.message : String(e), key));

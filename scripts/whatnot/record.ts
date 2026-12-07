@@ -4,13 +4,17 @@ import { createClient, redact } from './client';
 import type { ApiResponse, ClientDeps } from './client';
 import { computeFindings } from './findings';
 import type { RawRecording } from './findings';
-import { pathFor } from './routes';
+import { pathFor, WHATNOT_API_BASE } from './routes';
 import type { HttpMethod } from './routes';
 
 /**
  * Enregistrement d'un échantillon de l'API Whatnot (docs/05 étape 3, docs/02c §6) : quelques pages de
  * commandes et leurs lignes, les lives, les chiffres des lives, un rapport financier d'une semaine, les fiches.
  * Tout est anonymisé en mémoire ; rien n'est écrit si une vérification finale trouve une valeur d'origine.
+ *
+ * Disposition (celle que rejouent les tests du moteur, fixtures/whatnot/README.md) : `manifest.json` (chaque
+ * requête dans l'ordre, avec son statut et le fichier de sa réponse), un fichier par réponse rangé par route
+ * (`orders/page-001.json`, `order_items/<commande>.json`…), `reports/financial.csv`, et `findings.json`.
  */
 
 export interface RecordOptions {
@@ -48,8 +52,9 @@ export interface FileSystem {
   write(path: string, content: string): Promise<void>;
 }
 
-/** Fichiers produits par ce script : les seuls qu'il remplace avec `--overwrite`. */
-export const RECORDING_FILE = /^(\d{4}-.+\.json|financial_report\.csv|findings\.json)$/;
+/** Fichiers et dossiers produits par ce script : les seuls qu'il remplace avec `--overwrite`. */
+export const RECORDING_FILE =
+  /^(manifest\.json|findings\.json|users_me\.json|orders|order_items|shows|analytics|reports|products|variants)$/;
 
 const SHOW_STATUSES = ['live', 'stopped', 'ended'] as const;
 const PAGE = '50';
@@ -101,8 +106,51 @@ export async function record(
     failures: [],
   };
 
-  const slug = (template: string) =>
-    template.replace(/[{}]/g, '').split('/').filter(Boolean).join('-').replace(/_id\b/g, '');
+  const manifest: Json[] = [];
+  const pageNo = (n: number) => `page-${String(n).padStart(3, '0')}`;
+
+  /** Fichier d'une réponse, rangé par route ; un nom déjà pris reçoit un suffixe. */
+  function fileFor(
+    template: string,
+    anonParams: Readonly<Record<string, string>>,
+    query: Readonly<Record<string, string>>,
+    page: number,
+    status: string | null,
+  ): string {
+    const one = (name: string) => (page > 1 ? `${name}-${pageNo(page)}` : name);
+    let name: string;
+    switch (template) {
+      case '/users/me':
+        name = 'users_me';
+        break;
+      case '/orders':
+        name = `orders/${pageNo(page)}`;
+        break;
+      case '/orders/{order_id}/items':
+        name = `order_items/${one(anonParams.order_id ?? 'commande')}`;
+        break;
+      case '/shows':
+        name = `shows/${query.status ?? 'tous'}-${pageNo(page)}`;
+        break;
+      case '/analytics/shows/{show_id}':
+        name = `analytics/${anonParams.show_id ?? 'live'}`;
+        break;
+      case '/reports':
+        name = 'reports/create';
+        break;
+      case '/reports/{report_id}':
+        name = `reports/${status ?? 'poll'}`;
+        break;
+      case '/products':
+        name = `products/${pageNo(page)}`;
+        break;
+      default:
+        name = `variants/${one(anonParams.product_id ?? 'fiche')}`;
+    }
+    let file = `${name}.json`;
+    for (let n = 2; files.some((f) => f.name === file); n++) file = `${name}-${n}.json`;
+    return file;
+  }
 
   /**
    * Une requête autorisée, enregistrée anonymisée. `ids` : paramètres de chemin, avec le type de leur
@@ -113,14 +161,17 @@ export async function record(
     template: string,
     ids: Readonly<Record<string, readonly [kind: string, value: string]>>,
     transform: (body: unknown) => Json,
-    extra: { query?: Record<string, string>; body?: unknown } = {},
+    extra: { query?: Record<string, string>; body?: unknown; page?: number } = {},
     save: (response: ApiResponse) => boolean = () => true,
   ): Promise<ApiResponse> {
     const rawParams = Object.fromEntries(Object.entries(ids).map(([k, [, v]]) => [k, v]));
     const anonParams = Object.fromEntries(
       Object.entries(ids).map(([k, [kind, v]]) => [k, anon.pseudonym(kind, v) ?? '']),
     );
-    const response = await client.request(method, pathFor(template, rawParams), extra);
+    const response = await client.request(method, pathFor(template, rawParams), {
+      ...(extra.query ? { query: extra.query } : {}),
+      ...(extra.body === undefined ? {} : { body: extra.body }),
+    });
     const ok = response.status >= 200 && response.status < 300;
     if (!ok) {
       raw.failures.push({
@@ -141,23 +192,18 @@ export async function record(
             ]),
           )
         : {};
-      const entry: Json = {
-        request: {
-          method,
-          path: pathFor(template, anonParams),
-          query,
-          ...(extra.body === undefined ? {} : { body: anon.error(extra.body) }),
-        },
-        response: {
-          status: response.status,
-          body: ok ? transform(response.body) : anon.error(response.body),
-        },
-      };
-      const n = String(files.length + 1).padStart(4, '0');
-      files.push({
-        name: `${n}-${method.toLowerCase()}-${slug(template)}.json`,
-        content: `${JSON.stringify(entry, null, 2)}\n`,
+      const status = isObj(response.body) ? str(response.body.status) : null;
+      const file = fileFor(template, anonParams, extra.query ?? {}, extra.page ?? 1, status);
+      manifest.push({
+        method,
+        path: pathFor(template, anonParams),
+        query,
+        ...(extra.body === undefined ? {} : { body: anon.error(extra.body) }),
+        status: response.status,
+        file,
       });
+      const body = ok ? transform(response.body) : anon.error(response.body);
+      files.push({ name: file, content: `${JSON.stringify(body, null, 2)}\n` });
     }
     return response;
   }
@@ -176,6 +222,7 @@ export async function record(
     for (let page = 0; page < max; page++) {
       const response = await call('GET', template, ids, (b) => anon.page(b, item), {
         query: { ...query, limit: PAGE, ...(cursor ? { cursor } : {}) },
+        page: page + 1,
       });
       if (response.status !== 200 || !isObj(response.body)) break;
       onPage?.(response.body);
@@ -301,13 +348,35 @@ export async function record(
     );
   }
 
-  // 6. Constats et CSV anonymisés
+  // 6. Constats, CSV anonymisé, et le manifeste qui relie chaque requête à sa réponse
   if (raw.csv !== null)
-    files.push({ name: 'financial_report.csv', content: anon.financialCsv(raw.csv) });
-  files.push({
-    name: 'findings.json',
-    content: `${JSON.stringify(computeFindings(raw, anon, client.requests), null, 2)}\n`,
-  });
+    files.push({ name: 'reports/financial.csv', content: anon.financialCsv(raw.csv) });
+  const findings = computeFindings(raw, anon, client.requests);
+  files.push({ name: 'findings.json', content: `${JSON.stringify(findings, null, 2)}\n` });
+  const head: Json = {
+    recorded_at: raw.recordedAt.toISOString(),
+    base_url: WHATNOT_API_BASE,
+    anonymized: {
+      ids: true,
+      usernames: true,
+      seller_name_in_text: true,
+      media: true,
+      buyer_name: true,
+      buyer_state: true,
+      titles: options.hideShowTitles,
+    },
+    report: raw.report
+      ? {
+          window: raw.report.window,
+          polls: raw.report.polls,
+          statuses: raw.report.statuses,
+          csv_downloaded: raw.csv !== null,
+        }
+      : null,
+    request_count: client.requests,
+    requests: manifest,
+  };
+  files.push({ name: 'manifest.json', content: `${JSON.stringify(head, null, 2)}\n` });
 
   // 7. Vérification finale : aucune clé, aucune valeur d'origine, aucun texte sensible connu
   checkOutputs(files, key, anon.originals(), anon.sensitiveValues());

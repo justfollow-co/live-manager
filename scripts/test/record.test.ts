@@ -281,9 +281,17 @@ function fakeWorld() {
   };
 
   const fs: FileSystem = {
-    list: async () => [...written.keys()].map((p) => p.slice(p.lastIndexOf('/') + 1)),
+    // Noms du premier niveau du dossier de sortie (fichiers et dossiers), comme `readdir`.
+    list: async (dir) => [
+      ...new Set(
+        [...written.keys()]
+          .filter((p) => p.startsWith(`${dir}/`))
+          .map((p) => p.slice(dir.length + 1).split('/')[0] ?? ''),
+      ),
+    ],
     remove: async (path) => {
-      written.delete(path);
+      for (const p of [...written.keys()])
+        if (p === path || p.startsWith(`${path}/`)) written.delete(p);
     },
     mkdir: async () => undefined,
     write: async (path, content) => {
@@ -337,9 +345,10 @@ describe('enregistrement de l’API Whatnot (docs/05 étape 3)', () => {
   it('rien d’identifiant dans les fichiers ni dans la console', async () => {
     const w = fakeWorld();
     const result = await record(KEY, options({ hideShowTitles: true }), w.deps);
-    expect(result.files[0]).toBe('0001-get-users-me.json');
-    expect(result.files).toContain('financial_report.csv');
+    expect(result.files[0]).toBe('users_me.json');
+    expect(result.files).toContain('reports/financial.csv');
     expect(result.files).toContain('findings.json');
+    expect(result.files).toContain('manifest.json');
     const all = [...w.written.values()].join('\n') + w.logs.join('\n');
     for (const secret of PII) expect(all, secret).not.toContain(secret);
   });
@@ -352,21 +361,23 @@ describe('enregistrement de l’API Whatnot (docs/05 étape 3)', () => {
       if (!entry) throw new Error(name);
       return entry[1];
     };
-    const page = JSON.parse(file('-get-orders.json')) as {
-      response: { body: { data: { id: string; buyer: { username: string } }[] } };
+    const page = JSON.parse(file('orders/page-001.json')) as {
+      data: { id: string; buyer: { username: string } }[];
     };
-    const id = page.response.body.data[0]?.id ?? '';
+    const id = page.data[0]?.id ?? '';
     const decoded = decodedId(id);
     expect(decoded?.type).toBe('Order');
     expect(decoded?.number).toHaveLength('4815162342'.length);
-    expect(page.response.body.data[0]?.buyer.username).toMatch(/^acheteuse_\d{4}$/);
-    const items = JSON.parse(file('0004-get-orders-order-items.json')) as {
-      request: { path: string };
-      response: { body: { data: { order_id: string }[] } };
+    expect(page.data[0]?.buyer.username).toMatch(/^acheteuse_\d{4}$/);
+    const manifest = JSON.parse(file('manifest.json')) as {
+      requests: { method: string; path: string; status: number; file: string }[];
     };
-    expect(items.request.path).toBe(`/orders/${encodeURIComponent(id)}/items`);
-    expect(items.response.body.data[0]?.order_id).toBe(id);
-    const csv = parseCsv(file('financial_report.csv'));
+    const itemsEntry = manifest.requests.find((r) => r.path.endsWith('/items'));
+    expect(itemsEntry?.path).toBe(`/orders/${encodeURIComponent(id)}/items`);
+    expect(itemsEntry?.file).toBe(`order_items/${id}.json`);
+    const items = JSON.parse(file(itemsEntry?.file ?? '?')) as { data: { order_id: string }[] };
+    expect(items.data[0]?.order_id).toBe(id);
+    const csv = parseCsv(file('reports/financial.csv'));
     expect(csv.delimiter).toBe(',');
     expect(csv.rows[0]?.order_id).toBe(decoded?.number);
     expect(csv.rows[0]?.buyer_name).toBe('');
@@ -410,10 +421,31 @@ describe('enregistrement de l’API Whatnot (docs/05 étape 3)', () => {
     expect(f.report).toEqual({ polls: 3, statuses: ['pending', 'in_progress', 'completed'] });
   });
 
+  it('manifeste : chaque requête dans l’ordre, son statut et le fichier de sa réponse', async () => {
+    const w = fakeWorld();
+    const result = await record(KEY, options(), w.deps);
+    const entry = [...w.written].find(([path]) => path.endsWith('/manifest.json'));
+    const m = JSON.parse(entry?.[1] ?? '{}') as {
+      base_url: string;
+      request_count: number;
+      requests: { method: string; path: string; status: number; file: string }[];
+    };
+    expect(m.base_url).toBe('https://api.whatnot.com/seller-api/rest/v2');
+    expect(m.requests[0]).toMatchObject({ method: 'GET', path: '/users/me', status: 200 });
+    expect(m.requests.filter((r) => r.method === 'POST').map((r) => r.file)).toEqual([
+      'reports/create.json',
+    ]);
+    for (const r of m.requests) expect(result.files).toContain(r.file);
+    expect(new Set(m.requests.map((r) => r.file)).size).toBe(m.requests.length);
+  });
+
   it('ne remplace un enregistrement existant qu’avec --overwrite', async () => {
     const w = fakeWorld();
     await record(KEY, options(), w.deps);
     await expect(record(KEY, options(), w.deps)).rejects.toThrow(/--overwrite/);
+    // Remplacé : il ne reste que les fichiers du nouvel enregistrement, sans fichier périmé.
+    const again = await record(KEY, options({ overwrite: true }), w.deps);
+    expect([...w.written.keys()].sort()).toEqual(again.files.map((f) => `out/${f}`).sort());
   });
 });
 
