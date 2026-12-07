@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildOrders } from '../src/engine/orders';
-import { expected, importFixture } from './helpers';
+import { computeKpis } from '../src/engine/kpis';
+import { kpisAsExpected } from './expected-shapes';
+import { expected, importFixture, shopSettings } from './helpers';
 
 interface ExpectedEdge {
   rows: number;
@@ -9,7 +11,7 @@ interface ExpectedEdge {
   countries: Record<string, number>;
   regions: Record<string, number>;
   gift_lines: number;
-  // `kpis` : indicateurs du §4, vérifiés à l'étape 2.
+  kpis: Record<string, unknown>;
 }
 
 const want = expected<Record<string, ExpectedEdge>>('edge_cases.json');
@@ -40,6 +42,13 @@ describe('fixtures/expected/edge_cases.json', () => {
       regions: w?.regions,
       gift_lines: w?.gift_lines,
     });
+  });
+
+  it.each(Object.keys(want))('%s : indicateurs (docs/03 §4)', async (name) => {
+    const imp = await importFixture(`edge/${name}`);
+    const kpis = computeKpis(buildOrders(imp.orderLines), { timeZone: shopSettings.timeZone });
+    const w = want[name]?.kpis ?? {};
+    expect(kpisAsExpected(kpis, Object.keys(w))).toEqual(w);
   });
 
   it('variante d’en-tête géographique : pays dans `State`, région dans `Country`', async () => {
