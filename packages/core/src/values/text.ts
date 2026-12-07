@@ -4,7 +4,10 @@
  */
 export function cleanCell(value: unknown): string {
   if (value === null || value === undefined) return '';
-  return String(value).replace(/\t/g, '').replace(/[\u00a0\u202f]/g, ' ').trim();
+  return String(value)
+    .replace(/\t/g, '')
+    .replace(/[\u00a0\u202f]/g, ' ')
+    .trim();
 }
 
 /** Valeur nettoyée, ou `null` si vide ou marquée absente (`/`). */
