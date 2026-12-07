@@ -17,7 +17,7 @@ import { articleReports, listingReports } from './products';
 import type { ProductReport } from './products';
 import { buildSessions } from './sessions';
 import type { SessionResult } from './sessions';
-import { indexOrders } from './settlements';
+import { indexOrders, resolveListingKeys } from './settlements';
 import { stockReports } from './stock';
 import type { StockReport } from './stock';
 
@@ -52,10 +52,11 @@ export function analyze(
   const orders = buildOrders(merged.orderLines);
   const ordersByKey = indexOrders(orders);
   const costs = new CostResolver(catalog, settings);
+  const settlementLines = resolveListingKeys(ordersByKey, merged.settlementLines);
   const input: FinanceInput = {
     orders,
     ordersByKey,
-    settlementLines: merged.settlementLines,
+    settlementLines,
     statements: merged.statements,
     payouts: merged.payouts,
     costs,
@@ -72,7 +73,7 @@ export function analyze(
   const results = liveResults({
     lives: lives.lives,
     ordersByKey,
-    settlementLines: merged.settlementLines,
+    settlementLines,
     costs,
     settings,
   });

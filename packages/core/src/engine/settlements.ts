@@ -44,6 +44,24 @@ export function orderLineKey(channel: ChannelId, orderId: string, listingKey: st
   return `${channel}\u001f${orderId}\u001f${listingKey}`;
 }
 
+/**
+ * Fiche d'une ligne de règlement que le canal ne précise pas (docs/03 §12.1) : celle de la commande quand elle
+ * n'en a qu'une. Sinon la ligne reste sans fiche : comptée pour la commande, jamais attribuée au hasard.
+ */
+export function resolveListingKeys(
+  orders: ReadonlyMap<string, Order>,
+  lines: readonly SettlementLine[],
+): SettlementLine[] {
+  return lines.map((l) => {
+    if (!l.isOrderLine || l.orderId === null || l.listingKey !== null) return l;
+    const keys = new Set(
+      orders.get(orderKey(l.channel, l.orderId))?.lines.map((x) => x.listingKey),
+    );
+    const [only] = keys;
+    return keys.size === 1 && only !== undefined ? { ...l, listingKey: only } : l;
+  });
+}
+
 export function indexOrders(orders: readonly Order[]): Map<string, Order> {
   return new Map(orders.map((o) => [orderKey(o.channel, o.orderId), o]));
 }

@@ -184,6 +184,19 @@ export const providedSessionSchema = z.object({
   title: z.string().nullable(),
   startsAt: z.date(),
   endsAt: z.date().nullable(),
+  /**
+   * Chiffres du live calculés par la plateforme, quand elle les donne (docs/03 §12.2) ; sinon `null`.
+   * Les acheteuses y sont comptées par la plateforme : aucun identifiant d'acheteuse chez nous (docs/03 §12.2).
+   */
+  stats: z
+    .object({
+      buyers: z.number().int().nonnegative(),
+      newBuyers: z.number().int().nonnegative(),
+      returningBuyers: z.number().int().nonnegative(),
+      /** Estimation des gains par la plateforme : affichée à part, jamais mélangée à nos calculs. */
+      platformEstimateCents: nullableCents,
+    })
+    .nullable(),
 });
 
 export const importWarningSchema = z.object({

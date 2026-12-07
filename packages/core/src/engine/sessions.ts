@@ -16,6 +16,8 @@ export interface Session {
   end: Date;
   /** Journée de live : date locale de `(début − 5 h)`. */
   liveDay: LocalDate;
+  /** Chiffres fournis par la plateforme (sessions fournies seulement). */
+  stats: ProvidedSession['stats'];
 }
 
 export interface SessionInput {
@@ -69,6 +71,7 @@ export function detectSessions(
         start,
         end,
         liveDay: liveDayOf(start, timeZone),
+        stats: null,
       };
     });
 }
@@ -94,6 +97,7 @@ function providedSessions(
         start: s.startsAt,
         end,
         liveDay: liveDayOf(s.startsAt, input.timeZone),
+        stats: s.stats,
       };
       byKey.set(s.sessionKey, session);
       return session;

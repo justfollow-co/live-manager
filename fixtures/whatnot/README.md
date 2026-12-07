@@ -1,4 +1,4 @@
-# Jeux de test Whatnot — à produire à l'étape 3
+# Jeux de test Whatnot
 
 ## `api/` — réponses réelles de l'API
 
@@ -27,10 +27,14 @@ Vendeur français en EUR ; disposition :
 
 Cet enregistrement a été produit par une autre version du script que celle de `scripts/` (qui écrit `NNNN-<méthode>-<route>.json`, `financial_report.csv` et `findings.json`, avec des pseudonymes de même forme). Les tests de l'adaptateur rejouent cet enregistrement-ci.
 
-Idéalement avec des articles portant la même référence (SKU) que dans les fichiers TikTok de `fixtures/`, pour le jeu croisé.
+Ce compte n'a aucune référence (SKU) : le jeu croisé TikTok + Whatnot est dérivé de ces réponses dans `packages/core/test/whatnot-cross.test.ts` (trois lots reçoivent un produit à eux et la référence d'un article du jeu TikTok).
+
+### Résultats attendus
+
+`python3 reference/compute.py` recalcule l'échantillon directement sur ces fichiers et écrit `../expected/whatnot.json` ; `packages/core/test/whatnot.test.ts` rejoue les réponses (`test/whatnot-replay.ts`, sans réseau) et doit retrouver ces chiffres.
 
 ## Fichiers (secours, facultatif)
 
 Un ou deux « Seller Weekly Orders Report » téléchargés à la main : même contenu que le rapport financier de l'API, en-têtes différents (`docs/02b`).
 
-Ensuite : corriger `docs/02c` §6, étendre `reference/compute.py`, générer `fixtures/expected/whatnot_*.json`.
+Aucun pour l'instant. Le rapport financier enregistré par l'API (`api/reports/financial.csv`) est un vrai fichier : déposé dans l'écran Importer, il est reconnu (`whatnot.financial_report`) et lu comme par l'API. Le rapport hebdomadaire téléchargé à la main, aux en-têtes différents, n'a pas de lecteur tant qu'aucun vrai fichier n'est ici (CLAUDE.md, règle 6).

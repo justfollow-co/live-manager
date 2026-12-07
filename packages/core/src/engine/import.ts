@@ -1,5 +1,5 @@
 import { channelAdapters } from '../channels/registry';
-import type { ChannelAdapter, FileKind, ParseContext } from '../channels/types';
+import type { ApiResponse, ChannelAdapter, FileKind, ParseContext } from '../channels/types';
 import { ImportError } from '../errors';
 import { sha256Hex } from '../files/hash';
 import { probeOf, readTabularFile } from '../files/read';
@@ -52,4 +52,41 @@ export async function importFile(
   };
   // Frontière fichier → moteur : un adaptateur qui sort du modèle commun est un bogue, pas une erreur utilisateur.
   return channelImportSchema.parse(result);
+}
+
+/** Texte stable d'une réponse pour l'empreinte : la même synchronisation rejouée n'est importée qu'une fois. */
+function canonical(r: ApiResponse): string {
+  return JSON.stringify([r.request, r.status, r.body]);
+}
+
+/**
+ * Importe les réponses d'une synchronisation par API (docs/04 §3 bis) : même modèle commun, même validation
+ * qu'un fichier. Le moteur ne fait aucun appel réseau : les réponses lui sont rendues par les services.
+ */
+export async function importApiResponses(
+  adapter: ChannelAdapter,
+  responses: readonly ApiResponse[],
+  ctx: ParseContext,
+): Promise<ChannelImport> {
+  if (!adapter.api) throw new Error(`Le canal ${adapter.id} ne se connecte pas par API.`);
+  if (!isValidTimeZone(ctx.timeZone)) {
+    throw new ImportError('invalid_context', messagesFr.errors.invalid_context(), {
+      details: { timeZone: ctx.timeZone },
+    });
+  }
+  const kind = adapter.fileKinds.find((k) => k.source === 'api');
+  if (!kind) throw new Error(`Le canal ${adapter.id} ne déclare pas d'import par API.`);
+  const parsed = adapter.api.map(responses, ctx);
+  const bytes = new TextEncoder().encode(responses.map(canonical).join('\n'));
+  const at = parsed.meta.generatedAt ?? parsed.meta.coversTo;
+  return channelImportSchema.parse({
+    ...parsed,
+    meta: {
+      ...parsed.meta,
+      channel: adapter.id,
+      fileKind: kind.id,
+      fileName: `api:${at?.toISOString() ?? 'inconnue'}`,
+      sha256: await sha256Hex(bytes),
+    },
+  });
 }

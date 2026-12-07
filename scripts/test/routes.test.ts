@@ -8,6 +8,8 @@ import {
   pathFor,
   WHATNOT_API_BASE,
 } from '../whatnot/routes';
+import { ALLOWED_ROUTES as CORE_ROUTES } from '../../packages/core/src/channels/whatnot/constants';
+import { route as coreRoute } from '../../packages/core/src/channels/whatnot/routes';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 
@@ -48,6 +50,21 @@ describe('routes Whatnot autorisées (docs/02c §2, CLAUDE.md règle 13)', () =>
       const path = template.replace(/\{\w+\}/g, 'abc123');
       const expected = DOCS_02C.includes(`${method} ${template}`);
       expect(allowedRoute(method, path) !== null, `${method} ${template}`).toBe(expected);
+    }
+  });
+
+  it('l’adaptateur du moteur déclare la même liste et la fait respecter', () => {
+    expect(CORE_ROUTES.map((r) => `${r.method} ${r.template}`).sort()).toEqual(
+      [...DOCS_02C].sort(),
+    );
+    const operations = Object.entries(openapi.paths).flatMap(([template, ops]) =>
+      METHODS.filter((m) => m in ops).map((m) => ({ method: m.toUpperCase(), template })),
+    );
+    for (const { method, template } of operations) {
+      const path = template.replace(/\{\w+\}/g, 'abc123');
+      const expected = DOCS_02C.includes(`${method} ${template}`);
+      const accepted = (method === 'GET' || method === 'POST') && coreRoute(method, path) !== null;
+      expect(accepted, `${method} ${template}`).toBe(expected);
     }
   });
 

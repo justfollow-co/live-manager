@@ -28,5 +28,6 @@ Générés par `python3 reference/compute.py`. Ne pas les modifier à la main.
 | `finance.json` | cascade des règlements, attente, résultat | relevés 9 275,88 € ; 22 commandes en attente ≈ 696,35 € ; ratio 0,8604 ; commission constatée 3,99 % ; résultat 4 369,97 € |
 | `stock.json` | stock théorique des 5 variantes suivies | |
 | `edge_cases.json` | lecture des deux fichiers de `edge/` | pays et régions correctement répartis ; lignes cadeau comptées |
+| `whatnot.json` | réponses enregistrées de l'API Whatnot (`whatnot/api/`) : commandes, règlements, attente, lives fournis | 200 commandes dont 23 annulées ; 231 transactions, réglé 3 692,44 € dont 19,91 € de commandes annulées (écartés) ; attendu 3 672,53 € ; 15 lives |
 
 Non couvert par ces fichiers, à tester avec des données synthétiques : session à cheval sur minuit, publicité sur une période, historique de prix d'achat, boutique assujettie à la TVA, export des retours, transactions en attente.

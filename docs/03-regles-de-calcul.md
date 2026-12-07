@@ -164,7 +164,7 @@ Toujours présenter ce montant comme une estimation, avec le nombre de commandes
 
 | Ligne | Règle |
 |---|---|
-| Net TikTok attendu | relevés + estimation des commandes non réglées |
+| Net attendu du canal | réglé + estimation des commandes non réglées. **Réglé** = somme des lignes de règlement (égale aux relevés quand le canal en a : 9 275,88 € des deux façons sur le jeu TikTok), **hors lignes des commandes annulées** : l'état de la commande l'emporte, une commande annulée ne compte ni en CA ni en règlement (`cancelled_orders_settled`, affiché à part). Sur TikTok, une commande annulée réglée est aussitôt remboursée (31 lignes, 0 € net) ; sur Whatnot, une annulée peut garder sa vente dans le rapport (`docs/02c` §6, point 4) |
 | − Coût d'achat | pièces des commandes payées × coût unitaire (hors cadeaux) |
 | + Marchandise revenue | coût des **pièces revenues** (§9), si le réglage « les retours reviennent en stock » est actif (activé par défaut, modifiable dans Réglages). Ce réglage pilote toujours ensemble le retour de la pièce dans le stock (§8) et ce coût rajouté au résultat |
 | − Cadeaux | pièces cadeaux × coût unitaire |
@@ -290,7 +290,11 @@ Chaque ligne de commande et chaque ligne de règlement porte un champ `channel` 
 | fiches | `sku_id` + référence + titre | `variant_id`, sinon `product_id`, sinon référence (SKU) ou titre normalisé |
 | ce qu'il sait dire | commandes en attente, annulations | commandes en attente, annulations, pourboires, format (enchère, achat immédiat, cadeau), nouvelles clientes et habituées par live, coût saisi par le vendeur |
 
-Quand l'API et un fichier décrivent la même commande Whatnot, l'API fait foi pour la commande, et la source qui porte les frais fait foi pour l'argent. Une même commande n'est jamais comptée deux fois (clé `(channel, order_id, listing_key)` ; correspondance des clés de fiche API ↔ fichier par la référence, à défaut par le titre).
+Quand l'API et un fichier décrivent la même commande Whatnot, l'API fait foi pour la commande, et la source qui porte les frais fait foi pour l'argent. Une même commande n'est jamais comptée deux fois (clé `(channel, order_id, listing_key)` ; une transaction du rapport financier a la même clé `ledger_transaction_id` par l'API et par le fichier).
+
+**Ligne de règlement sans fiche.** Un canal dont le règlement ne nomme pas la fiche (Whatnot : le rapport financier n'a que `order_id`) laisse `listing_key` vide ; le moteur lui donne la fiche de la commande quand la commande n'en a qu'une. Sinon la ligne reste sans fiche : comptée pour la commande et le canal, jamais attribuée au hasard à une fiche.
+
+**Lives fournis.** Un canal qui fournit ses lives peut aussi fournir leurs chiffres (Whatnot : `ShowAnalytics`) : acheteuses, nouvelles, habituées, et son estimation des gains, affichée à part sous le nom de la plateforme, jamais mélangée à nos calculs. Les acheteuses comptées par la plateforme remplacent notre décompte par pseudo, qui n'existe pas sur ce canal ; une journée de plusieurs lives ne les additionne pas (une acheteuse peut revenir).
 
 Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending`, `sessions: detected | provided`, `fees: separate_file | same_file | api_report | none`, `ads: manual | from_file`). L'interface s'adapte : pas de ligne « annulations » pour un canal qui ne les connaît pas, pas de « à recevoir » pour un canal qui ne livre que du réglé. Une capacité absente s'affiche « — », jamais 0.
 
@@ -303,6 +307,7 @@ Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending
 - **Cascade** (§6.1) : mêmes familles de postes pour tous les canaux — paiement, aides de la plateforme, remboursements, commission, frais de paiement, expédition, taxes sur frais, publicité prélevée, autres. Un poste propre à un canal va dans sa famille ; un poste inconnu va dans « autres », jamais à la trappe.
   - Chaque adaptateur classe ses postes, ligne par ligne ; « autres » = règlement − familles nommées, si bien que **la somme des familles égale toujours le règlement** (testé sur chaque ligne).
   - TikTok Shop (d'après `docs/02` §2.2, vérifié sur les 479 lignes des jeux de test) : paiement = `Customer payment` ; aides de la plateforme = `Platform discounts` + `Platform discounts refund` ; remboursements = `Customer refund` ; commission = `TikTok Shop commission fee` ; frais de paiement = 0 ; expédition = `Shipping` − `Customer shipping fee` − `Refunded customer shipping fee` (le port payé est déjà dans le paiement) ; taxes sur frais = `Smart Promotion fee tax` ; publicité prélevée = `GMV Max ad fee` (sortie des frais, §6.4) ; autres = le reste (éco-participation, Smart Promotion, affiliation, ajustements, tout poste inconnu).
+  - Whatnot (d'après `docs/02c` §3, vérifié sur les 231 lignes du rapport enregistré) : paiement = `post_coupon_price` des ventes ; commission = − `commission_fee` ; frais de paiement = − `processing_fee` ; taxes sur frais = − (`commission_tax` + `processing_fee_tax`) ; expédition = − `seller_shipping_charge` et les lignes `SHIPPING_CHARGE`, `CARRIER_ADJUSTMENT*` ; remboursements = lignes `ORDER_REFUND*` et `APPEALED_*` ; aides de la plateforme et publicité prélevée = 0 ; autres = pourboires (`TIP`) et tout type inconnu. Les types autres que la vente et le pourboire ne sont pas encore observés : leur montant signé est pris tel quel dans sa famille.
 - **Un live** appartient à un seul canal. Deux lives simultanés sur deux canaux sont deux lives.
 - **Nouvelles clientes** : comptées par canal (un pseudo TikTok et un pseudo Whatnot ne se rapprochent pas). Whatnot : on reprend les compteurs du live fournis par la plateforme (`first_time_buyers_count`, `returning_buyers_count`), sans stocker aucun identifiant d'acheteur.
 

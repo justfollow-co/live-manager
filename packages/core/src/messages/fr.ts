@@ -21,6 +21,12 @@ export const messagesFr = {
       p.count > 1
         ? `${p.count} valeurs illisibles dans la colonne “${p.column}” (première : ligne ${p.row}) : ignorées.`
         : `Valeur illisible dans la colonne “${p.column}”, ligne ${p.row} : ignorée.`,
+    order_without_date: (p: { orders: number }) =>
+      p.orders > 1
+        ? `${p.orders} commandes sans date : ignorées.`
+        : 'Une commande sans date : ignorée.',
+    report_not_ready: () =>
+      'Le rapport financier n’est pas encore prêt : les frais arriveront à la prochaine actualisation.',
     partial_export: () => 'Ce fichier ne contient que les commandes d’un seul statut.',
     duplicate_file: () => 'Fichier déjà importé.',
     unknown_country: (p: { name: string; orders: number }) =>

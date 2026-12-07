@@ -496,13 +496,18 @@ def finance_report(orders, details, statements, payments, catalog, settings):
         ads, ads_source = 0, "not_entered"
     # Résultat : jamais faux. Commandes non réglées sans aucune source de frais => null + raison.
     unavailable = "no_fee_source" if pending and pending_est is None else None
-    tiktok_total = statements_total + (pending_est or 0) if unavailable is None else None
+    # Réglé = somme des lignes de règlement (égale aux relevés), hors commandes annulées : l'état de la
+    # commande l'emporte (docs/03 §6.4). Sur TikTok, une commande annulée réglée est aussitôt remboursée (0 €).
+    cancelled_settled = sum(d["Total settlement amount"] for d in details
+                            if d["type"] == "Order" and orders.get(d["order_id"], {}).get("is_cancelled"))
+    tiktok_total = tot("Total settlement amount") - cancelled_settled + (pending_est or 0) if unavailable is None else None
     result = tiktok_total + ads_deducted - cogs + returned_cost - gifts - packaging - ads if unavailable is None else None
     return {
         "orders_paid": len(paid_orders), "orders_settled": len([o for o in paid_orders if o["order_id"] in settled_ids]),
         "orders_pending": len(pending),
         "customers_paid_total": r2(sum(o["order_amount"] for o in paid_orders)),
         "statements_total": r2(statements_total), "payments_received": r2(received),
+        "cancelled_orders_settled": r2(cancelled_settled),
         "settled_breakdown": {
             "customer_payment": r2(tot("Customer payment")), "platform_discounts": r2(tot("Platform discounts")),
             "platform_discounts_refund": r2(tot("Platform discounts refund")), "customer_refund": r2(tot("Customer refund")),
@@ -590,6 +595,125 @@ def main():
         print(f"  {l['live_day']}  {l['orders_paid']:>3} cmd  {l['pieces']:>3} pièces  {l['revenue_products']:>8.2f} €  {l['revenue_per_hour']:>7.2f} €/h  annul. connues: {l['cancellations_known']}")
     print(f"relevés {f['statements_total']} € · en attente {f['orders_pending']} cmd ≈ {f['pending_estimate']} € · résultat {f['net_result']} €")
 
+# ----------------------------------------------------------------------------------------------
+# Whatnot : réponses enregistrées de l'API (fixtures/whatnot/api/, docs/02c)
+# ----------------------------------------------------------------------------------------------
+WN = os.path.join(FX, "whatnot", "api")
+
+def wn_cents(v):
+    """Montant en texte ('34', '0.64', '-21.88', '1932.20') -> centimes entiers, sans flottant."""
+    return int((Decimal(clean(v) or "0") * 100).to_integral_value(ROUND_HALF_UP))
+
+def wn_load(name):
+    with open(os.path.join(WN, name), encoding="utf-8") as f:
+        return json.load(f)
+
+def whatnot_report():
+    """Indicateurs de référence de l'échantillon Whatnot, recalculés directement sur les réponses et le CSV
+    (docs/02c §4, docs/03 §6) : commandes, lives fournis, règlements, à recevoir, montant attendu."""
+    manifest = wn_load("manifest.json")
+    orders, items, shows, analytics = {}, defaultdict(dict), {}, {}
+    for r in manifest["requests"]:
+        if not (200 <= r["status"] < 300):
+            continue
+        body, path = wn_load(r["file"]), r["path"]
+        if r["method"] == "GET" and path == "/orders":
+            for o in body["data"]:
+                orders[o["id"]] = o
+        elif path.startswith("/orders/") and path.endswith("/items"):
+            for it in body["data"]:
+                items[it["order_id"]][it["id"]] = it
+        elif r["method"] == "GET" and path == "/shows":
+            for sh in body["data"]:
+                shows[sh["id"]] = sh
+        elif path.startswith("/analytics/shows/"):
+            analytics[body["show_id"]] = body
+    with open(os.path.join(WN, "reports", "financial.csv"), encoding="utf-8", newline="") as f:
+        report = list(csv.DictReader(f))
+
+    known = {oid: o for oid, o in orders.items() if items.get(oid) and o["created_at"]}
+    cancelled = {oid for oid, o in known.items() if o["status"] in ("cancelled", "failed")}
+    paid = [o for oid, o in known.items() if oid not in cancelled]
+    def products(o):
+        a = o["amounts"]
+        return wn_cents(a["subtotal"]["amount"]) - (wn_cents(a["applied_discount"]["amount"]) if a["applied_discount"] else 0)
+
+    # Règlements : une ligne par transaction ; frais positifs à soustraire (docs/02c §3).
+    fam = Counter()
+    per_order = defaultdict(lambda: {"total": 0, "payment": 0, "refund": 0})
+    total_settled = cancelled_settled = 0
+    for r in report:
+        t = wn_cents(r["transaction_amount"]); total_settled += t
+        typ = r["transaction_type"]
+        if typ == "ORDER_EARNINGS":
+            price = wn_cents(r["post_coupon_price"]); commission = wn_cents(r["commission_fee"])
+            processing = wn_cents(r["processing_fee"]); taxes = wn_cents(r["commission_tax"]) + wn_cents(r["processing_fee_tax"])
+            shipping = wn_cents(r["seller_shipping_charge"])
+            named = {"payment": price, "commission": -commission, "payment_fees": -processing,
+                     "fee_taxes": -taxes, "shipping": -shipping}
+        elif typ in ("ORDER_REFUND", "APPEALED_ORDER_REFUND", "ORDER_REFUND_SHIPPING_COSTS", "APPEALED_ORDER_REFUND_SHIPPING_COSTS"):
+            named = {"refunds": t}
+        elif typ in ("SHIPPING_CHARGE", "CARRIER_ADJUSTMENT", "CARRIER_ADJUSTMENT_REFUND"):
+            named = {"shipping": t}
+        else:
+            named = {}
+        for k, v in named.items():
+            fam[k] += v
+        fam["other"] += t - sum(named.values())
+        oid = r["order_id"]
+        if oid:
+            per_order[oid]["total"] += t
+            per_order[oid]["payment"] += named.get("payment", 0)
+            per_order[oid]["refund"] += named.get("refunds", 0)
+            if oid in cancelled:
+                cancelled_settled += t
+
+    # Taux de reversement constaté (§6.3) puis estimation des commandes payées pas encore réglées.
+    num = sum(v["total"] for oid, v in per_order.items() if oid in known and oid not in cancelled and v["refund"] == 0)
+    den = sum(v["payment"] for oid, v in per_order.items() if oid in known and oid not in cancelled and v["refund"] == 0)
+    pending = [o for o in paid if o["id"] not in per_order]
+    pending_base = sum(wn_cents(o["amounts"]["total"]["amount"]) for o in pending)
+    pending_est = int((Decimal(pending_base) * num / den).to_integral_value(ROUND_HALF_UP)) if den else None
+    expected = total_settled - cancelled_settled + pending_est if pending_est is not None else None
+
+    # Lives fournis : début réel des chiffres, sinon première commande ; acheteuses comptées par Whatnot.
+    sessions = []
+    for sid, sh in sorted(shows.items()):
+        own = [o for o in known.values() if o["show_id"] == sid]
+        an = analytics.get(sid)
+        if an is None and not own:
+            continue
+        start = an["start_time"] if an else min(o["created_at"] for o in own)
+        stats = an if an and an["calculation_status"] == "GENERATED" and an["buyers_count"] is not None else None
+        own_paid = [o for o in own if o["id"] not in cancelled]
+        sessions.append({
+            "show_id": sid, "starts_at": start, "ends_at": sh["ended_at"],
+            "orders_paid": len(own_paid), "orders_cancelled": len(own) - len(own_paid),
+            "gifts": sum(1 for o in own_paid if o["transaction_type"] == "giveaway"),
+            "revenue_products": r2(sum(products(o) for o in own_paid) / 100),
+            "buyers": stats["buyers_count"] if stats else 0,
+            "new_buyers": stats["first_time_buyers_count"] if stats else None,
+            "buyers_unknown": 0 if stats else len(own_paid),
+            "platform_estimate": r2(wn_cents(stats["estimated_earnings"]["amount"]) / 100) if stats else None,
+        })
+    return {
+        "orders": len(known), "orders_paid": len(paid), "orders_cancelled": len(cancelled),
+        "orders_never_paid": sum(1 for o in known.values() if o["status"] == "failed"),
+        "gift_orders": sum(1 for o in paid if o["transaction_type"] == "giveaway"),
+        "revenue_products": r2(sum(products(o) for o in paid) / 100),
+        "customers_paid_total": r2(sum(wn_cents(o["amounts"]["total"]["amount"]) for o in paid) / 100),
+        "settlement_lines": len(report),
+        "settled_total": r2(total_settled / 100),
+        "cancelled_orders_settled": r2(cancelled_settled / 100),
+        "families": {k: r2(v / 100) for k, v in sorted(fam.items())},
+        "orders_settled": len(paid) - len(pending), "orders_pending": len(pending),
+        "settle_ratio": round(num / den, 4) if den else None,
+        "pending_base": r2(pending_base / 100),
+        "pending_estimate": r2(pending_est / 100) if pending_est is not None else None,
+        "expected_total": r2(expected / 100) if expected is not None else None,
+        "sessions": sessions,
+    }
+
 def edge_cases():
     """Petits fichiers de cas limites : en-tête géographique alternatif, lignes cadeau."""
     out = {}
@@ -608,4 +732,6 @@ def edge_cases():
 
 if __name__ == "__main__":
     edge_cases()
+    with open(os.path.join(FX, "expected", "whatnot.json"), "w", encoding="utf-8") as f:
+        json.dump(whatnot_report(), f, ensure_ascii=False, indent=1)
     sys.exit(main())

@@ -146,7 +146,7 @@ export const testAdapter: ChannelAdapter = {
     ads: 'manual',
     platformCollectsVat: false,
   },
-  fileKinds: [{ id: 'test.orders', role: 'orders' }],
+  fileKinds: [{ id: 'test.orders', role: 'orders', source: 'file' }],
   detect: () => null,
   parse: () => {
     throw new Error('pas de fichier pour le canal de test');

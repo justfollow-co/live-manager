@@ -9,10 +9,15 @@ export * from './model/schemas';
 // Canaux
 export type {
   AdapterImport,
+  ApiRequest,
+  ApiResponse,
+  ApiRoute,
   ChannelAdapter,
+  ChannelApi,
   ChannelCapabilities,
   FileKind,
   ParseContext,
+  SyncCursor,
 } from './channels/types';
 export { adapterFor, channelAdapters } from './channels/registry';
 
@@ -25,7 +30,7 @@ export { messagesFr } from './messages/fr';
 export type { ErrorCode, WarningCode } from './messages/fr';
 
 // Import, fusion, commandes
-export { importFile } from './engine/import';
+export { importApiResponses, importFile } from './engine/import';
 export { mergeImports } from './engine/merge';
 export type { MergedData } from './engine/merge';
 export { buildOrders } from './engine/orders';

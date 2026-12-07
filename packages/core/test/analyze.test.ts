@@ -47,6 +47,7 @@ describe('sessions fournies par le canal (docs/03 §12.1)', () => {
           title: 'Vide-dressing',
           startsAt: at('2026-11-17 20:00'),
           endsAt: null,
+          stats: null,
         },
         {
           channel: 'test',
@@ -54,6 +55,7 @@ describe('sessions fournies par le canal (docs/03 §12.1)', () => {
           title: null,
           startsAt: at('2026-11-18 20:00'),
           endsAt: at('2026-11-18 21:00'),
+          stats: null,
         },
       ],
       adapters: [provided],

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { applyBps, divRound, mulDivRound, perUnit, ratio, roundCents } from './rounding';
+import {
+  allocateCents,
+  applyBps,
+  divRound,
+  mulDivRound,
+  perUnit,
+  ratio,
+  roundCents,
+} from './rounding';
 
 describe('arrondis au centime (docs/03, « Arrondis »)', () => {
   it('demi supérieur, en s’éloignant de zéro', () => {
@@ -26,5 +34,23 @@ describe('arrondis au centime (docs/03, « Arrondis »)', () => {
     expect(roundCents(-2.5)).toBe(-3);
     expect(ratio(1, 4)).toBe(0.25);
     expect(ratio(1, 0)).toBeNull();
+  });
+});
+
+describe('répartition au prorata (allocateCents)', () => {
+  it('ne perd ni ne crée aucun centime', () => {
+    expect(allocateCents(1000, [1, 1, 1])).toEqual([334, 333, 333]);
+    expect(allocateCents(-1000, [1, 1, 1])).toEqual([-334, -333, -333]);
+    expect(allocateCents(999, [2000, 1000])).toEqual([666, 333]);
+  });
+  it('donne les centimes restants aux plus grands restes', () => {
+    expect(allocateCents(10, [1, 2, 3])).toEqual([2, 3, 5]);
+  });
+  it('partage également quand tous les poids sont nuls', () => {
+    expect(allocateCents(5, [0, 0])).toEqual([3, 2]);
+    expect(allocateCents(0, [0, 7])).toEqual([0, 0]);
+  });
+  it('rend une liste vide sans poids', () => {
+    expect(allocateCents(5, [])).toEqual([]);
   });
 });

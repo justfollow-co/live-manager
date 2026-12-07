@@ -84,25 +84,31 @@ C'est le même contenu que le « Seller Weekly Orders Report » de `docs/02b`, a
 
 ## 4. Conséquences pour le moteur
 
-**Capacités de l'adaptateur `whatnot`** (`docs/03` §12.1) : `sessions: provided` · `fees: api_report` · `hasCancellations: true` (`status = cancelled`, `cancelled_at`) · `hasPending: true` (commande connue, pas encore dans le rapport financier) · `ads: manual` (rien sur la promotion dans l'API).
+**Capacités de l'adaptateur `whatnot`** (`docs/03` §12.1, code : `packages/core/src/channels/whatnot/`) : `sessions: provided` · `fees: api_report` · `hasCancellations: true` (`status = cancelled`, `cancelled_at`) · `hasPending: true` (commande connue, pas encore dans le rapport financier) · `ads: manual` (rien sur la promotion dans l'API) · `platformCollectsVat: false` (déduction du §6 point 9, à confirmer).
+
+Types de l'adaptateur : schémas Zod **générés** depuis l'OpenAPI (`pnpm whatnot:types` → `api-schemas.gen.ts` ; un test échoue s'ils ne correspondent plus). Toute réponse est validée ; un statut inconnu arrête la lecture plutôt que de produire un chiffre faux ; un champ inconnu est ignoré.
 
 **Correspondance vers le modèle commun**
 
 | Modèle commun | Whatnot |
 |---|---|
 | ligne de commande | `OrderItem` + sa commande ; clé `(whatnot, order.id, listing_key)` |
-| `listing_key` | `variant_id`, sinon `product_id`, sinon `sku`, sinon titre normalisé |
+| `listing_key` | `variant:<variant_id>`, sinon `product:<product_id>`, sinon `sku:<sku>`, sinon `title:<titre normalisé>` |
 | référence pour le rattachement aux articles | `purchased_item.sku`, sinon `variant_external_id` |
+| fiche d'une ligne de règlement | aucune dans le rapport : le moteur prend celle de la commande quand elle n'en a qu'une (`docs/03` §12.1) |
+| date de paiement | inconnue (l'API ne la donne pas) : jamais devinée |
+| origine | `show_id` rempli → live ; sinon « autre » |
 | CA produits | `amounts.subtotal` moins le coupon vendeur ; réparti entre les lignes au prorata de `unit_price × quantity` |
 | total payé | `amounts.total` (taxe comprise : info-bulle) |
 | annulée | `status ∈ {cancelled, failed}` — **l'état de la commande l'emporte sur le rapport** : une commande annulée peut garder sa ligne `ORDER_EARNINGS` (§6, point 4) ; une `failed` n'y apparaît jamais |
 | cadeau | `transaction_type = giveaway` |
-| live | `show_id` ; début = `ShowAnalytics.start_time`, à défaut première commande ; durée = `stream_minutes`, à défaut `ended_at − début` |
+| live | `show_id` ; début = `ShowAnalytics.start_time`, à défaut première commande (sinon pas de session) ; fin = `ended_at`, à défaut début + `stream_minutes`, à défaut ouverte. Chiffres repris seulement si `GENERATED` et remplis |
 | ligne de règlement | une ligne du rapport financier ; clé `ledger_transaction_id` ; rattachée par `order_id` |
 | commission · frais de paiement · taxes sur frais · expédition | `commission_fee` · `processing_fee` · `commission_tax + processing_fee_tax` · `seller_shipping_charge` et les lignes `SHIPPING_CHARGE` / `CARRIER_ADJUSTMENT*` |
 | remboursements | lignes `ORDER_REFUND*`, corrigées par `APPEALED_*` |
 | pourboires | lignes `TIP` (revenu sans article) |
-| nouvelles clientes / habituées | `first_time_buyers_count` / `returning_buyers_count` du live — **pas de pseudo ni d'identifiant d'acheteur chez nous** |
+| nouvelles clientes / habituées | `first_time_buyers_count` / `returning_buyers_count` du live — **pas de pseudo ni d'identifiant d'acheteur chez nous** (`buyer` n'est jamais lu) |
+| estimation de Whatnot | `estimated_earnings`, gardée à part. **Recoupement vérifié** : sur les deux lives de l'échantillon entièrement réglés, notre réglé égale l'estimation au centime (1 261,32 € et 1 111,38 €) |
 
 **Frais d'une commande Whatnot**, dans l'ordre de `docs/03` §12.8 :
 1. ses lignes du rapport financier (réel) ;
@@ -116,7 +122,9 @@ Dans le rapport d'un live, `estimated_earnings` est affiché à part, sous le no
 
 - *Première fois* : `GET /users/me` → `GET /orders` par pages de 50 jusqu'au bout → lignes de chaque commande → `GET /shows` pour `ended`, `live`, `stopped` → chiffres de chaque live terminé → rapports financiers par fenêtres d'une semaine depuis la plus ancienne commande → `GET /products` et variantes. À 5 requêtes par seconde : environ 4 minutes pour 1 000 commandes. Progression affichée.
 - *Ensuite* (toutes les heures ; toutes les 10 minutes quand un live est `live` ou terminé depuis moins de 3 heures) : `GET /orders` depuis le plus récent, en s'arrêtant quand une page entière est déjà connue **et** plus vieille que 30 jours — pas de filtre de date, et une commande ancienne peut changer de statut : les 30 derniers jours sont donc toujours relus ; lignes des commandes nouvelles ou modifiées seulement (`updated_at`) ; lives non finalisés ; **un rapport financier par jour** couvrant les 8 derniers jours (retard de 24 h, remboursements tardifs).
-- Rapport : demander, puis interroger `GET /reports/{id}` toutes les 5 secondes, 2 minutes au plus ; sinon reprendre à la synchronisation suivante. Le CSV est lu en mémoire puis jeté.
+- Rapport : demander, puis interroger `GET /reports/{id}` toutes les 5 secondes, 2 minutes au plus ; sinon la fenêtre reste « en souffrance » dans le curseur et est redemandée à la synchronisation suivante. Le CSV est lu en mémoire puis jeté.
+- Mise en œuvre (`api-plan.ts`) : `plan` est rappelé avec les réponses déjà reçues et rend les requêtes qui manquent, chacune avec une clé stable ; `GET /users/me` seul d'abord ; une réponse en erreur arrête sa branche. Curseur conservé par les services : date de la synchronisation, `updated_at` des commandes lues, lives aux chiffres définitifs, dernier rapport reçu, fenêtres en souffrance. Curseur illisible → première synchronisation.
+- `GET /products` et variantes : autorisés, **pas encore appelés** (les lignes de commande portent déjà produit, variante et référence) ; utiles plus tard pour le catalogue.
 - 429 : attendre `Retry-After`. 401 : connexion « à reconnecter », arrêt. 403 `missing-scope` : dire quelle case manque.
 
 ## 5. Sécurité de la clé (non négociable)
@@ -147,9 +155,10 @@ Une clé ouvre le compte vendeur du client : c'est le secret le plus sensible du
 **Écarts et surprises**
 - **`buyer` est rempli** (identifiant et pseudo) sur les 200 commandes, alors que le §3 le dit nul sans `read:customers`. Soit la clé de l'enregistrement avait cette autorisation, soit l'API le renvoie quand même. Dans les deux cas : l'adaptateur ignore `buyer`, rien n'est stocké.
 - **3 commandes sur 200 où `total ≠ subtotal + shipping`** : une `failed` (total = sous-total, port absent), une `pending_fulfillment` (total = port seul, 3,54 €), une `completed` (total 22 € pour un sous-total de 32 €, sans remise déclarée). Inexpliqué : le règlement du rapport fait foi pour l'argent ; `amounts.total` n'est qu'un « payé par les clientes ».
-- **Aucune référence** chez ce vendeur : `sku`, `variant_id`, `product_external_id`, `variant_external_id` nuls sur les 200 lignes, `sku` vide dans le rapport. `listing_key` retombe sur `product_id` ; chaque lot d'enchère est une fiche. Le rattachement par référence entre canaux ne s'appliquera pas à ce compte ; il faudra un autre compte (ou des SKU saisis) pour le jeu croisé de l'étape 3.
+- **Aucune référence** chez ce vendeur : `sku`, `variant_id`, `product_external_id`, `variant_external_id` nuls sur les 200 lignes, `sku` vide dans le rapport. `listing_key` retombe sur `product_id` ; chaque lot d'enchère est une fiche. Le rattachement par référence entre canaux ne s'applique pas à ce compte ; le jeu croisé de l'étape 3 est dérivé de ces réponses (trois lots reçoivent un produit et la référence d'un article TikTok : `packages/core/test/whatnot-cross.test.ts`).
 - Commission très variable (souvent nulle), frais de paiement autour de 2 % de (prix + port) : aucun taux constant, aucun taux prérempli.
 - Les 200 commandes les plus récentes couvrent 6 jours : la première synchronisation d'un compte actif se compte en milliers de commandes, et autant d'appels pour les lignes (une par commande).
+- **Produit modèle** : 175 lignes sur 200 partagent le même `product_id` (« VU A L'ECRAN - LIRE LA NOTE… », titres numérotés `#1`…`#63`), 13 un autre (cadeaux). Le vendeur réutilise une fiche pour des lots différents : la fiche Whatnot est alors ce modèle, pas l'objet vendu. Marge par fiche sans grand sens pour ce compte ; le résultat du live et du canal, lui, est juste.
 - Le rapport donne le même `shipment_id` pseudonymisé aux 3 pourboires et à 2 ventes : probablement une valeur sentinelle commune côté Whatnot, que l'anonymisation ne laisse pas voir. Ne pas s'en servir pour les pourboires.
 
 ## 7. Clé collée aujourd'hui, un clic demain

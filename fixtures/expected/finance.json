@@ -5,6 +5,7 @@
  "customers_paid_total": 10452.09,
  "statements_total": 9275.88,
  "payments_received": 9275.88,
+ "cancelled_orders_settled": 0.0,
  "settled_breakdown": {
   "customer_payment": 10638.79,
   "platform_discounts": 1560.67,

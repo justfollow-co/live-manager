@@ -3,8 +3,12 @@ import type { FileKind } from '../types';
 export const CHANNEL_ID = 'tiktok_shop';
 export const CHANNEL_LABEL = 'TikTok Shop';
 
-export const ORDERS_KIND: FileKind = { id: 'tiktok_shop.orders', role: 'orders' };
-export const FINANCE_KIND: FileKind = { id: 'tiktok_shop.finance', role: 'settlements' };
+export const ORDERS_KIND: FileKind = { id: 'tiktok_shop.orders', role: 'orders', source: 'file' };
+export const FINANCE_KIND: FileKind = {
+  id: 'tiktok_shop.finance',
+  role: 'settlements',
+  source: 'file',
+};
 
 /** Colonnes de l'export des commandes (docs/02 §1.2) que le lecteur utilise. */
 export const ORDER_COLUMNS = {

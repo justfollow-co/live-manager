@@ -42,6 +42,11 @@ export interface ChannelFinance {
   /** Tous les postes d'origine, cumulés, sous leur nom d'origine. */
   components: Record<string, number>;
   settledTotalCents: number;
+  /**
+   * Règlements des commandes annulées (§6.4) : l'état de la commande l'emporte, ils sortent du résultat.
+   * Comptés dans `settledTotalCents` et la cascade, qui montrent le relevé tel quel.
+   */
+  cancelledOrdersSettledCents: number;
   /** Taux de commission constaté : − commission / (paiement + coupons), lignes sans remboursement. */
   commissionRate: number | null;
   /** Taux de reversement constaté (§6.3) ; `null` sans historique — jamais de taux par défaut. */
@@ -197,8 +202,12 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
   let commission = 0;
   let commissionBase = 0;
   let adsDeducted = 0;
+  let cancelledSettled = 0;
   for (const l of lines) {
     settledTotal += l.totalSettlementCents;
+    const order =
+      l.orderId === null ? undefined : input.ordersByKey.get(orderKey(channel, l.orderId));
+    if (l.isOrderLine && order?.isCancelled) cancelledSettled += l.totalSettlementCents;
     adsDeducted -= l.amounts.ads;
     for (const f of SETTLEMENT_FAMILIES) families[f] += l.families[f] ?? 0;
     for (const [k, v] of Object.entries(l.components)) components[k] = (components[k] ?? 0) + v;
@@ -238,6 +247,8 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
   const statementsTotal = input.statements
     .filter((s) => s.channel === channel)
     .reduce((s, x) => s + x.totalCents, 0);
+  // Réglé = somme des lignes de règlement (égale aux relevés quand le canal en a), hors commandes annulées.
+  const settledRetained = settledTotal - cancelledSettled;
   const received = input.payouts
     .filter((p) => p.channel === channel && p.isPaid)
     .reduce((s, p) => s + p.amountCents, 0);
@@ -245,7 +256,7 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
   // Jamais un résultat faux : commandes non réglées sans aucune source de frais → pas de résultat (§6.4).
   const unavailable: ResultUnavailableReason | null =
     pending.length > 0 && estimate === null ? 'no_fee_source' : null;
-  const expected = unavailable ? null : statementsTotal + (estimate?.cents ?? 0);
+  const expected = unavailable ? null : settledRetained + (estimate?.cents ?? 0);
   // La publicité prélevée sur les versements est rajoutée au règlement : elle est comptée dans `ads` (§6.4).
   const result =
     expected === null
@@ -275,6 +286,7 @@ function channelFinance(channel: ChannelId, input: FinanceInput): ChannelFinance
     families,
     components,
     settledTotalCents: settledTotal,
+    cancelledOrdersSettledCents: cancelledSettled,
     commissionRate: commissionBase === 0 ? null : -commission / commissionBase,
     settleRatio: parts ? parts.settledCents / parts.baseCents : null,
     pendingBaseCents: pending.reduce((s, o) => s + pendingBase(o), 0),

@@ -53,6 +53,16 @@ function coveredByCompleteExport(
   });
 }
 
+/**
+ * Acheteuses comptées par la plateforme (docs/03 §12.2) : elles remplacent notre décompte par pseudo, qui
+ * n'existe pas sur ce canal. Une journée de plusieurs lives ne les additionne pas (une acheteuse peut revenir) :
+ * on ne les reprend que pour une journée d'un seul live.
+ */
+function withPlatformBuyers(kpis: Kpis, stats: Session['stats']): Kpis {
+  if (!stats) return kpis;
+  return { ...kpis, buyers: stats.buyers, newBuyers: stats.newBuyers, buyersUnknown: 0 };
+}
+
 export function liveReports(
   orders: readonly Order[],
   sessions: SessionResult,
@@ -83,16 +93,22 @@ export function liveReports(
       orders: dayOrders,
       sessions: list.map((s) => ({
         session: s,
-        kpis: computeKpis(
-          dayOrders.filter((o) => sessionOf(o)?.id === s.id),
-          { timeZone, durationMs: duration(s) },
+        kpis: withPlatformBuyers(
+          computeKpis(
+            dayOrders.filter((o) => sessionOf(o)?.id === s.id),
+            { timeZone, durationMs: duration(s) },
+          ),
+          s.stats,
         ),
       })),
-      kpis: computeKpis(dayOrders, {
-        timeZone,
-        durationMs: list.reduce((t, s) => t + duration(s), 0),
-        firstOrderOfBuyer: firstOrder,
-      }),
+      kpis: withPlatformBuyers(
+        computeKpis(dayOrders, {
+          timeZone,
+          durationMs: list.reduce((t, s) => t + duration(s), 0),
+          firstOrderOfBuyer: firstOrder,
+        }),
+        list.length === 1 ? first.stats : null,
+      ),
       cancellationsKnown: list.every((s) => coveredByCompleteExport(s, imports, adapters)),
     });
   }

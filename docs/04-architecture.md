@@ -70,9 +70,11 @@ export interface ChannelAdapter {
   api?: {
     requiredScopes: string[];          // Whatnot : read:orders, read:shows, read:reports, write:reports, read:inventory
     allowedRoutes: ApiRoute[];         // liste fermée ; toute autre route est refusée par le client HTTP
-    plan(cursor: SyncCursor | null, now: Date): ApiRequest[];        // quoi demander (pages, fenêtres de dates)
+    // Requêtes encore à faire d'après les réponses déjà reçues ; [] = fini. Rappelé en boucle par les services :
+    // pagination, lignes de chaque commande, chiffres des lives, interrogation du rapport, téléchargement.
+    plan(cursor: SyncCursor | null, responses: ApiResponse[], now: Date): ApiRequest[];
     map(responses: ApiResponse[], ctx: ParseContext): ChannelImport; // réponses → modèle commun
-    nextCursor(responses: ApiResponse[], previous: SyncCursor | null): SyncCursor;
+    nextCursor(responses: ApiResponse[], previous: SyncCursor | null, now: Date): SyncCursor;
   };
 }
 
@@ -90,7 +92,7 @@ Règles :
 - La détection du fichier essaie tous les adaptateurs : l'utilisateur ne choisit jamais « quel type de fichier » à la main.
 - Chaque adaptateur vient avec sa page `docs/02x`, ses jeux de test, ses résultats attendus et ses tutoriels (`docs/06`).
 - Ajouter un canal (Shopify, Vinted, boutique en ligne…) = un dossier dans `channels/`, une ligne dans `registry.ts`, une valeur dans la table `sales_channels`.
-- **Deux entrées possibles, une seule sortie** : fichier (`detect` + `parse`) et API (`api.plan` + `api.map`). Whatnot a les deux dès la v1 ; TikTok Shop n'a que le fichier pour l'instant. Le moteur ne fait **jamais** d'appel réseau : c'est `packages/services` qui exécute les requêtes planifiées par l'adaptateur et lui rend les réponses.
+- **Deux entrées possibles, une seule sortie** : fichier (`detect` + `parse`) et API (`api.plan` + `api.map`, importés par `importApiResponses`, même validation qu'un fichier ; leur type d'import a `source: 'api'`). Whatnot a les deux dès la v1 ; TikTok Shop n'a que le fichier pour l'instant. Le moteur ne fait **jamais** d'appel réseau : c'est `packages/services` qui exécute les requêtes planifiées par l'adaptateur et lui rend les réponses.
 
 ### 3 bis. Connexion et synchronisation d'un canal par API
 
@@ -212,7 +214,7 @@ subscriptions       (workspace_id, stripe_customer_id, plan, status, current_per
 Remarques :
 - `raw jsonb` sur les lignes de règlement conserve tous les postes d'origine : rien n'est perdu quand une plateforme ajoute une colonne.
 - Les commandes sont une **vue** agrégée de `order_lines`.
-- `listing_key` : TikTok = `sku_id` ; Whatnot = identifiant de variante de l'API, à défaut référence si remplie, sinon titre normalisé (`docs/02b` §3, `docs/02c` §4).
+- `listing_key` : TikTok = `sku_id` ; Whatnot = `variant:<id>`, à défaut `product:<id>`, `sku:<référence>`, `title:<titre normalisé>` (`docs/02c` §4).
 - `channel_connections` n'est lisible par le navigateur qu'à travers une vue sans `secret_ref` ; le secret n'est lu que par les tâches serveur.
 - Les indicateurs ne sont pas stockés : `packages/core` les calcule à partir des lignes, avec un cache par (boutique, canal, période, `data_version`).
 - Volumétrie attendue : 20 000 à 100 000 lignes par boutique et par an. Index sur `(workspace_id, channel, created_at)`.

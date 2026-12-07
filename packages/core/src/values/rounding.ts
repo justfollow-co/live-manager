@@ -41,3 +41,27 @@ export function roundCents(value: number): number {
 export function ratio(a: number, b: number): number | null {
   return b === 0 ? null : a / b;
 }
+
+/**
+ * Répartit un total en centimes au prorata de poids entiers positifs ou nuls, sans perdre un centime :
+ * parts arrondies vers le bas, puis les centimes restants aux plus grands restes (à égalité, dans l'ordre).
+ * Tous les poids nuls : parts égales. La somme des parts égale toujours le total.
+ */
+export function allocateCents(total: number, weights: readonly number[]): number[] {
+  if (weights.length === 0) return [];
+  const sum = weights.reduce((s, w) => s + w, 0);
+  const w = sum === 0 ? weights.map(() => 1) : weights;
+  const den = BigInt(sum === 0 ? weights.length : sum);
+  const sign = total < 0 ? -1n : 1n;
+  const abs = BigInt(Math.abs(total));
+  const parts = w.map((x) => (abs * BigInt(x)) / den);
+  const rests = w.map((x, i) => ({ i, rest: (abs * BigInt(x)) % den }));
+  let left = abs - parts.reduce((s, p) => s + p, 0n);
+  rests.sort((a, b) => (a.rest === b.rest ? a.i - b.i : a.rest > b.rest ? -1 : 1));
+  for (const { i } of rests) {
+    if (left === 0n) break;
+    parts[i] = (parts[i] ?? 0n) + 1n;
+    left -= 1n;
+  }
+  return parts.map((p) => Number(sign * p));
+}

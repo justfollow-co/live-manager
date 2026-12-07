@@ -36,6 +36,7 @@ function asExpected(f: ChannelFinance): Record<string, unknown> {
     customers_paid_total: eur(f.customersPaidTotalCents),
     statements_total: eur(f.statementsTotalCents),
     payments_received: eur(f.payoutsReceivedCents),
+    cancelled_orders_settled: eur(f.cancelledOrdersSettledCents),
     settled_breakdown: breakdown(f.components),
     observed_commission_rate_pct: f.commissionRate === null ? null : r2(f.commissionRate * 100),
     settle_ratio: f.settleRatio === null ? null : Math.round(f.settleRatio * 10_000) / 10_000,
