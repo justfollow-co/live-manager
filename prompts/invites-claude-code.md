@@ -100,7 +100,7 @@ Une ligne par article : prix d'achat et stock modifiables sur place, prix de rev
 File de rattachement : une proposition à la fois, « C'est le même article » / « Non », bouton « Détacher » dans le dépliage d'un article.
 Calculateur de marge : prix d'achat + prix de revente → marge par canal d'après les frais constatés ; sans historique sur un canal, afficher « marge avant frais de plateforme » et rien d'autre.
 Import et export CSV du catalogue, historique des prix.
-Critère : après import des jeux de test et chargement des prix de fixtures/settings.json, l'écran Argent affiche un résultat de 4 369,60 €.
+Critère : après import des jeux de test et chargement des prix de fixtures/settings.json, l'écran Argent affiche un résultat de 4 369,97 €.
 ```
 
 ## Étape 7 — Accueil, Lives, Argent

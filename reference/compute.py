@@ -4,12 +4,13 @@ Implémentation de RÉFÉRENCE des règles de calcul (docs/03-regles-de-calcul.m
 
 Ce script n'est pas le produit : il sert d'oracle. Il lit les jeux de test de fixtures/,
 applique les règles, et écrit fixtures/expected/*.json. Le moteur TypeScript (packages/core)
-doit reproduire ces fichiers à l'identique (tolérance : 0,01 € sur les montants).
+doit reproduire ces fichiers à l'identique (docs/03 §11).
 
 Usage :  python3 reference/compute.py            (régénère fixtures/expected/)
 Dépendance : openpyxl.
 """
 import csv, json, hashlib, os, sys
+from decimal import Decimal, ROUND_HALF_UP
 from datetime import datetime, timedelta
 from collections import defaultdict, Counter
 import openpyxl
@@ -224,6 +225,15 @@ def assign_sessions(orders, sessions):
 def r2(x):
     return round(x + 1e-9, 2)
 
+# Arrondi au centime (docs/03, « Arrondis ») : demi supérieur, appliqué une seule fois, là où la règle le dit.
+def cents(x):
+    """Montant en euros (float issu de sommes de valeurs à deux décimales) -> centimes entiers."""
+    return int((Decimal(repr(x)) * 100).quantize(Decimal(1), ROUND_HALF_UP))
+
+def round_cent(x):
+    """Valeur exacte (Decimal) arrondie au centime, demi supérieur -> euros (float à deux décimales)."""
+    return float(Decimal(x).quantize(Decimal("0.01"), ROUND_HALF_UP))
+
 def kpis(order_list, duration_h=None, first_seen=None):
     paid = [o for o in order_list if not o["is_cancelled"]]
     cancelled = [o for o in order_list if o["is_cancelled"]]
@@ -287,13 +297,21 @@ def live_reports(orders, sessions, metas):
 
 def unit_costs(catalog, settings):
     """Coût unitaire retenu par sku (docs/03 §5, §12.6). Prix d'achat absent => None (« inconnu »), jamais 0.
-    Les fixtures ne contiennent que des prix HT (purchase_price_ht)."""
-    vat = 1 + settings["vat"]["rate"] if not settings["vat"]["registered"] else 1
-    return {c["sku_id"]: (c["purchase_price_ht"] * vat if c.get("purchase_price_ht") is not None else None) for c in catalog}
+    Les fixtures ne contiennent que des prix HT (purchase_price_ht).
+    Le coût unitaire est arrondi au centime (demi supérieur) juste après la conversion de TVA, puis multiplié
+    par la quantité : la somme des coûts par article égale toujours le total (docs/03, « Arrondis »)."""
+    vat = 1 + Decimal(repr(settings["vat"]["rate"])) if not settings["vat"]["registered"] else Decimal(1)
+    return {c["sku_id"]: (round_cent(Decimal(repr(c["purchase_price_ht"])) * vat)
+                          if c.get("purchase_price_ht") is not None else None) for c in catalog}
 
 def settle_ratio(orders, details):
     """Taux de reversement constaté (§6.3) : règlements / (paiement + coupons) sur les commandes réglées,
     connues, non annulées et sans remboursement. None s'il n'y a aucun historique : pas de taux inventé."""
+    num, den, per_order = settle_parts(orders, details)
+    return (num / den if den else DEFAULT_SETTLE_RATIO), per_order
+
+def settle_parts(orders, details):
+    """Numérateur et dénominateur du taux constaté (en euros), et règlements cumulés par commande."""
     per_order = defaultdict(lambda: defaultdict(float))
     for d in details:
         if d["type"] == "Order":
@@ -304,7 +322,7 @@ def settle_ratio(orders, details):
         o = orders.get(oid)
         if o and not o["is_cancelled"] and v["Customer refund"] == 0:
             num += v["Total settlement amount"]; den += v["Customer payment"] + v["Platform discounts"]
-    return (num / den if den else DEFAULT_SETTLE_RATIO), per_order
+    return num, den, per_order
 
 def settled_lines(orders, details):
     """Lignes de relevé `Type = Order` cumulées par ligne de commande (order_id, sku_id), tous relevés
@@ -379,22 +397,26 @@ def product_report(orders, details, catalog, settings):
 def margin_after_fees(sold, settled, c, ratio):
     """« Marge » (§12.4) : après frais de la plateforme, par pièce.
     - Fenêtre : 30 derniers jours de vente, ou depuis le début si moins de 10 pièces dans la fenêtre.
-    - Prix de revente = CA vendeur / pièces (payé pour l'article + coupons de la plateforme), même base que la marge brute.
-    - Recette nette = règlement des lignes / pièces, port compris dans les deux sens, sur les seules lignes réglées
-      SANS remboursement (les retours s'affichent à part, taux de retour).
-    - Taux de marge = (recette nette − prix d'achat) / prix de revente. Peut dépasser la marge brute (port net positif)."""
+    - Prix de revente (liste des articles) = CA vendeur / pièces (payé pour l'article + coupons de la plateforme)
+      sur les commandes payées non annulées : disponible dès l'import des commandes.
+    - Base de la marge : les seules lignes réglées SANS remboursement (les retours s'affichent à part, taux de
+      retour). Sur ces lignes : prix de la base (`margin_price`, même définition que le prix de revente) et
+      recette nette = règlement / pièces, port compris dans les deux sens.
+    - Taux de marge = (recette nette − prix d'achat) / prix de la base. Peut dépasser la marge brute.
+    - Sans ligne de base : recette estimée = prix de revente × taux constaté, et le taux se rapporte au prix de revente."""
     last = max(o["created_at"] for o, _ in sold)
     window = [(o, l) for o, l in sold if o["created_at"] >= last - timedelta(days=MARGIN_WINDOW_DAYS)]
     if sum(l["qty"] for _, l in window) < MARGIN_MIN_PIECES:
         window = sold
     pieces = sum(l["qty"] for _, l in window)
     resale = sum(l["line_paid"] + l["platform_discount"] for _, l in window) / pieces if pieces else None
-    base = [settled[(o["order_id"], l["sku_id"])] for o, l in window
-            if (o["order_id"], l["sku_id"]) in settled and settled[(o["order_id"], l["sku_id"])]["Customer refund"] == 0]
-    base_pieces = sum(l["qty"] for o, l in window
-                      if (o["order_id"], l["sku_id"]) in settled and settled[(o["order_id"], l["sku_id"])]["Customer refund"] == 0)
-    parts = None
+    base_lines = [(o, l) for o, l in window
+                  if (o["order_id"], l["sku_id"]) in settled and settled[(o["order_id"], l["sku_id"])]["Customer refund"] == 0]
+    base = [settled[(o["order_id"], l["sku_id"])] for o, l in base_lines]
+    base_pieces = sum(l["qty"] for _, l in base_lines)
+    parts, price = None, resale
     if base_pieces:
+        price = sum(l["line_paid"] + l["platform_discount"] for _, l in base_lines) / base_pieces
         per = lambda col: sum(v[col] for v in base) / base_pieces
         net, estimated = per("Total settlement amount"), False
         # détail de l'info-bulle : ventes − frais ± port net ± ajustements = recette nette
@@ -407,6 +429,7 @@ def margin_after_fees(sold, settled, c, ratio):
     margin = net - c if net is not None and c is not None else None   # coût inconnu : « à compléter »
     return {"resale_price": r2(resale) if resale is not None else None,
             "pieces_settled": base_pieces,
+            "margin_price": r2(price) if price is not None else None,
             "net_per_piece": r2(net) if net is not None else None,
             "net_per_piece_estimated": estimated,
             "net_sales_per_piece": r2(parts["sales"]) if parts else None,
@@ -414,7 +437,7 @@ def margin_after_fees(sold, settled, c, ratio):
             "shipping_net_per_piece": r2(parts["shipping_net"]) if parts else None,
             "adjustments_per_piece": r2(parts["adjustments"]) if parts else None,
             "margin_per_piece": r2(margin) if margin is not None else None,
-            "margin_rate": r2(margin / resale) if margin is not None and resale else None}
+            "margin_rate": r2(margin / price) if margin is not None and price else None}
 
 def finance_report(orders, details, statements, payments, catalog, settings):
     cost = unit_costs(catalog, settings)
@@ -426,11 +449,15 @@ def finance_report(orders, details, statements, payments, catalog, settings):
     # Frais des commandes non réglées (§12.8) : taux constaté (rang 2), sinon taux saisi par le vendeur (rang 3),
     # sinon rien. Sans source, pas d'estimation du « à recevoir » ni de résultat (affichés « — »).
     manual = settings.get("manual_fees", {}).get("tiktok_shop")
+    # Estimation globale : base × taux, calculée exactement puis arrondie UNE fois, sur le total (docs/03, « Arrondis »).
     if ratio is not None:
-        pending_est, fee_source = pending_base * ratio, "observed"
+        num, den, _ = settle_parts(orders, details)
+        pending_est = round_cent(Decimal(cents(pending_base)) * cents(num) / cents(den) / 100)
+        fee_source = "observed"
     elif manual and manual.get("rate") is not None:
-        pending_est = sum(o["order_amount"] - (o["products_paid"] * manual["rate"] + manual.get("fixed_per_order", 0))
-                          for o in pending)
+        rate, fixed = Decimal(repr(manual["rate"])), Decimal(repr(manual.get("fixed_per_order", 0)))
+        pending_est = round_cent(sum(Decimal(cents(o["order_amount"])) / 100 - Decimal(cents(o["products_paid"])) / 100 * rate - fixed
+                                     for o in pending))
         fee_source = "manual_rate"
     else:
         pending_est, fee_source = None, None

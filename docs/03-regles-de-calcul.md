@@ -8,6 +8,13 @@ Les sections 1 à 11 décrivent le canal TikTok Shop, sur lequel tout a été v�
 
 Conventions : montants en **centimes entiers** dans le moteur et la base ; taux arrondis à l'affichage seulement ; heures dans le fuseau de la boutique.
 
+**Arrondis au centime.** Un montant n'a jamais de fraction de centime. Là où un calcul en produit une, on arrondit au centime, demi supérieur (0,005 € → 0,01 €), une seule fois, à l'endroit fixé ici :
+
+- **coût unitaire** : arrondi juste après la conversion de TVA (§5), puis multiplié par la quantité. La somme des coûts affichés par article égale donc toujours le total ;
+- **estimation globale** (« à recevoir » = base × taux, §6.3 ; ou avec le taux saisi, §12.8) : calculée exactement, arrondie une seule fois, sur le total — jamais commande par commande.
+
+Les montants par pièce (prix de revente, recette nette, marge) sont des moyennes affichées arrondies ; ils ne servent à aucun total.
+
 ---
 
 ## 1. Fusion des imports
@@ -114,7 +121,7 @@ Comparaisons affichées dans un rapport de live : contre la moyenne des 10 lives
   - le résultat global est quand même calculé, ces pièces comptées pour 0 € d'achat, mais il porte « estimé » et la pastille « N sans prix » ; le moteur expose le nombre de pièces (cadeaux à part) et le CA concernés (`missing_cost_pieces`, `missing_cost_gift_pieces`, `missing_cost_revenue`).
 - **Coût d'une pièce, ordre de repli** : prix d'achat de l'article → pour Whatnot, `cost_of_goods` du rapport financier s'il est rempli → coût moyen par canal saisi par le vendeur (enchères au titre générique, §12.3) → inconnu.
 - Saisie rapide : un prix pour tout un produit, appliqué à ses variantes ; modifiable variante par variante.
-- **Prix d'achat** saisi hors taxes. Coût unitaire retenu = `prix HT × (1 + taux de TVA)` si la boutique n'est pas assujettie (TVA non récupérable), sinon `prix HT`.
+- **Prix d'achat** saisi hors taxes. Coût unitaire retenu = `prix HT × (1 + taux de TVA)` si la boutique n'est pas assujettie (TVA non récupérable), sinon `prix HT`, **arrondi au centime** (demi supérieur) avant d'être multiplié par la quantité (voir « Arrondis » en tête).
 - Historique des prix d'achat avec date d'effet (un réassort peut changer de prix) : le coût d'une vente est celui en vigueur à la date de la commande.
 
 Indicateurs par variante et par produit : pièces, commandes, CA payé, coupons TikTok, **CA vendeur** (= payé + coupons), coût, marge brute et taux, montant remboursé (relevés), première et dernière vente, ventes des 3 et 7 premiers jours (réussite d'un lancement), stock théorique.
@@ -143,6 +150,8 @@ Commandes payées sans aucune ligne de relevé. Estimation v1 :
 `estimation = (order_amount + coupons TikTok + port offert par TikTok) × ratio`
 
 où `ratio` = somme des règlements / somme de (paiement + coupons) sur les commandes **réglées, non annulées, sans remboursement** du compte. Sur le jeu de test : 0,8604.
+
+Calcul exact (base × règlements / (paiement + coupons), en centimes), arrondi au centime **une seule fois, sur le total** des commandes en attente.
 
 Sans historique de règlements : le taux saisi par le vendeur s'il existe (§12.8). Sinon **aucune estimation** — aucun taux par défaut n'est inventé : « à recevoir » s'affiche « — » et la question « Sur 100 € vendus, combien la plateforme garde ? » remonte dans « À faire ». Le résultat porte alors « estimé ».
 
@@ -238,7 +247,7 @@ Seuils et formulations dans un fichier de règles unique, testé. Une rédaction
 - `lives.json` : 5 journées de live, hors-live, total.
 - `products.json`, `finance.json`, `stock.json`, `edge_cases.json`.
 - Tolérance : montants au centime près ; taux à 0,01 près ; l'ordre des listes est celui des fichiers attendus.
-- Le script de référence utilise des flottants arrondis à 2 décimales ; le moteur en centimes entiers peut différer d'un centime sur une somme : c'est accepté, pas plus.
+- Le script de référence arrondit aux mêmes endroits que le moteur (« Arrondis » en tête) : coût unitaire au centime, estimation globale une fois sur le total. Les totaux doivent donc être identiques au centime ; seuls les montants par pièce et les taux, qui sont des moyennes, peuvent différer d'un arrondi.
 
 ---
 
@@ -289,13 +298,16 @@ Chaque adaptateur déclare ses **capacités** (`has_cancellations`, `has_pending
 
 Pour chaque article et chaque canal, sur les 30 derniers jours de vente (ou depuis le début s'il y a moins de 10 pièces) :
 
-- **Prix de revente** = CA vendeur / pièces, c'est-à-dire ce que la cliente a payé pour l'article + les coupons de la plateforme (ils sont reversés au vendeur). Même base que la marge brute. Le prix affiché de la fiche est montré en info-bulle.
-- **Recette nette par pièce** = règlement des lignes de l'article / pièces, **port compris dans les deux sens** (port payé par la cliente, aide au port, étiquette facturée : l'étiquette est un vrai coût de vente, on ne la sort pas). Base : les seules lignes réglées **sans remboursement**, comme pour le taux de commission ; les retours s'affichent à part (taux de retour, §9). Tant qu'aucune pièce de cette base n'est réglée : prix de revente × taux de reversement constaté du canal (§6.3), étiqueté « estimé ».
+- **Prix de revente** (liste des articles) = CA vendeur / pièces sur les commandes payées non annulées, c'est-à-dire ce que la cliente a payé pour l'article + les coupons de la plateforme (ils sont reversés au vendeur). Même base que la marge brute ; disponible dès l'import des commandes. Le prix affiché de la fiche est montré en info-bulle.
+- **Base de la marge** : les seules lignes **réglées sans remboursement**, comme pour le taux de commission ; les retours s'affichent à part (taux de retour, §9). Sur ces mêmes lignes, on prend :
+  - le **prix de la base** = CA vendeur / pièces (même définition que le prix de revente, sur ces lignes seulement) ;
+  - la **recette nette par pièce** = règlement des lignes / pièces, **port compris dans les deux sens** (port payé par la cliente, aide au port, étiquette facturée : l'étiquette est un vrai coût de vente, on ne la sort pas).
+- Tant qu'aucune pièce de cette base n'est réglée : recette nette = prix de revente × taux de reversement constaté du canal (§6.3), étiquetée « estimé » ; le prix de la base est alors le prix de revente.
 - Sans règlement ni taux (constaté ou saisi, §12.8) : pas de recette nette, la marge n'existe pas ; on montre la marge brute avec la mention « avant frais ».
 - **Coût** = prix d'achat (HT ou TTC selon le réglage, converti selon la TVA §6.5), selon l'ordre de repli du §5. Coût inconnu → « à compléter ».
-- **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = (recette nette − prix d'achat) / prix de revente.
+- **Marge par pièce** = recette nette par pièce − coût. **Taux de marge** = (recette nette − prix d'achat) / **prix de la base** : prix et recette viennent des mêmes lignes. (Sur le jeu de test, `Pull_LEOPARD_BEIGE` : prix de revente 22,75 €, prix de la base 22,71 € ; le taux se rapporte à 22,71 €.)
 - La marge **peut dépasser la marge brute** quand le port encaissé dépasse l'étiquette (période d'étiquette offerte) : c'est réel, il n'y a pas de contrôle « marge ≤ marge brute ».
-- **Info-bulle** de la marge : ventes, − frais, ± port net, ± ajustements, − prix d'achat (par pièce, sur la base de la recette nette ; la somme des quatre premiers est la recette nette).
+- **Info-bulle** de la marge : prix de la base (ventes), − frais, ± port net, ± ajustements, − prix d'achat (par pièce, sur la base de la marge ; la somme des quatre premiers est la recette nette).
 
 Deux marges, deux noms, jamais côte à côte dans un tableau :
 
@@ -304,7 +316,7 @@ Deux marges, deux noms, jamais côte à côte dans un tableau :
 | **Marge** | après frais de la plateforme, par pièce et par canal (ci-dessus) | partout où l'on montre une marge au vendeur |
 | **Marge brute** | CA vendeur (payé + coupons de la plateforme) − coût d'achat, avant frais (§5) | info-bulle seulement ; ou seule, avec « avant frais », quand les frais du canal sont inconnus |
 
-Sortie du moteur par variante (`products.json`) : marge brute `gross_margin`, `gross_margin_rate` ; marge `resale_price`, `pieces_settled` (pièces de la base sans remboursement), `net_per_piece`, `net_per_piece_estimated`, `margin_per_piece`, `margin_rate` ; détail de l'info-bulle `net_sales_per_piece`, `fees_per_piece`, `shipping_net_per_piece`, `adjustments_per_piece` (nuls quand la recette est estimée) ; retours `returned_pieces`, `return_rate`.
+Sortie du moteur par variante (`products.json`) : marge brute `gross_margin`, `gross_margin_rate` ; marge `resale_price`, `pieces_settled` (pièces de la base sans remboursement), `margin_price` (prix de la base), `net_per_piece`, `net_per_piece_estimated`, `margin_per_piece`, `margin_rate` ; détail de l'info-bulle `net_sales_per_piece`, `fees_per_piece`, `shipping_net_per_piece`, `adjustments_per_piece` (nuls quand la recette est estimée) ; retours `returned_pieces`, `return_rate`.
 
 **Calculateur** (écran Articles, sans vente préalable) : l'utilisateur saisit un prix d'achat et un prix de revente ; le produit affiche, par canal, la marge après les frais du canal, pris dans l'ordre du §12.8 : constatés, sinon saisis par le vendeur. Sans l'un ni l'autre : « marge avant frais de plateforme » et la question du §12.8 — jamais de taux par défaut inventé.
 
