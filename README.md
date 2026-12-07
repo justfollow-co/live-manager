@@ -69,10 +69,36 @@ Comptes à créer le moment venu (étape 4) : Supabase (région Europe) et Verce
 - Les chiffres de la maquette sont fictifs : ils ne disent rien des frais réels de Whatnot.
 - Avant d'ouvrir au public : faire valider le traitement des données personnelles, les conditions d'utilisation et le traitement de la TVA par un juriste et un comptable (`docs/04` §5, `docs/03` §12.6).
 
+## Développer
+
+Prérequis : Node 22 (`.nvmrc`) et pnpm 10, activé par corepack (la version exacte est dans `package.json` → `packageManager`) ; Python 3 pour l'oracle.
+
+```
+corepack enable
+pnpm install
+pnpm dev            # application web sur http://localhost:3000
+pnpm test           # tests (Vitest) de tous les paquets
+pnpm lint           # ESLint, zéro avertissement toléré
+pnpm typecheck      # TypeScript strict, tous les paquets
+pnpm format:check   # Prettier (pnpm format pour corriger)
+pnpm build          # compilation de l'application web
+```
+
+Espace de travail :
+
+| Dossier | Rôle |
+|---|---|
+| `apps/web` | application Next.js (App Router) + Tailwind |
+| `packages/core` | moteur de calcul pur : ni React, ni Next, ni Supabase, ni module Node (vérifié par le lint et par les types) |
+| `packages/services` | couche de service appelée par l'interface et par l'API |
+| `packages/db` | migrations SQL Supabase (à partir de l'étape 4) |
+
+L'intégration continue (`.github/workflows/ci.yml`) lance format, lint, types, tests et compilation, puis régénère `fixtures/expected/` avec l'oracle et échoue au moindre écart.
+
 ## Vérifier l'oracle
 
 ```
-pip install openpyxl
+pip install openpyxl==3.1.5
 python3 reference/compute.py
 git diff fixtures/expected      # doit être vide
 ```
