@@ -9,3 +9,6 @@ coverage/
 .DS_Store
 # ne jamais ajouter de vrais exports TikTok au dépôt
 /private-exports/
+*.tsbuildinfo
+next-env.d.ts
+.vercel/

@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Pas de types Node : le moteur doit tourner dans un navigateur (CLAUDE.md, règle 2).
+    "types": []
+  },
+  "include": ["src"]
+}
