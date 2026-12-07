@@ -4,6 +4,7 @@ import type {
   Listing,
   OrderLine,
   Payout,
+  ProvidedSession,
   SettlementLine,
   Statement,
 } from '../model/schemas';
@@ -19,6 +20,8 @@ export interface MergedData {
   statements: Statement[];
   payouts: Payout[];
   listings: Listing[];
+  /** Sessions de live fournies par un canal (`docs/03` §12.1). */
+  sessions: ProvidedSession[];
 }
 
 const SEP = '\u001f';
@@ -40,7 +43,7 @@ function upsert<T>(map: Map<string, T>, key: string, value: T): void {
  * une ligne absente d'un import plus récent reste (les exports sont des fenêtres, pas des photos complètes).
  * Un fichier déjà importé (même empreinte) est ignoré et signalé. Fusionner deux fois ne change rien.
  * Clés : ligne de commande `(canal, commande, fiche)` ; ligne de règlement `(canal, clé de l'adaptateur)` ;
- * relevé `(canal, relevé)` ; versement `(canal, versement)` ; fiche `(canal, fiche)`.
+ * relevé `(canal, relevé)` ; versement `(canal, versement)` ; fiche `(canal, fiche)` ; session `(canal, live)`.
  */
 export function mergeImports(imports: readonly ChannelImport[]): MergedData {
   const seen = new Set<string>();
@@ -63,6 +66,7 @@ export function mergeImports(imports: readonly ChannelImport[]): MergedData {
   const statements = new Map<string, Statement>();
   const payouts = new Map<string, Payout>();
   const listings = new Map<string, Listing>();
+  const sessions = new Map<string, ProvidedSession>();
 
   for (const imp of ordered) {
     for (const l of imp.orderLines)
@@ -71,6 +75,7 @@ export function mergeImports(imports: readonly ChannelImport[]): MergedData {
       upsert(settlementLines, [l.channel, l.lineKey].join(SEP), l);
     for (const s of imp.statements) upsert(statements, [s.channel, s.statementId].join(SEP), s);
     for (const p of imp.payouts) upsert(payouts, [p.channel, p.payoutId].join(SEP), p);
+    for (const s of imp.sessions) upsert(sessions, [s.channel, s.sessionKey].join(SEP), s);
     for (const l of imp.listings) {
       const key = [l.channel, l.listingKey].join(SEP);
       const previous = listings.get(key);
@@ -86,6 +91,7 @@ export function mergeImports(imports: readonly ChannelImport[]): MergedData {
     statements: [...statements.values()],
     payouts: [...payouts.values()],
     listings: [...listings.values()],
+    sessions: [...sessions.values()],
   };
 }
 
