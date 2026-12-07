@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
-    "whatnot:record": "tsx whatnot-record.ts"
+    "whatnot:record": "tsx whatnot-record.ts",
+    "whatnot:types": "tsx whatnot-types.ts"
   },
   "dependencies": {
     "papaparse": "5.7.1"

@@ -73,6 +73,7 @@ Node 22 (`.nvmrc`), pnpm 10 par corepack (`packageManager` dans `package.json`).
 | `pnpm format:check` / `pnpm format` | Prettier : vérifier / corriger |
 | `pnpm build` | compilation de l'application web |
 | `pnpm core:report <dossier>` | résumé d'un dossier d'exports dans la console (lit `settings.json` s'il y en a un) |
+| `pnpm whatnot:types` | régénère les schémas de l'adaptateur Whatnot (`packages/core/src/channels/whatnot/api-schemas.gen.ts`) depuis `reference/whatnot-openapi.json` |
 | `pnpm whatnot:record` | enregistre un échantillon anonymisé de l'API Whatnot dans `fixtures/whatnot/api/` ; clé lue dans `WHATNOT_API_KEY`, lancé par le propriétaire du compte (voir `fixtures/whatnot/README.md`) |
 
 Oracle : `python3 reference/compute.py` (nécessite `openpyxl==3.1.5`) régénère `fixtures/expected/` ; un `git diff` vide prouve que rien n'a bougé. L'intégration continue le vérifie à chaque poussée.

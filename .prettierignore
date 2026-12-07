@@ -9,3 +9,4 @@ pnpm-lock.yaml
 .next/
 node_modules/
 coverage/
+*.gen.ts
