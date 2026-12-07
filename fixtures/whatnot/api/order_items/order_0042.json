@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "item_0042",
+      "order_id": "order_0042",
+      "product_id": "product_0002",
+      "variant_id": null,
+      "product_external_id": null,
+      "variant_external_id": null,
+      "purchased_item": {
+        "title": "VU A L'ECRAN - LIRE LA NOTE -PAS D'ANNULATION #46",
+        "description": "Le produit vendu est celui présenté à l'écran, veuillez lire la note du live avant d'enchérir. Les annulations ne sont pas acceptées.",
+        "sku": null
+      },
+      "quantity": 1,
+      "unit_price": {
+        "amount": "5",
+        "currency": "EUR"
+      },
+      "price_includes_tax": false,
+      "shipment_id": "shipment_0004"
+    }
+  ],
+  "next_cursor": null
+}

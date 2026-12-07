@@ -1,0 +1,2459 @@
+{
+  "recorded_at": "2026-12-07T19:22:55.090Z",
+  "base_url": "https://api.whatnot.com/seller-api/rest/v2",
+  "anonymized": {
+    "ids": true,
+    "usernames": true,
+    "seller_name_in_text": true,
+    "media": true,
+    "buyer_name": true,
+    "buyer_state": true,
+    "titles": false
+  },
+  "report": {
+    "window": {
+      "start": "2026-11-30T00:00:00.000Z",
+      "end": "2026-12-07T00:00:00.000Z"
+    },
+    "generation_seconds": 1,
+    "polls": 1,
+    "download_host": "seller-reports-prod.s3.amazonaws.com",
+    "url_expires_seconds": 604800,
+    "csv": {
+      "delimiter": ",",
+      "line_ending": "CRLF",
+      "has_bom": false,
+      "trailing_newline": true,
+      "header": [
+        "transaction_completed_at_utc",
+        "order_placed_at_utc",
+        "seller_id",
+        "transaction_type",
+        "transaction_message",
+        "order_id",
+        "listing_title",
+        "listing_description",
+        "product_category",
+        "buy_format",
+        "sale_type",
+        "quantity_sold",
+        "sku",
+        "cost_of_goods",
+        "livestream_id",
+        "livestream_title",
+        "buyer_name",
+        "buyer_state",
+        "buyer_country",
+        "shipment_id",
+        "transaction_currency",
+        "transaction_amount",
+        "buyer_paid",
+        "original_item_price",
+        "coupon_cost",
+        "post_coupon_price",
+        "seller_shipping_charge",
+        "commission_fee",
+        "commission_tax",
+        "processing_fee",
+        "processing_fee_tax",
+        "ledger_transaction_id"
+      ],
+      "rows": 231
+    }
+  },
+  "request_count": 268,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/users/me",
+      "query": {},
+      "status": 200,
+      "file": "users_me.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "orders/page-001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "query": {
+        "limit": "50",
+        "cursor": "cursor_0001"
+      },
+      "status": 200,
+      "file": "orders/page-002.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "query": {
+        "limit": "50",
+        "cursor": "cursor_0002"
+      },
+      "status": 200,
+      "file": "orders/page-003.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders",
+      "query": {
+        "limit": "50",
+        "cursor": "cursor_0003"
+      },
+      "status": 200,
+      "file": "orders/page-004.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0001/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0002/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0002.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0003/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0003.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0004/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0004.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0005/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0005.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0006/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0006.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0007/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0007.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0008/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0008.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0009/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0009.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0010/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0010.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0011/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0011.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0012/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0012.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0013/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0013.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0014/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0014.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0015/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0015.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0016/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0016.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0017/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0017.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0018/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0018.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0019/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0019.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0020/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0020.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0021/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0021.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0022/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0022.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0023/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0023.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0024/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0024.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0025/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0025.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0026/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0026.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0027/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0027.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0028/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0028.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0029/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0029.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0030/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0030.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0031/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0031.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0032/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0032.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0033/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0033.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0034/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0034.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0035/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0035.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0036/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0036.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0037/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0037.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0038/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0038.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0039/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0039.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0040/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0040.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0041/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0041.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0042/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0042.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0043/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0043.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0044/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0044.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0045/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0045.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0046/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0046.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0047/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0047.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0048/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0048.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0049/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0049.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0050/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0050.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0051/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0051.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0052/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0052.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0053/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0053.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0054/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0054.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0055/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0055.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0056/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0056.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0057/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0057.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0058/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0058.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0059/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0059.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0060/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0060.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0061/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0061.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0062/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0062.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0063/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0063.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0064/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0064.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0065/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0065.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0066/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0066.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0067/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0067.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0068/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0068.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0069/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0069.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0070/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0070.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0071/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0071.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0072/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0072.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0073/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0073.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0074/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0074.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0075/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0075.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0076/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0076.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0077/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0077.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0078/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0078.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0079/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0079.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0080/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0080.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0081/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0081.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0082/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0082.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0083/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0083.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0084/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0084.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0085/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0085.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0086/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0086.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0087/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0087.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0088/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0088.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0089/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0089.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0090/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0090.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0091/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0091.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0092/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0092.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0093/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0093.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0094/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0094.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0095/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0095.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0096/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0096.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0097/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0097.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0098/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0098.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0099/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0099.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0100/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0100.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0101/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0101.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0102/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0102.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0103/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0103.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0104/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0104.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0105/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0105.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0106/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0106.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0107/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0107.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0108/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0108.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0109/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0109.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0110/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0110.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0111/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0111.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0112/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0112.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0113/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0113.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0114/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0114.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0115/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0115.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0116/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0116.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0117/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0117.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0118/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0118.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0119/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0119.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0120/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0120.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0121/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0121.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0122/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0122.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0123/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0123.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0124/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0124.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0125/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0125.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0126/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0126.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0127/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0127.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0128/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0128.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0129/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0129.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0130/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0130.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0131/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0131.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0132/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0132.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0133/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0133.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0134/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0134.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0135/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0135.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0136/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0136.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0137/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0137.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0138/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0138.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0139/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0139.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0140/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0140.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0141/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0141.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0142/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0142.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0143/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0143.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0144/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0144.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0145/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0145.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0146/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0146.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0147/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0147.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0148/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0148.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0149/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0149.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0150/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0150.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0151/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0151.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0152/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0152.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0153/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0153.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0154/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0154.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0155/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0155.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0156/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0156.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0157/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0157.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0158/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0158.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0159/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0159.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0160/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0160.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0161/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0161.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0162/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0162.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0163/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0163.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0164/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0164.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0165/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0165.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0166/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0166.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0167/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0167.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0168/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0168.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0169/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0169.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0170/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0170.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0171/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0171.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0172/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0172.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0173/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0173.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0174/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0174.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0175/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0175.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0176/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0176.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0177/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0177.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0178/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0178.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0179/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0179.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0180/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0180.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0181/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0181.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0182/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0182.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0183/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0183.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0184/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0184.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0185/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0185.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0186/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0186.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0187/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0187.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0188/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0188.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0189/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0189.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0190/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0190.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0191/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0191.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0192/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0192.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0193/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0193.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0194/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0194.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0195/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0195.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0196/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0196.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0197/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0197.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0198/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0198.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0199/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0199.json"
+    },
+    {
+      "method": "GET",
+      "path": "/orders/order_0200/items",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "order_items/order_0200.json"
+    },
+    {
+      "method": "GET",
+      "path": "/shows",
+      "query": {
+        "status": "ended",
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "shows/ended-page-001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/shows",
+      "query": {
+        "status": "ended",
+        "limit": "50",
+        "cursor": "cursor_0005"
+      },
+      "status": 200,
+      "file": "shows/ended-page-002.json"
+    },
+    {
+      "method": "GET",
+      "path": "/shows",
+      "query": {
+        "status": "live",
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "shows/live-page-001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/shows",
+      "query": {
+        "status": "stopped",
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "shows/stopped-page-001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0001",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0002",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0002.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0003",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0003.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0004",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0004.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0005",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0005.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0006",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0006.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0007",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0007.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0008",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0008.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0009",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0009.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0010",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0010.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0011",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0011.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0012",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0012.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0013",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0013.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0014",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0014.json"
+    },
+    {
+      "method": "GET",
+      "path": "/analytics/shows/show_0015",
+      "query": {},
+      "status": 200,
+      "file": "analytics/show_0015.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "products/page-001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products",
+      "query": {
+        "limit": "50",
+        "cursor": "cursor_0006"
+      },
+      "status": 200,
+      "file": "products/page-002.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0001/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0001.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0003/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0003.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0008/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0008.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0009/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0009.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0010/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0010.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0011/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0011.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0012/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0012.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0004/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0004.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0005/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0005.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0013/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0013.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0006/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0006.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0007/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0007.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0014/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0014.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0015/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0015.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0016/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0016.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0017/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0017.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0018/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0018.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0019/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0019.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0020/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0020.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0021/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0021.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0022/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0022.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0023/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0023.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0024/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0024.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0025/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0025.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0026/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0026.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0027/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0027.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0028/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0028.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0029/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0029.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0030/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0030.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0031/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0031.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0032/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0032.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0033/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0033.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0034/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0034.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0035/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0035.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0036/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0036.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0037/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0037.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0038/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0038.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0039/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0039.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0040/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0040.json"
+    },
+    {
+      "method": "GET",
+      "path": "/products/product_0041/variants",
+      "query": {
+        "limit": "50"
+      },
+      "status": 200,
+      "file": "variants/product_0041.json"
+    },
+    {
+      "method": "POST",
+      "path": "/reports",
+      "query": {},
+      "body": {
+        "report_parameters": {
+          "report_type": "seller_financial_report",
+          "start_date": "2026-11-30T00:00:00.000Z",
+          "end_date": "2026-12-07T00:00:00.000Z"
+        }
+      },
+      "status": 201,
+      "file": "reports/create.json"
+    },
+    {
+      "method": "GET",
+      "path": "/reports/report_0001",
+      "query": {},
+      "status": 200,
+      "file": "reports/completed.json"
+    }
+  ]
+}

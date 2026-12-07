@@ -17,13 +17,15 @@ unset WHATNOT_API_KEY
 
 `read -rs` lit la clé sans l'afficher ni la laisser dans l'historique. Options : `--hide-show-titles` (titres de lives remplacés), `--report-end AAAA-MM-JJ` (fin de la semaine du rapport, par défaut maintenant), `--order-pages N` (pages de 50 commandes, 2 par défaut), `--overwrite`. Environ 150 requêtes, 1 minute à 4 requêtes par seconde, plus la génération du rapport (2 minutes au plus).
 
-### Ce que le script écrit
+### L'enregistrement présent (07/12/2026)
 
-- `NNNN-<méthode>-<route>.json` : une requête et sa réponse, dans l'ordre ; corps anonymisés.
-- `financial_report.csv` : le rapport financier, mêmes colonnes ; `buyer_name` vidé, descriptions retirées.
-- `findings.json` : constats calculés sur les réponses d'origine pour les points de `docs/02c` §6 (formes, comptes, noms de champs inconnus ; aucune valeur identifiante).
+Vendeur français en EUR ; disposition :
 
-Anonymisation : champs connus de l'OpenAPI seulement (un champ inconnu est retiré, son nom noté dans `findings.json`) ; identifiants remplacés par des pseudonymes **de même forme** et cohérents d'un fichier à l'autre ; pseudos, noms, URL, descriptions, vignettes retirés ; e-mails et numéros de téléphone retirés des textes. Avant d'écrire, le script vérifie qu'aucun fichier ne contient la clé, un identifiant d'origine ou un pseudo : sinon il n'écrit rien. Montants, dates, statuts, SKU et titres d'articles sont gardés : ce sont eux qu'il faut relire.
+- `manifest.json` : chaque requête dans l'ordre (méthode, route, paramètres, statut, fichier) — c'est la liste à rejouer — et les constats faits sur les réponses brutes (format du CSV, hôte et durée de validité de `report_url`).
+- `users_me.json`, `orders/page-NNN.json` (4 pages de 50), `order_items/<commande>.json` (200), `shows/<statut>-page-NNN.json`, `analytics/<live>.json` (15), `products/page-NNN.json`, `variants/<fiche>.json`, `reports/create.json`, `reports/completed.json`, `reports/financial.csv`.
+- Identifiants remplacés par `order_0001`, `show_0001`… : une même valeur d'origine donne le même pseudonyme partout, CSV compris ; le format d'origine des identifiants n'est plus visible (il est noté dans `docs/02c` §6). `buyer_name`, `buyer_state`, pseudos, nom de la boutique, images et liens retirés ; titres de lives et d'articles gardés.
+
+Cet enregistrement a été produit par une autre version du script que celle de `scripts/` (qui écrit `NNNN-<méthode>-<route>.json`, `financial_report.csv` et `findings.json`, avec des pseudonymes de même forme). Les tests de l'adaptateur rejouent cet enregistrement-ci.
 
 Idéalement avec des articles portant la même référence (SKU) que dans les fichiers TikTok de `fixtures/`, pour le jeu croisé.
 

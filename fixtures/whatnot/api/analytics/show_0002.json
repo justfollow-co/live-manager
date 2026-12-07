@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0002",
+  "title": "LIVE DE FOLIE : CULLIGAN À 900 € AU LIEU DE 1 822 € | TOUS LES ACCESSOIRES DÉPART 1 €",
+  "start_time": "2026-12-02T19:58:53.446Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "1200.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "1111.38",
+    "currency": "EUR"
+  },
+  "orders_count": 67,
+  "average_order_value": {
+    "amount": "17.91",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 14,
+  "giveaway_spend": {
+    "amount": "-39.58",
+    "currency": "EUR"
+  },
+  "show_impression_count": 9923,
+  "show_clickthrough_rate": 20.92,
+  "buyers_count": 40,
+  "first_time_buyers_count": 24,
+  "returning_buyers_count": 16,
+  "giveaway_winners_count": 13,
+  "first_time_giveaway_winners_count": 10,
+  "returning_giveaway_winners_count": 3,
+  "buyer_shares_count": 100,
+  "stream_minutes": 228,
+  "max_concurrent_viewers": 130,
+  "total_views": 2323,
+  "distinct_viewers_count": 1266,
+  "average_rating": null
+}

@@ -1,0 +1,9 @@
+{
+  "id": "user_0001",
+  "username": "vendeur_test",
+  "display_name": "Boutique test",
+  "image": null,
+  "seller_currency": "EUR",
+  "country_code": "FR",
+  "can_go_live": true
+}

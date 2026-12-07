@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0012",
+  "title": "Boutique test LE RETOUR - ACTIVE LA CLOCHE POUR NE RIEN RATER",
+  "start_time": "2026-09-08T10:26:14.214Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "1609.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "1351.68",
+    "currency": "EUR"
+  },
+  "orders_count": 81,
+  "average_order_value": {
+    "amount": "19.86",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 19,
+  "giveaway_spend": {
+    "amount": "-86.83",
+    "currency": "EUR"
+  },
+  "show_impression_count": 24495,
+  "show_clickthrough_rate": 15.24,
+  "buyers_count": 52,
+  "first_time_buyers_count": 38,
+  "returning_buyers_count": 14,
+  "giveaway_winners_count": 18,
+  "first_time_giveaway_winners_count": 14,
+  "returning_giveaway_winners_count": 4,
+  "buyer_shares_count": 37,
+  "stream_minutes": 325,
+  "max_concurrent_viewers": 104,
+  "total_views": 3227,
+  "distinct_viewers_count": 1527,
+  "average_rating": 4.771276595745
+}

@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0006",
+  "title": "On reprend ?! ",
+  "start_time": "2026-10-21T18:15:53.766Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "146.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "120.09",
+    "currency": "EUR"
+  },
+  "orders_count": 7,
+  "average_order_value": {
+    "amount": "20.86",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 3,
+  "giveaway_spend": {
+    "amount": "-10.62",
+    "currency": "EUR"
+  },
+  "show_impression_count": 3158,
+  "show_clickthrough_rate": 16.18,
+  "buyers_count": 3,
+  "first_time_buyers_count": 0,
+  "returning_buyers_count": 3,
+  "giveaway_winners_count": 3,
+  "first_time_giveaway_winners_count": 1,
+  "returning_giveaway_winners_count": 2,
+  "buyer_shares_count": 85,
+  "stream_minutes": 118,
+  "max_concurrent_viewers": 57,
+  "total_views": 598,
+  "distinct_viewers_count": 326,
+  "average_rating": 5
+}

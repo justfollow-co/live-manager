@@ -4,7 +4,7 @@
 
 > **Sources.** Le document OpenAPI 2.0.0 fourni le 07/12/2026 : **`reference/whatnot-openapi.json` fait foi** (document propriétaire de Whatnot : dépôt privé, ne pas le redistribuer). Les types de l'adaptateur sont générés depuis lui. Authentification, débit et webhooks : documentation https://developers.whatnot.com/ lue le même jour. API ouverte à tous les vendeurs depuis le 29/10/2026, encore très mouvante (voir le journal des modifications).
 >
-> **Pas encore vérifié sur un vrai compte** : voir §6. Il n'y a pas de bac à sable.
+> **Vérifié le 07/12/2026 sur un vrai compte** (vendeur français, EUR) : 200 commandes, 71 lives terminés dont 15 avec leurs chiffres, 100 fiches, un rapport financier d'une semaine (231 lignes). Réponses anonymisées dans `fixtures/whatnot/api/`. Réponses aux questions ouvertes et écarts : §6. Il n'y a pas de bac à sable.
 
 ## 1. Accès
 
@@ -16,7 +16,7 @@
 | OAuth 2.0 | code d'autorisation ; `https://api.whatnot.com/seller-api/rest/oauth/authorize`, `…/oauth/token` ; métadonnées `https://api.whatnot.com/.well-known/oauth-authorization-server/seller-api` ; jetons `wn_access_tk_` ; `POST /users/disconnect` retire l'installation |
 | Débit | 10 requêtes/s par vendeur et par application ; 429 + `Retry-After` |
 | Pagination | `limit` (1 à 50, défaut 10), `cursor`, `reverse` (défaut `true` = plus récent d'abord) ; réponse `{ data, next_cursor }` |
-| Montants | objet `Money` : `amount` **chaîne décimale en unité principale** (`"42.00"`), `currency` ISO 4217 → convertir en centimes par lecture de chaîne, jamais par flottant |
+| Montants | objet `Money` : `amount` **chaîne décimale en unité principale**, `currency` ISO 4217 → convertir en centimes par lecture de chaîne, jamais par flottant. **Observé : sans décimale ou avec deux** (`"34"`, `"0.64"`, `"1932.20"`) |
 | Dates | ISO 8601 UTC |
 | Erreurs | `missing-scope` (403), `unauthenticated` (401), `rate-limited` (429), `service-unavailable` (503)… |
 
@@ -38,7 +38,7 @@
 |---|---|---|
 | `GET /users/me` | — | vérifier la clé ; `id`, `username`, `seller_currency`, `country_code` |
 | `GET /orders` | `read:orders` | commandes, plus récentes d'abord ; **aucun filtre de date ni de statut** |
-| `GET /orders/{id}/items` | `read:orders` | lignes : **un appel par commande** |
+| `GET /orders/{id}/items` | `read:orders` | lignes : **un appel par commande** (paginé lui aussi : `limit`, `cursor`) |
 | `GET /shows?status=…` | `read:shows` | lives ; **le statut par défaut est `scheduled`** : demander explicitement `ended`, `live`, `stopped` ; pas de filtre de date |
 | `GET /analytics/shows/{show_id}` | `read:reports` | chiffres du live calculés par Whatnot |
 | `POST /reports` puis `GET /reports/{id}` | `write:reports`, `read:reports` | rapport financier : **les frais réels**, une ligne par transaction |
@@ -54,9 +54,9 @@ Aucune autre route d'écriture n'apparaît dans le code.
 
 **Ligne** (`OrderItem`) : `id`, `order_id`, `product_id`, `variant_id`, `product_external_id`, `variant_external_id`, `purchased_item` { `title`, `description`, `sku` au moment de l'achat }, `quantity`, `unit_price`, `price_includes_tax`, `shipment_id`.
 
-**Live** (`Show`) : `id`, `title`, `status` (`scheduled`, `live`, `stopped`, `ended`, `cancelled`), `visibility`, `scheduled_start_at` (**pas** mis à jour au démarrage réel), `ended_at`, `created_at`, `updated_at`.
+**Live** (`Show`) : `id`, `title`, `status` (`scheduled`, `live`, `stopped`, `ended`, `cancelled`), `visibility`, `scheduled_start_at` (l'OpenAPI dit qu'il n'est **pas** mis à jour au démarrage ; observé : égal à `ShowAnalytics.start_time` à moins d'une seconde près sur 15 lives sur 15 — on prend quand même `start_time`), `ended_at`, `created_at`, `updated_at`.
 
-**Chiffres d'un live** (`ShowAnalytics`) : `calculation_status` (`NOT_ENDED`, `PENDING`, `GENERATED`, `WILL_NOT_BE_CALCULATED`) · `start_time` (**début réel**) · `stream_minutes` · `sales` (brut) · `estimated_earnings` (peut être négatif) · `orders_count`, `average_order_value` (hors cadeaux) · `giveaway_orders_count`, `giveaway_spend` · `buyers_count`, **`first_time_buyers_count`, `returning_buyers_count`** · spectateurs (`total_views`, `distinct_viewers_count`, `max_concurrent_viewers`) · `average_rating`. Tout est nul tant que le statut n'est pas `GENERATED`.
+**Chiffres d'un live** (`ShowAnalytics`) : `calculation_status` (`NOT_ENDED`, `PENDING`, `GENERATED`, `WILL_NOT_BE_CALCULATED`) · `start_time` (**début réel**) · `stream_minutes` · `sales` (brut) · `estimated_earnings` (peut être négatif) · `orders_count`, `average_order_value` (hors cadeaux) · `giveaway_orders_count`, `giveaway_spend` · `buyers_count`, **`first_time_buyers_count`, `returning_buyers_count`** · spectateurs (`total_views`, `distinct_viewers_count`, `max_concurrent_viewers`) · `average_rating`. Tout est nul tant que le statut n'est pas `GENERATED` ; **observé : aussi nul (`orders_count`, `sales`…) sur un live `GENERATED` sans vente** (2 sur 15). `stream_minutes` = `ended_at − start_time` **arrondi à la minute la plus proche** (15 sur 15) : une durée d'horloge, pas un temps d'antenne.
 
 **Rapport** (`Report`) : `POST /reports` avec `report_parameters` { `report_type`, … } → création `pending`, génération asynchrone → `GET /reports/{id}` jusqu'à `completed` → `report_url` (CSV). Une demande identique déjà en cours ou récente renvoie le même rapport. Types : `seller_financial_report`, `analytics_overview_report` (une ligne par jour), `analytics_livestreams_report` (une ligne par live).
 
@@ -69,10 +69,16 @@ Une ligne CSV par transaction, colonnes dans cet ordre :
 `transaction_completed_at_utc` · `order_placed_at_utc` · `seller_id` · **`transaction_type`** · `transaction_message` · **`order_id`** · `listing_title` · `listing_description` · `product_category` · `buy_format` · `sale_type` · `quantity_sold` · **`sku`** · `cost_of_goods` · **`livestream_id`** · `livestream_title` · `buyer_name` · `buyer_state` · `buyer_country` · `shipment_id` · `transaction_currency` · **`transaction_amount`** · `buyer_paid` · `original_item_price` · `coupon_cost` · `post_coupon_price` · **`seller_shipping_charge`** · **`commission_fee`** · **`commission_tax`** · **`processing_fee`** · **`processing_fee_tax`** · `ledger_transaction_id`
 
 - `transaction_type` : `ORDER_EARNINGS`, `SHIPPING_CHARGE`, `CARRIER_ADJUSTMENT`, `CARRIER_ADJUSTMENT_REFUND`, `ORDER_REFUND`, `ORDER_REFUND_SHIPPING_COSTS`, `APPEALED_ORDER_REFUND`, `APPEALED_ORDER_REFUND_SHIPPING_COSTS`, `TIP`.
-- `transaction_amount` : montant signé de la transaction (négatif pour les charges et remboursements), en unité principale.
-- Les colonnes de frais et d'article ne sont remplies que sur `ORDER_EARNINGS`.
+- `transaction_amount` : montant signé de la transaction (négatif pour les charges et remboursements), en unité principale. **Vérifié sur 228 lignes `ORDER_EARNINGS` sur 228** : `transaction_amount = post_coupon_price − commission_fee − commission_tax − processing_fee − processing_fee_tax − seller_shipping_charge`. Les frais sont des **nombres positifs** à soustraire (aucun négatif) ; seul `transaction_amount` est signé.
+- Les colonnes d'article ne sont remplies que sur `ORDER_EARNINGS` ; ailleurs les montants valent `0.0`. **Aucune cellule de montant vide** sur 231 lignes.
+- **Format observé** : virgule, fins de ligne CRLF, sans BOM, une ligne d'en-têtes, guillemets seulement si nécessaire ; dates `YYYY-MM-DD HH:MM:SS.ffffff` en UTC sans fuseau ; nombres avec un point et **une ou deux décimales** (`34.0`, `3.54`).
+- **Cadeau** : ligne `ORDER_EARNINGS` avec `buy_format = GIVEAWAY`, prix `0.0`, `seller_shipping_charge` = port pris en charge par le vendeur, `transaction_amount` négatif d'autant.
+- **Pourboire** (`TIP`) : `order_id` vide, `order_placed_at_utc = 1970-01-01 00:00:00` (valeur sentinelle, sans fraction), `quantity_sold = 0`, `livestream_id` rempli, montant positif sans frais.
+- `buy_format` : `AUCTION`, `GIVEAWAY` observés ; `sku` et `sale_type` vides sur tout le rapport de ce vendeur.
 - Le rapport ne contient ni le port payé par l'acheteur ni la taxe collectée : ils sont dans la commande (`amounts.shipping`, `amounts.tax`).
-- `buyer_name` (pseudo) : **ne jamais le stocker** ; l'ignorer à la lecture.
+- `buyer_name` (pseudo) et `buyer_state` : **ne jamais les stocker** ; les ignorer à la lecture. **`transaction_message` non plus** : sur un `TIP`, il contient le pseudo de l'acheteuse (« Received a tip from … »).
+- `buyer_paid` : égal à `amounts.total` de la commande dans 160 cas sur 177, pas toujours ; non utilisé.
+- `report_url` : adresse S3 présignée (`seller-reports-prod.s3.amazonaws.com`), valable 7 jours (`X-Amz-Expires=604800`) ; à télécharger **sans** l'en-tête `Authorization` de Whatnot, et hôte à autoriser côté serveur.
 
 C'est le même contenu que le « Seller Weekly Orders Report » de `docs/02b`, avec des en-têtes en minuscules.
 
@@ -89,7 +95,7 @@ C'est le même contenu que le « Seller Weekly Orders Report » de `docs/02b`, a
 | référence pour le rattachement aux articles | `purchased_item.sku`, sinon `variant_external_id` |
 | CA produits | `amounts.subtotal` moins le coupon vendeur ; réparti entre les lignes au prorata de `unit_price × quantity` |
 | total payé | `amounts.total` (taxe comprise : info-bulle) |
-| annulée | `status ∈ {cancelled, failed}` |
+| annulée | `status ∈ {cancelled, failed}` — **l'état de la commande l'emporte sur le rapport** : une commande annulée peut garder sa ligne `ORDER_EARNINGS` (§6, point 4) ; une `failed` n'y apparaît jamais |
 | cadeau | `transaction_type = giveaway` |
 | live | `show_id` ; début = `ShowAnalytics.start_time`, à défaut première commande ; durée = `stream_minutes`, à défaut `ended_at − début` |
 | ligne de règlement | une ligne du rapport financier ; clé `ledger_transaction_id` ; rattachée par `order_id` |
@@ -122,19 +128,29 @@ Une clé ouvre le compte vendeur du client : c'est le secret le plus sensible du
 - Les appels à Whatnot partent **du serveur uniquement**.
 - « Déconnecter » efface la clé aussitôt (OAuth : `POST /users/disconnect`) ; le vendeur est invité à la supprimer aussi côté Whatnot.
 
-## 6. Reste à vérifier sur un vrai compte (étape 3)
+## 6. Vérifié sur un vrai compte (07/12/2026)
 
-1. Le CSV réel du rapport financier : séparateur, cellules vides, signe des colonnes de frais, format des nombres.
-2. Une commande à plusieurs articles : une ligne `ORDER_EARNINGS` par article ou par commande ? (clé de rapprochement avec les `OrderItem`)
-3. `order_id` du rapport = `Order.id` de l'API ? `livestream_id` = `Show.id` ?
-4. L'ordre de `GET /orders` (création ou mise à jour) et le comportement de `updated_at` sur une annulation ou un remboursement.
-5. Délai entre une commande `completed` et son apparition dans le rapport.
-6. Durée de validité de `report_url`.
-7. `ShowAnalytics.start_time` et `stream_minutes` pour un live interrompu puis repris.
-8. Où lire la dépense de promotion d'un live (rien dans l'API : saisie manuelle en attendant).
-9. Pour un vendeur français : contenu de `tax`, valeur de `price_includes_tax`, qui collecte la TVA (capacité `platformCollectsVat`).
-10. OAuth : déclaration de l'application dans le tableau de bord développeur, validation éventuelle par Whatnot, adresse de retour, abonnement aux webhooks.
-11. Les conditions d'utilisation de l'API pour un service tiers.
+Échantillon (`fixtures/whatnot/api/`) : un vendeur français en EUR ; les 200 commandes les plus récentes (28/11 → 04/12 : 175 enchères, 25 cadeaux ; 168 `pending_fulfillment`, 9 `completed`, 6 `cancelled`, 17 `failed`), une ligne chacune ; 71 lives `ended`, 15 avec leurs chiffres ; 100 fiches et leurs variantes ; un rapport financier sur la fin de transaction du 30/11 au 07/12 (228 `ORDER_EARNINGS`, 3 `TIP`). Chaque chiffre ci-dessous est recalculé sur ces fichiers, sauf mention « d'après l'enregistrement » (constat fait sur les réponses brutes, que l'anonymisation ne laisse plus vérifier).
+
+1. **Format du CSV** — ✅ voir §3 : virgule, CRLF, sans BOM, frais positifs, seul `transaction_amount` signé, identité des montants vraie sur 228 lignes sur 228, aucune cellule de montant vide.
+2. **Commande à plusieurs articles** — ⚠️ **non observé**. Les 200 commandes ont une seule ligne de quantité 1, et le rapport a exactement une ligne `ORDER_EARNINGS` par `order_id` (228 sur 228). Rapprochement par `order_id` ; si une commande avait plusieurs lignes, la règle actuelle (prorata) s'appliquerait, sans preuve.
+3. **Identifiants** — ✅ `order_id` du rapport = `Order.id` : les 177 commandes du rapport présentes dans l'échantillon ont le même pseudonyme dans les deux (les 51 autres sont plus anciennes que la 200ᵉ commande). `livestream_id` = `Show.id` = `Order.show_id` (3 lives sur 3). Format brut d'après l'enregistrement : `Order.id` numérique, `Show.id` uuid — à garder en chaînes.
+4. **Ordre et mises à jour** — ✅ `GET /orders` est trié par **`created_at` décroissant** (0 inversion sur 200) et non par `updated_at` (11 inversions). Annulation : `cancelled_at` rempli, `updated_at` à 2–4 ms de lui. `failed` : `cancelled_at` nul, `updated_at` 2 s après la création, jamais dans le rapport. ⚠️ **2 commandes annulées gardent une ligne `ORDER_EARNINGS` positive**, sans `ORDER_REFUND` dans la semaine ; 4 autres annulées n'y sont pas. Remboursement après livraison : non observé.
+5. **Délai d'apparition** — la ligne `ORDER_EARNINGS` existe **dès le paiement, avant l'expédition** (les 168 `pending_fulfillment` sont dans le rapport). `transaction_completed_at_utc − order_placed_at_utc` : médiane 2,2 h, maximum 41 h. Génération du rapport : 1 s pour une semaine (d'après l'enregistrement). Un seul relevé ne mesure pas le retard d'ingestion annoncé (24 h) : on garde la règle des 48 h.
+6. **Validité de `report_url`** — ✅ 7 jours (`X-Amz-Expires=604800`), hôte `seller-reports-prod.s3.amazonaws.com` (d'après l'enregistrement : l'URL n'est pas conservée).
+7. **Live interrompu puis repris** — ⚠️ **non observé**. Sur 15 lives, `stream_minutes` = `ended_at − start_time` arrondi à la minute la plus proche : une coupure serait donc probablement comptée dans la durée.
+8. **Dépense de promotion** — ✅ rien dans l'OpenAPI ni dans les réponses : saisie manuelle (`ads: manual`).
+9. **TVA, vendeur français** — `price_includes_tax = false` sur 200 lignes sur 200. `amounts.tax` = `amounts.shipping / 6` (TVA à 20 % **comprise dans le port**) sur 119 des 123 commandes avec port ; 0 sinon. `total = subtotal + shipping` sur 197 commandes sur 200 (la taxe ne s'ajoute pas ; aucune remise `applied_discount` observée). Lecture : Whatnot ne collecte pas de TVA sur les articles, seulement celle du port qu'il facture → `platformCollectsVat: false` pour les articles. ⚠️ Déduction à confirmer auprès de Whatnot ou du comptable.
+10. **OAuth** — non vérifiable par l'API : déclaration de l'application, adresse de retour et webhooks se règlent dans le tableau de bord développeur. Ouvert.
+11. **Conditions d'utilisation pour un service tiers** — non vérifiable par l'API, à lire par le propriétaire du produit. Ouvert.
+
+**Écarts et surprises**
+- **`buyer` est rempli** (identifiant et pseudo) sur les 200 commandes, alors que le §3 le dit nul sans `read:customers`. Soit la clé de l'enregistrement avait cette autorisation, soit l'API le renvoie quand même. Dans les deux cas : l'adaptateur ignore `buyer`, rien n'est stocké.
+- **3 commandes sur 200 où `total ≠ subtotal + shipping`** : une `failed` (total = sous-total, port absent), une `pending_fulfillment` (total = port seul, 3,54 €), une `completed` (total 22 € pour un sous-total de 32 €, sans remise déclarée). Inexpliqué : le règlement du rapport fait foi pour l'argent ; `amounts.total` n'est qu'un « payé par les clientes ».
+- **Aucune référence** chez ce vendeur : `sku`, `variant_id`, `product_external_id`, `variant_external_id` nuls sur les 200 lignes, `sku` vide dans le rapport. `listing_key` retombe sur `product_id` ; chaque lot d'enchère est une fiche. Le rattachement par référence entre canaux ne s'appliquera pas à ce compte ; il faudra un autre compte (ou des SKU saisis) pour le jeu croisé de l'étape 3.
+- Commission très variable (souvent nulle), frais de paiement autour de 2 % de (prix + port) : aucun taux constant, aucun taux prérempli.
+- Les 200 commandes les plus récentes couvrent 6 jours : la première synchronisation d'un compte actif se compte en milliers de commandes, et autant d'appels pour les lignes (une par commande).
+- Le rapport donne le même `shipment_id` pseudonymisé aux 3 pourboires et à 2 ventes : probablement une valeur sentinelle commune côté Whatnot, que l'anonymisation ne laisse pas voir. Ne pas s'en servir pour les pourboires.
 
 ## 7. Clé collée aujourd'hui, un clic demain
 

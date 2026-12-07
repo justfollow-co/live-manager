@@ -1,0 +1,39 @@
+{
+  "show_id": "show_0005",
+  "title": "Boutique test LIVE",
+  "start_time": "2026-10-23T19:37:37.515Z",
+  "started_by_username": null,
+  "calculation_status": "GENERATED",
+  "sales": {
+    "amount": "195.00",
+    "currency": "EUR"
+  },
+  "estimated_earnings": {
+    "amount": "158.75",
+    "currency": "EUR"
+  },
+  "orders_count": 14,
+  "average_order_value": {
+    "amount": "13.93",
+    "currency": "EUR"
+  },
+  "giveaway_orders_count": 4,
+  "giveaway_spend": {
+    "amount": "-14.16",
+    "currency": "EUR"
+  },
+  "show_impression_count": 2975,
+  "show_clickthrough_rate": 20.03,
+  "buyers_count": 10,
+  "first_time_buyers_count": 6,
+  "returning_buyers_count": 4,
+  "giveaway_winners_count": 4,
+  "first_time_giveaway_winners_count": 1,
+  "returning_giveaway_winners_count": 3,
+  "buyer_shares_count": 97,
+  "stream_minutes": 60,
+  "max_concurrent_viewers": 89,
+  "total_views": 511,
+  "distinct_viewers_count": 323,
+  "average_rating": 5
+}
