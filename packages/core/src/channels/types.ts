@@ -98,10 +98,41 @@ export interface ChannelApi {
   nextCursor(responses: readonly ApiResponse[], previous: SyncCursor | null, now: Date): SyncCursor;
 }
 
+/**
+ * Teinte du canal dans l'interface : nom d'un jeton de docs/07 §3 (une teinte froide par canal, jamais chaude).
+ * Les écrans la lisent ici ; ils ne testent jamais le nom d'un canal (CLAUDE.md, règle 9).
+ */
+export type ChannelHue = 'accent' | 'wn';
+
+/** Une étape d'un tutoriel (docs/06 §1) : un verbe, une phrase, et au besoin un lien ou une liste exacte. */
+export interface TutorialStep {
+  title: string;
+  text: string;
+  /** Bouton vers la bonne page de la plateforme. */
+  link?: { label: string; url: string };
+  /** Cases à cocher, avec leur libellé exact chez la plateforme. */
+  checklist?: readonly { code: string; label: string; note?: string }[];
+}
+
+/** Tutoriel « connecter ton compte » d'un canal qui se connecte par clé (docs/06 §5). */
+export interface ConnectTutorial {
+  title: string;
+  /** À quoi ça sert, quand, sur quel appareil (en tête du tutoriel). */
+  purpose: string;
+  when: string;
+  device: string;
+  steps: readonly TutorialStep[];
+  /** Début attendu de la clé (aide au collage). */
+  keyPrefix: string;
+  /** La seule phrase de réassurance sous le champ. */
+  reassurance: string;
+}
+
 export interface ChannelAdapter {
   id: ChannelId;
   /** Libellé affiché du canal. */
   label: string;
+  hue: ChannelHue;
   capabilities: ChannelCapabilities;
   fileKinds: readonly FileKind[];
   /** Reconnaît un fichier d'après son nom, son format et ses en-têtes ; `null` s'il n'est pas de ce canal. */
@@ -110,6 +141,8 @@ export interface ChannelAdapter {
   parse(file: ParsedFile, kind: FileKind, ctx: ParseContext): AdapterImport;
   /** Canal qui se connecte aussi par API. */
   api?: ChannelApi;
+  /** Tutoriel de connexion par clé ; présent si et seulement si `api` l'est. */
+  connectTutorial?: ConnectTutorial;
 }
 
 export type { ImportWarning };

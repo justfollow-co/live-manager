@@ -138,6 +138,7 @@ export function listingOf(l: OrderLine): Listing {
 export const testAdapter: ChannelAdapter = {
   id: 'test',
   label: 'Canal de test',
+  hue: 'accent',
   capabilities: {
     sessions: 'detected',
     fees: 'separate_file',

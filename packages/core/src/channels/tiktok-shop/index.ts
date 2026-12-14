@@ -39,6 +39,7 @@ function detect(probe: FileProbe): FileKind | null {
 export const tiktokShopAdapter: ChannelAdapter = {
   id: CHANNEL_ID,
   label: CHANNEL_LABEL,
+  hue: 'accent',
   capabilities: {
     sessions: 'detected',
     fees: 'separate_file',

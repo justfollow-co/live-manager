@@ -12,6 +12,7 @@ import {
   REQUIRED_SCOPES,
 } from './constants';
 import { readFinancialReport } from './report';
+import { CONNECT_TUTORIAL } from './tutorials';
 
 /** Assez d'en-têtes caractéristiques pour reconnaître le rapport, même s'il en manque un (erreur nommée ensuite). */
 const MIN_SIGNATURE_MATCHES = 4;
@@ -31,6 +32,8 @@ function detect(probe: FileProbe): FileKind | null {
 export const whatnotAdapter: ChannelAdapter = {
   id: CHANNEL_ID,
   label: CHANNEL_LABEL,
+  hue: 'wn',
+  connectTutorial: CONNECT_TUTORIAL,
   capabilities: {
     sessions: 'provided',
     fees: 'api_report',

@@ -15,9 +15,12 @@ export type {
   ChannelAdapter,
   ChannelApi,
   ChannelCapabilities,
+  ChannelHue,
+  ConnectTutorial,
   FileKind,
   ParseContext,
   SyncCursor,
+  TutorialStep,
 } from './channels/types';
 export { adapterFor, channelAdapters } from './channels/registry';
 
