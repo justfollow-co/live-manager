@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { getMigrations } from 'better-auth/db/migration';
-import { beforeAll, expect, it } from 'vitest';
+import { beforeAll, expect, it, vi } from 'vitest';
 import { describeDb } from '@live-manager/db/testing';
 import { getSessionUser, requireVerifiedEmail } from '../src/auth/account';
 import { OTP } from '../src/auth/auth';
@@ -282,6 +282,40 @@ describeDb('comptes', () => {
       }),
     );
     expect(response.status).toBe(403);
+  });
+
+  it('Better Auth n’écrit rien dans la console : tout passe par notre journal', async () => {
+    const spies = (['error', 'warn', 'log', 'info'] as const).map((level) =>
+      vi.spyOn(console, level).mockImplementation(() => undefined),
+    );
+    try {
+      const email = newEmail();
+      const ip = newIp();
+      await h.post('/sign-in/email', { email, password: 'mauvais-mot-de-passe' }, { ip });
+      for (let i = 0; i < 4; i++) {
+        await h.post(
+          '/email-otp/send-verification-otp',
+          { email, type: 'email-verification' },
+          { ip },
+        );
+      }
+      await h.post('/email-otp/verify-email', { email, otp: '000000' }, { ip });
+      const foreign = await h.auth.handler(
+        new Request('http://localhost:3000/api/auth/sign-in/email', {
+          method: 'POST',
+          headers: {
+            origin: 'https://pirate.test',
+            'content-type': 'application/json',
+            cookie: 'lm.session_token=x',
+          },
+          body: JSON.stringify({ email, password: PASSWORD }),
+        }),
+      );
+      expect(foreign.status).toBe(403);
+      for (const spy of spies) expect(spy).not.toHaveBeenCalled();
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
   });
 
   it('le journal ne contient aucune adresse e-mail ni aucun code', async () => {

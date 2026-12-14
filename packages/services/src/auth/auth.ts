@@ -114,6 +114,15 @@ export function createAuth({ env, pool, mailer, logger }: AuthDeps) {
         else if (level === 'warn') logger.warn('auth', { message });
       },
     },
+    // Sans ce crochet, le routeur écrit lui-même chaque refus dans la console (journal par défaut de Better Auth,
+    // qui ignore `logger.log`). Un refus attendu (4xx) n'est pas une erreur : rien n'est écrit. Le reste passe par
+    // notre journal, nettoyé.
+    onAPIError: {
+      onError: (error) => {
+        if (error instanceof APIError && error.statusCode < 500) return;
+        logger.error('auth', error);
+      },
+    },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         const email = (ctx.body as { email?: unknown } | undefined)?.email;
