@@ -78,6 +78,7 @@ Node 22 (`.nvmrc`), pnpm 10 par corepack (`packageManager` dans `package.json`).
 | `pnpm core:report <dossier>` | résumé d'un dossier d'exports dans la console (lit `settings.json` s'il y en a un) |
 | `docker compose --profile dev up -d` | Postgres, accès local à la base et Mailpit (boîte de test des e-mails) ; variables dans `.env` (modèle : `.env.example`) |
 | `pnpm worker` / `pnpm worker:build` | worker des tâches de fond en développement / compilé dans `apps/worker/dist` (avec le script de migration) pour l'image de production |
+| `docker compose --profile app up -d` | toute la pile en mode production : migrations, application, worker, Caddy (HTTPS), sauvegardes ; `ops/restore-test.sh` sauvegarde, restaure dans un Postgres neuf et compare (`docs/08`) |
 | `pnpm db:migrate` | crée les rôles et applique les migrations de `packages/db/migrations/` (variables `DATABASE_*`) |
 | `pnpm db:types` | régénère `packages/db/src/types.gen.ts` depuis une base migrée de zéro ; un test échoue s'il n'est plus à jour |
 | `pnpm whatnot:types` | régénère les schémas de l'adaptateur Whatnot (`packages/core/src/channels/whatnot/api-schemas.gen.ts`) depuis `reference/whatnot-openapi.json` |

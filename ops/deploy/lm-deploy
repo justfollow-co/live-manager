@@ -1,0 +1,88 @@
+#!/bin/sh
+# Déploie une version sur le serveur (docs/08, « Déployer »). Installé dans /usr/local/sbin/lm-deploy, lancé par
+# root (sudo, depuis la clé SSH de déploiement : voir lm-deploy-ssh).
+#   lm-deploy <empreinte du commit, 40 caractères>
+# 1. télécharge les trois images de cette version (ghcr.io, jeton en lecture seule déjà enregistré par docker login) ;
+# 2. en extrait docker-compose.yml et le Caddyfile de la même version ;
+# 3. migrations, puis redémarrage de l'application, du worker et de la sauvegarde ;
+# 4. attend que /api/health réponde 200 et que le nouveau worker ait battu ; sinon revient à la version précédente (images ; la base garde ses
+#    migrations, qui n'enlèvent jamais rien) et échoue.
+set -eu
+
+DIR=${LM_DEPLOY_DIR:-/opt/live-manager}
+TAG=${1:-}
+
+case "$TAG" in
+  *[!0-9a-f]* | '') echo "Version invalide : empreinte de commit attendue." >&2; exit 2 ;;
+esac
+[ "${#TAG}" -eq 40 ] || { echo "Version invalide : 40 caractères attendus." >&2; exit 2; }
+
+cd "$DIR"
+[ -f .env ] || { echo "$DIR/.env manquant (docs/08)." >&2; exit 1; }
+# Même préfixe que docker compose (ghcr.io/justfollow-co/live-manager en production).
+PREFIX=$(sed -n 's/^LM_IMAGE_PREFIX=//p' .env)
+[ -n "$PREFIX" ] || { echo "LM_IMAGE_PREFIX manquant dans $DIR/.env." >&2; exit 1; }
+PREVIOUS=$(sed -n 's/^LM_IMAGE_TAG=//p' .env)
+
+apply() { # apply <tag>
+  for image in app worker backup; do docker pull --quiet "$PREFIX-$image:$1" > /dev/null; done
+  # Fichiers de déploiement de cette version, embarqués dans l'image du worker.
+  release="$DIR/releases/$1"
+  if [ ! -d "$release" ]; then
+    container=$(docker create "$PREFIX-worker:$1")
+    mkdir -p "$release"
+    docker cp "$container:/app/deploy/." "$release/"
+    docker rm "$container" > /dev/null
+  fi
+  cp "$release/docker-compose.yml" "$DIR/docker-compose.yml"
+  mkdir -p "$DIR/ops"
+  rm -rf "$DIR/ops/caddy"
+  cp -R "$release/ops/caddy" "$DIR/ops/caddy"
+  if grep -q '^LM_IMAGE_TAG=' .env; then
+    sed -i "s/^LM_IMAGE_TAG=.*/LM_IMAGE_TAG=$1/" .env
+  else
+    echo "LM_IMAGE_TAG=$1" >> .env
+  fi
+  docker compose up -d --no-build --remove-orphans
+}
+
+# Santé vue de l'intérieur : /api/health répond 200 (base, migrations, un worker vivant) ET le worker de cette
+# version a lui-même battu (le battement d'un ancien worker resterait frais deux minutes et masquerait un worker qui
+# ne démarre pas). L'accès HTTPS public est suivi par la surveillance extérieure.
+healthy() {
+  i=0
+  while [ "$i" -lt 60 ]; do
+    worker=$(docker compose ps -q worker)
+    host=$(docker inspect -f '{{.Config.Hostname}}' "$worker" 2> /dev/null || true)
+    beats=$(docker compose exec -T db psql -U postgres -d live_manager -tAq -c \
+      "select count(*) from lm.worker_beats where worker like '$host:%' and beat_at > now() - interval '1 minute'" \
+      2> /dev/null || echo 0)
+    if [ -n "$host" ] && [ "$beats" = "1" ] &&
+      docker compose exec -T app wget -q -O /dev/null http://127.0.0.1:3000/api/health 2> /dev/null; then
+      return 0
+    fi
+    i=$((i + 1))
+    sleep 2
+  done
+  return 1
+}
+
+echo "Déploiement de $TAG…"
+apply "$TAG"
+if healthy; then
+  echo "Version $TAG en ligne."
+  # On garde les fichiers des 5 dernières versions.
+  # shellcheck disable=SC2012 # noms de dossiers en hexadécimal
+  ls -1t "$DIR/releases" | tail -n +6 | while read -r old; do rm -rf "$DIR/releases/$old"; done
+  docker image prune -f > /dev/null
+  exit 0
+fi
+
+echo "La version $TAG n'est pas saine (santé ou worker)." >&2
+docker compose logs --tail 50 migrate app worker >&2 || true
+if [ -n "$PREVIOUS" ] && [ "$PREVIOUS" != "$TAG" ]; then
+  echo "Retour à la version précédente $PREVIOUS…" >&2
+  apply "$PREVIOUS"
+  healthy && echo "Version $PREVIOUS rétablie." >&2
+fi
+exit 1

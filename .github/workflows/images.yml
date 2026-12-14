@@ -1,0 +1,37 @@
+name: Images
+
+# Construit les trois images de production et les publie sur ghcr.io (privé), étiquetées par l'empreinte du commit.
+# Le serveur ne fait que les télécharger (docs/08, « Déployer »). Seulement depuis main, ou à la main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Construire et publier
+    runs-on: ubuntu-latest
+    env:
+      PREFIX: ghcr.io/${{ github.repository }}
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Connexion à ghcr.io (jeton éphémère du workflow)
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Construire
+        run: |
+          docker build --target app -t "$PREFIX-app:$TAG" .
+          docker build --target worker -t "$PREFIX-worker:$TAG" .
+          docker build -t "$PREFIX-backup:$TAG" ops/backup
+      - name: Publier
+        run: |
+          for image in app worker backup; do docker push --quiet "$PREFIX-$image:$TAG"; done
+          echo "Version publiée : $TAG" >> "$GITHUB_STEP_SUMMARY"

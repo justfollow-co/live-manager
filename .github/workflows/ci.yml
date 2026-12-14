@@ -117,6 +117,55 @@ jobs:
         if: always()
         run: cat worker.log || true
 
+  stack:
+    # docs/05, étape 4 : « docker compose up démarre tout et /api/health répond ; une sauvegarde est restaurée
+    # dans une base neuve ». Images construites depuis le Dockerfile, mode production, HTTPS par Caddy.
+    name: Pile complète (docker compose, Caddy) et restauration
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck ops/backup/*.sh ops/deploy/lm-deploy ops/deploy/lm-deploy-ssh ops/restore-test.sh
+      - name: Variables jetables de ce seul passage (jamais écrites dans le dépôt)
+        run: |
+          hex() { openssl rand -hex 24; }
+          umask 077
+          cat > .env <<ENV
+          COMPOSE_PROFILES=app,dev
+          DOMAIN=localhost
+          POSTGRES_ADMIN_PASSWORD=$(hex)
+          LM_OWNER_PASSWORD=$(hex)
+          LM_APP_PASSWORD=$(hex)
+          LM_WORKER_PASSWORD=$(hex)
+          LM_AUTH_PASSWORD=$(hex)
+          BETTER_AUTH_SECRET=$(openssl rand -base64 48 | tr -d '\n')
+          ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)
+          SMTP_HOST=mailpit
+          SMTP_PORT=1025
+          SMTP_USER=essai
+          SMTP_PASSWORD=$(hex)
+          SMTP_FROM=Live Manager <bonjour@exemple.test>
+          ALERT_EMAIL=alertes@exemple.test
+          RESTIC_PASSWORD=$(hex)
+          RESTIC_OFFSITE_REPOSITORY=/backups/hors-serveur
+          ENV
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: /api/health répond 200 à travers Caddy (HTTPS)
+        run: |
+          for i in $(seq 1 60); do
+            code=$(curl -sk -o /tmp/health -w '%{http_code}' https://localhost/api/health || true)
+            if [ "$code" = 200 ]; then cat /tmp/health; exit 0; fi
+            sleep 2
+          done
+          echo "Dernière réponse : $code" >&2
+          exit 1
+      - name: HTTP redirigé vers HTTPS
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 308
+      - run: ops/restore-test.sh
+      - name: Journaux des services
+        if: failure()
+        run: docker compose --profile restore-test logs --no-color --tail 100
+
   oracle:
     # CLAUDE.md, règle 1 : fixtures/expected/ ne change que si reference/compute.py change avec lui.
     name: Oracle des calculs (fixtures/expected inchangé)

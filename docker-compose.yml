@@ -1,8 +1,23 @@
 # Live Manager : un seul fichier, en local et sur le serveur (docs/04 §2, docs/08-deploiement.md).
-# Seul le proxy HTTPS publiera des ports (80, 443) ; il arrive avec l'application et le worker (étape 4).
-# Profil « dev » : Mailpit (boîte de test) et un accès à la base limité à cette machine (127.0.0.1).
-#   docker compose --profile dev up -d
+#
+#   Développement (base et boîte e-mail de test) : docker compose --profile dev up -d
+#   Toute la pile (serveur, ou essai local)       : docker compose --profile app up -d
+#     (sur le serveur, COMPOSE_PROFILES=app dans .env suffit : docker compose up -d)
+#
+# Seul Caddy publie des ports (80, 443). La base n'est jamais exposée. Chaque service ne reçoit que ses variables.
+# Les adresses de connexion sont construites ici à partir des mots de passe de .env (LM_*_PASSWORD) ; l'hôte de la
+# base (LM_DB_HOST) ne change que pour restaurer dans une base neuve (docs/08, « Restaurer »).
 name: live-manager
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '5'
+
+x-db-urls: &db-urls
+  DATABASE_APP_URL: postgres://lm_app:${LM_APP_PASSWORD:-}@${LM_DB_HOST:-db}:5432/live_manager
+  DATABASE_AUTH_URL: postgres://lm_auth:${LM_AUTH_PASSWORD:-}@${LM_DB_HOST:-db}:5432/live_manager
 
 services:
   db:
@@ -23,6 +38,123 @@ services:
       timeout: 3s
       retries: 20
     stop_grace_period: 30s
+    logging: *logging
+
+  # Rôles et migrations, puis s'arrête. L'application et le worker attendent qu'il ait réussi.
+  migrate:
+    profiles: [app]
+    image: ${LM_IMAGE_PREFIX:-live-manager}-worker:${LM_IMAGE_TAG:-local}
+    build: { context: ., target: worker }
+    command: ['node', 'dist/migrate.mjs']
+    restart: 'no'
+    environment:
+      DATABASE_ADMIN_URL: postgres://postgres:${POSTGRES_ADMIN_PASSWORD:-}@${LM_DB_HOST:-db}:5432/live_manager
+      DATABASE_OWNER_URL: postgres://lm_owner:${LM_OWNER_PASSWORD:-}@${LM_DB_HOST:-db}:5432/live_manager
+      DATABASE_WORKER_URL: postgres://lm_worker:${LM_WORKER_PASSWORD:-}@${LM_DB_HOST:-db}:5432/live_manager
+      <<: *db-urls
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+    logging: *logging
+
+  app:
+    profiles: [app]
+    image: ${LM_IMAGE_PREFIX:-live-manager}-app:${LM_IMAGE_TAG:-local}
+    build: { context: ., target: app }
+    restart: unless-stopped
+    environment:
+      <<: *db-urls
+      NODE_ENV: production
+      APP_URL: https://${DOMAIN:-localhost}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      ENCRYPTION_KEYS: ${ENCRYPTION_KEYS:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [backend, frontend]
+    stop_grace_period: 20s
+    logging: *logging
+
+  worker:
+    profiles: [app]
+    image: ${LM_IMAGE_PREFIX:-live-manager}-worker:${LM_IMAGE_TAG:-local}
+    build: { context: ., target: worker }
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATABASE_WORKER_URL: postgres://lm_worker:${LM_WORKER_PASSWORD:-}@${LM_DB_HOST:-db}:5432/live_manager
+      ENCRYPTION_KEYS: ${ENCRYPTION_KEYS:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [backend]
+    # Arrêt propre : plus aucune prise, 25 secondes pour finir la tâche en cours (apps/worker/src/main.ts).
+    stop_grace_period: 30s
+    logging: *logging
+
+  caddy:
+    profiles: [app]
+    image: caddy:2.11.6-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - '${LM_HTTP_PORT:-80}:80'
+      - '${LM_HTTPS_PORT:-443}:443'
+      - '${LM_HTTPS_PORT:-443}:443/udp'
+    volumes:
+      - ./ops/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [app]
+    networks: [frontend]
+    logging: *logging
+
+  # Sauvegarde chiffrée chaque nuit (3 h 30, heure de Paris), 14 jours, copie hors du serveur (docs/08).
+  backup:
+    profiles: [app]
+    image: ${LM_IMAGE_PREFIX:-live-manager}-backup:${LM_IMAGE_TAG:-local}
+    build: { context: ops/backup }
+    restart: unless-stopped
+    environment:
+      PGHOST: ${LM_DB_HOST:-db}
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_ADMIN_PASSWORD:-}
+      PGDATABASE: live_manager
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      RESTIC_OFFSITE_REPOSITORY: ${RESTIC_OFFSITE_REPOSITORY:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-fr-par}
+      BACKUP_OFFSITE: ${BACKUP_OFFSITE:-}
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+    volumes:
+      - backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [backend]
+    logging: *logging
+
+  # Essai de restauration seulement (ops/restore-test.sh) : un Postgres neuf, sans volume.
+  db-restore:
+    profiles: [restore-test]
+    image: postgres:18.7-alpine3.25
+    environment:
+      POSTGRES_DB: live_manager
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-}
+    tmpfs: [/var/lib/postgresql]
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d live_manager']
+      interval: 2s
+      timeout: 3s
+      retries: 30
 
   # Développement seulement : la base joignable depuis cette machine (tests, pnpm db:migrate), jamais sur le réseau.
   db-port:
@@ -37,9 +169,13 @@ services:
     networks: [backend]
 
   # Développement seulement : reçoit tous les e-mails, n'en envoie aucun. Interface : http://127.0.0.1:8025
+  # Accepte n'importe quel identifiant SMTP, pour essayer l'application en mode production (qui en exige un).
   mailpit:
     profiles: [dev]
     image: axllent/mailpit:v1.29
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: '1'
+      MP_SMTP_AUTH_ALLOW_INSECURE: '1'
     ports:
       - '127.0.0.1:${LM_DEV_SMTP_PORT:-1025}:1025'
       - '127.0.0.1:${LM_DEV_MAILPIT_PORT:-8025}:8025'
@@ -47,6 +183,10 @@ services:
 
 volumes:
   db-data:
+  backups:
+  caddy-data:
+  caddy-config:
 
 networks:
   backend:
+  frontend:

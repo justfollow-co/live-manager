@@ -45,8 +45,9 @@ packages/core/            moteur : modèle commun, calculs, adaptateurs de canal
     whatnot/              idem
 packages/db/              schéma SQL, migrations, rôles et politiques RLS, types générés
 packages/services/        couche de service : cas d'usage appelés par l'interface, l'API et le worker ; seul code qui parle à la base
-deploy/                   Caddyfile, scripts de sauvegarde et de restauration
-docker-compose.yml        application, worker, Postgres, Caddy (et Mailpit en local)
+docker-compose.yml        application, worker, migrations, Postgres, Caddy, sauvegardes (et Mailpit en local)
+Dockerfile                images de production (application ; worker et migrations)
+ops/                      Caddyfile, image et scripts de sauvegarde, test de restauration, script de déploiement
 fixtures/                 jeux de test anonymisés + résultats attendus, par canal
 reference/                script Python de référence (oracle)
 design/                   maquette HTML de référence
@@ -112,7 +113,7 @@ Règles :
 4. **Erreurs.** 429 : attendre `Retry-After`, puis reculs exponentiels. 401 : connexion « à reconnecter », arrêt des appels, ligne dans « À faire ». Clé proche de l'expiration (7 jours) : ligne dans « À faire ».
 5. **Plus tard, sans rien réécrire** : application OAuth (autre façon d'obtenir le jeton) et webhooks `orders.*` / `shows.*` vers `POST /api/webhooks/whatnot` (signature vérifiée, objet relu par l'API plutôt que cru sur parole, traitement idempotent), la tâche planifiée restant le filet de sécurité.
 
-Tâches de fond : un **processus worker** séparé (`apps/worker`), lancé par le même `docker-compose.yml` que l'application. La file est une table Postgres (`jobs`) : l'application y dépose une tâche, le worker la prend par `SELECT … FOR UPDATE SKIP LOCKED`, avec nombre d'essais, reculs et date de prochaine tentative. Les tâches planifiées (synchronisations, sauvegarde vérifiée, purge des sessions expirées) sont déposées par le planificateur du worker lui-même ; aucun service extérieur ne déclenche quoi que ce soit. Un verrou par connexion (verrou consultatif Postgres sur l'identifiant de connexion) empêche deux synchronisations simultanées. Le worker passe par `packages/services`, comme l'application.
+Tâches de fond : un **processus worker** séparé (`apps/worker`), lancé par le même `docker-compose.yml` que l'application. La file est une table Postgres (`jobs`) : l'application y dépose une tâche, le worker la prend par `SELECT … FOR UPDATE SKIP LOCKED`, avec nombre d'essais, reculs et date de prochaine tentative. Les tâches planifiées (synchronisations, purge quotidienne des sessions, codes, liens et compteurs expirés) sont déposées par le planificateur du worker lui-même, une fois par période (`lm.schedule_system_job`) ; aucun service extérieur ne déclenche quoi que ce soit. La sauvegarde n'est pas une tâche du worker : elle a son propre service (`backup`, planifié chaque nuit), qui détient le mot de passe des sauvegardes ; ni l'application ni le worker n'ont le mot de passe administrateur de la base (`docs/08`). Le worker bat toutes les 30 secondes (`lm.worker_beat`) ; la route de santé lit ce battement. Un verrou par connexion (verrou consultatif Postgres sur l'identifiant de connexion) empêche deux synchronisations simultanées. Le worker passe par `packages/services`, comme l'application.
 
 ## 4. Circuit d'un import
 

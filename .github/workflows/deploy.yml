@@ -1,0 +1,42 @@
+name: Déployer
+
+# Déploiement en une commande (docs/08) : Actions → « Déployer » → Run workflow, ou
+#   gh workflow run deploy.yml -f version=<empreinte du commit>
+# La clé SSH ne peut lancer qu'une commande sur le serveur : « deploy <empreinte> » (ops/deploy/lm-deploy-ssh).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Empreinte complète du commit (40 caractères) dont les images sont publiées
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Déployer sur le serveur
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Vérifier la version demandée
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          echo "$VERSION" | grep -Eq '^[0-9a-f]{40}$' || { echo "Empreinte de commit attendue." >&2; exit 1; }
+      - name: Déployer
+        env:
+          VERSION: ${{ inputs.version }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes "deploy@$DEPLOY_HOST" "deploy $VERSION"

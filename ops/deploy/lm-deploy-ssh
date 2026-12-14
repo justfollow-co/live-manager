@@ -1,0 +1,17 @@
+#!/bin/sh
+# Commande forcée de la clé SSH de déploiement (docs/08) : la seule chose que cette clé peut faire est
+#   ssh deploy@serveur "deploy <empreinte du commit>"
+# Installé dans /usr/local/bin/lm-deploy-ssh ; l'utilisateur deploy n'a pas de shell utile, n'est pas dans le
+# groupe docker, et sudo ne lui permet que /usr/local/sbin/lm-deploy.
+set -euf # -f : aucun motif * ou ? de la commande reçue n'est développé
+# shellcheck disable=SC2086 # découpage voulu : deux mots attendus
+set -- ${SSH_ORIGINAL_COMMAND:-}
+if [ "$#" -ne 2 ] || [ "$1" != "deploy" ]; then
+  echo "Seule commande permise : deploy <empreinte du commit>." >&2
+  exit 2
+fi
+case "$2" in
+  *[!0-9a-f]* | '') echo "Version invalide : empreinte de commit attendue." >&2; exit 2 ;;
+esac
+[ "${#2}" -eq 40 ] || { echo "Version invalide : 40 caractères attendus." >&2; exit 2; }
+exec sudo -n /usr/local/sbin/lm-deploy "$2"

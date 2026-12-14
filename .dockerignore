@@ -1,0 +1,18 @@
+# Jamais dans une image : secrets, dépendances et compilations locales, données de test.
+.env
+.env.*
+!.env.example
+**/node_modules
+**/.next
+**/dist
+apps/worker/migrations
+**/coverage
+**/test-results
+**/playwright-report
+**/*.tsbuildinfo
+.git
+fixtures
+reference
+design
+prompts
+private-exports

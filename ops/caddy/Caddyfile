@@ -1,0 +1,26 @@
+# Proxy HTTPS (docs/08) : certificat automatique pour DOMAIN (Let's Encrypt ; « localhost » : autorité locale de
+# Caddy, pour les essais). Seul service à publier des ports. HTTP redirigé vers HTTPS.
+{
+	admin off
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Caddy remplace l'en-tête X-Forwarded-For envoyé par le client par sa vraie adresse (aucun proxy de confiance
+	# déclaré) : les limites par IP de l'application ne se contournent pas en le falsifiant.
+	reverse_proxy app:3000
+
+	log {
+		output stdout
+		format json
+	}
+}
