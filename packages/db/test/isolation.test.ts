@@ -283,7 +283,7 @@ describeDb('isolation par boutique', () => {
     }
   });
 
-  it('tables de comptes (Better Auth) : liste connue, accessibles par lm_auth seulement', async () => {
+  it('tables de comptes (Better Auth et lien de réinitialisation) : liste connue, accessibles par lm_auth seulement', async () => {
     const { rows } = await db.admin.query<{ name: string; owner: string }>(
       `select c.relname as name, pg_get_userbyid(c.relowner) as owner
          from pg_class c join pg_namespace s on s.oid = c.relnamespace
@@ -292,6 +292,7 @@ describeDb('isolation par boutique', () => {
     expect(rows.map((r) => r.name)).toEqual([
       'account',
       'rateLimit',
+      'reset_link',
       'session',
       'user',
       'verification',
@@ -325,7 +326,14 @@ describeDb('isolation par boutique', () => {
 
   it("ni l'application ni le worker n'ont accès aux comptes (schéma auth)", async () => {
     for (const role of ['lm_app', 'lm_worker'] as const) {
-      for (const table of ['"user"', 'session', 'account', 'verification', '"rateLimit"']) {
+      for (const table of [
+        '"user"',
+        'session',
+        'account',
+        'verification',
+        '"rateLimit"',
+        'reset_link',
+      ]) {
         const code = await pgErrorCode(
           db.as(role, { userId: A.user }, (c) => c.query(`select 1 from auth.${table}`)),
         );
