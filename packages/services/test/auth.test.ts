@@ -49,9 +49,7 @@ describeDb('comptes', () => {
     expect(signIn.cookie).toMatch(/lm\.session_token=/);
     const user = await getSessionUser(h.auth, new Headers({ cookie: signIn.cookie ?? '' }));
     expect(user?.emailVerified).toBe(false);
-    expect(() => requireVerifiedEmail(user ?? { userId: '', emailVerified: false })).toThrow(
-      /non confirmée/,
-    );
+    expect(() => requireVerifiedEmail(user ?? { emailVerified: false })).toThrow(/non confirmée/);
     const mails = h.emails.filter((e) => e.to === email);
     expect(mails).toHaveLength(1);
     expect(mails[0]?.subject).toBe('Ton code de confirmation');
@@ -95,7 +93,7 @@ describeDb('comptes', () => {
     expect(reply.status).toBe(200);
     const user = await getSessionUser(h.auth, new Headers({ cookie: signIn.cookie ?? '' }));
     expect(user?.emailVerified).toBe(true);
-    expect(() => requireVerifiedEmail(user ?? { userId: '', emailVerified: false })).not.toThrow();
+    expect(() => requireVerifiedEmail(user ?? { emailVerified: false })).not.toThrow();
   });
 
   it(`${OTP.allowedAttempts} essais par code, puis même le bon code est refusé`, async () => {
@@ -253,6 +251,103 @@ describeDb('comptes', () => {
       password: 'nouveau-mot-de-passe-2',
     });
     expect(ghost.status).toBe(bad.status);
+  });
+
+  /** Mot de passe oublié de bout en bout : demande, code reçu, nouveau mot de passe. */
+  async function resetPassword(email: string, password: string, ip = newIp()) {
+    const asked = await h.post('/email-otp/request-password-reset', { email }, { ip });
+    await h.flush();
+    const reset = await h.post(
+      '/email-otp/reset-password',
+      { email, otp: h.lastCode(email), password },
+      { ip },
+    );
+    return { asked, reset };
+  }
+
+  const userRow = async (email: string) =>
+    (
+      await h.pool.query<{ emailVerified: boolean; workspaceReviewRequired: boolean }>(
+        'select "emailVerified", "workspaceReviewRequired" from "user" where email = $1',
+        [email],
+      )
+    ).rows[0];
+
+  it('inscription sur une adresse prise : la connexion qui suit échoue exactement comme un mauvais mot de passe', async () => {
+    const taken = newEmail();
+    await signUp(taken);
+    const { signUpReply, signIn } = await signUp(taken, 'un-autre-mot-de-passe');
+    expect(signUpReply.status).toBe(200);
+    const wrong = await h.post('/sign-in/email', { email: taken, password: 'encore-un-autre-1' });
+    expect({ s: signIn.status, b: signIn.body }).toEqual({ s: wrong.status, b: wrong.body });
+  });
+
+  it('mot de passe oublié réussi : toutes les sessions ouvertes avant sont refusées après', async () => {
+    const email = newEmail();
+    const { signIn } = await signUp(email);
+    const second = await h.post('/sign-in/email', { email, password: PASSWORD });
+    for (const cookie of [signIn.cookie, second.cookie]) {
+      expect(await getSessionUser(h.auth, new Headers({ cookie: cookie ?? '' }))).not.toBeNull();
+    }
+    const { reset } = await resetPassword(email, 'nouveau-mot-de-passe-3');
+    expect(reset.status).toBe(200);
+    for (const cookie of [signIn.cookie, second.cookie]) {
+      expect(await getSessionUser(h.auth, new Headers({ cookie: cookie ?? '' }))).toBeNull();
+      expect((await h.get('/get-session', { cookie })).body).toBeNull();
+    }
+    const { rows } = await h.pool.query(
+      'select 1 from "session" s join "user" u on u.id = s."userId" where u.email = $1',
+      [email],
+    );
+    expect(rows).toHaveLength(0);
+  });
+
+  it('mot de passe oublié sur une adresse jamais confirmée : adresse confirmée, compte marqué pour la boutique', async () => {
+    const email = newEmail();
+    await signUp(email);
+    expect(await userRow(email)).toEqual({ emailVerified: false, workspaceReviewRequired: false });
+    await resetPassword(email, 'nouveau-mot-de-passe-4');
+    expect(await userRow(email)).toEqual({ emailVerified: true, workspaceReviewRequired: true });
+  });
+
+  it('mot de passe oublié sur une adresse déjà confirmée : oubli normal, aucune marque', async () => {
+    const email = newEmail();
+    const { signIn } = await signUp(email);
+    await h.post(
+      '/email-otp/verify-email',
+      { email, otp: h.lastCode(email) },
+      { cookie: signIn.cookie },
+    );
+    expect(await userRow(email)).toEqual({ emailVerified: true, workspaceReviewRequired: false });
+    await resetPassword(email, 'nouveau-mot-de-passe-5');
+    expect(await userRow(email)).toEqual({ emailVerified: true, workspaceReviewRequired: false });
+  });
+
+  it('connexion bloquée par un tiers : mot de passe oublié reste possible et remet le compteur à zéro', async () => {
+    const email = newEmail();
+    await signUp(email);
+    // Un tiers épuise les 10 essais de l'adresse, depuis plusieurs IP.
+    for (let i = 0; i < 10; i++) {
+      await h.post('/sign-in/email', { email, password: 'au-hasard-123' }, { ip: newIp() });
+    }
+    const sellerIp = newIp();
+    const blocked = await h.post('/sign-in/email', { email, password: PASSWORD }, { ip: sellerIp });
+    expect(blocked.status).toBe(429);
+
+    const { asked, reset } = await resetPassword(email, 'nouveau-mot-de-passe-6', sellerIp);
+    expect(asked.status).toBe(200);
+    expect(reset.status).toBe(200);
+    const entered = await h.post(
+      '/sign-in/email',
+      { email, password: 'nouveau-mot-de-passe-6' },
+      { ip: sellerIp },
+    );
+    expect(entered.status).toBe(200);
+    // Le compteur est bien reparti de zéro : encore 9 erreurs possibles avant un nouveau blocage.
+    for (let i = 0; i < 9; i++) {
+      const wrong = await h.post('/sign-in/email', { email, password: 'au-hasard-123' });
+      expect(wrong.status).toBe(401);
+    }
   });
 
   it('seuls les chemins prévus sont servis ; les autres répondent 404', async () => {

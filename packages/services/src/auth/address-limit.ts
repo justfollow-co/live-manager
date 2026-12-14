@@ -50,3 +50,13 @@ export async function overAddressLimit(
   );
   return required(rows[0], 'compteur').count > rule.max;
 }
+
+/** Remet à zéro le compteur d'une adresse (après une réinitialisation réussie du mot de passe). */
+export async function clearAddressLimit(
+  pool: Pool,
+  secret: string,
+  path: string,
+  email: string,
+): Promise<void> {
+  await pool.query('delete from "rateLimit" where "key" = $1', [addressKey(secret, path, email)]);
+}

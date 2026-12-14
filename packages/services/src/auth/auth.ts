@@ -8,6 +8,10 @@
  * - Réponses identiques qu'une adresse ait un compte ou non (inscription, mot de passe oublié, renvoi du code).
  * - Limites par IP (Better Auth, stockées en base) et par adresse (address-limit.ts).
  * - Journal : rien de Better Auth n'est écrit tel quel (il journalise des adresses et des objets d'erreur).
+ * - « Mot de passe oublié » réussi (décision A du 14/12/2026) : preuve que la personne possède l'adresse. Le mot
+ *   de passe est remplacé, l'adresse passe à « confirmée » (Better Auth), toutes les sessions sont fermées, le
+ *   compteur de connexion de l'adresse repart de zéro. Si l'adresse n'avait jamais été confirmée, le compte est
+ *   marqué : la première connexion demandera à qui est la boutique (workspace/review.ts).
  */
 import { createHmac } from 'node:crypto';
 import { betterAuth } from 'better-auth';
@@ -18,7 +22,7 @@ import type { Logger } from '@live-manager/db';
 import type { ServerEnv } from '../env';
 import type { Mailer } from '../mailer';
 import { fr } from '../messages/fr';
-import { overAddressLimit } from './address-limit';
+import { clearAddressLimit, overAddressLimit } from './address-limit';
 
 export const OTP = { length: 6, expiresInSeconds: 10 * 60, allowedAttempts: 5 } as const;
 
@@ -91,6 +95,27 @@ export function createAuth({ env, pool, mailer, logger }: AuthDeps) {
       maxPasswordLength: 128,
       onExistingUserSignUp: async ({ user }) => {
         sendLater(user.email, fr.emails.existingAccount.subject, fr.emails.existingAccount.text());
+      },
+      revokeSessionsOnPasswordReset: true,
+      // Appelé une fois le mot de passe remplacé, avec le compte tel qu'il était avant (emailVerified d'avant).
+      onPasswordReset: async ({ user }) => {
+        if (!user.emailVerified) {
+          await pool.query('update "user" set "workspaceReviewRequired" = true where id = $1', [
+            user.id,
+          ]);
+        }
+        await clearAddressLimit(pool, env.BETTER_AUTH_SECRET, '/sign-in/email', user.email);
+      },
+    },
+    user: {
+      additionalFields: {
+        // 0007 : la boutique de ce compte doit être confirmée (ou effacée) à la prochaine connexion.
+        workspaceReviewRequired: {
+          type: 'boolean',
+          required: false,
+          defaultValue: false,
+          input: false,
+        },
       },
     },
     session: { expiresIn: 30 * 24 * 3600, updateAge: 24 * 3600 },
