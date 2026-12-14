@@ -16,6 +16,7 @@ Live Manager (nom de travail) est une application web pour les vendeurs qui font
 | Format des exports Whatnot en fichier (**documentation seulement, non vérifié**) | `docs/02b-formats-whatnot.md` |
 | Règles de calcul, multi-canal, articles et fiches | `docs/03-regles-de-calcul.md` |
 | Pile technique, adaptateurs de canal, données, API | `docs/04-architecture.md` |
+| Déploiement sur le serveur, sauvegardes, restauration | `docs/08-deploiement.md` |
 | Étapes et critères de validation | `docs/05-feuille-de-route.md` |
 | Tutoriels d'import (contenu de l'écran Importer) | `docs/06-tutoriels.md` |
 | Design : écrans, jetons, vocabulaire, contrôle | `docs/07-design.md` |
@@ -28,10 +29,10 @@ En cas de contradiction : les fichiers de `fixtures/` l'emportent sur `docs/02` 
 ## Règles non négociables
 
 1. **Les résultats attendus ne se modifient pas pour faire passer un test.** Si `fixtures/expected/` doit changer, c'est une décision de produit : on modifie `docs/03` et `reference/compute.py`, on régénère, et on montre le diff avant de continuer.
-2. **Le moteur vit dans `packages/core`** : fonctions pures, sans React, Next, Supabase ni API propre à Node. Il doit tourner dans un navigateur. Aucun calcul métier dans les composants ou les routes.
+2. **Le moteur vit dans `packages/core`** : fonctions pures, sans React, Next, base de données ni API propre à Node. Il doit tourner dans un navigateur. Aucun calcul métier dans les composants ou les routes.
 3. **Argent en centimes entiers**, de la lecture du fichier jusqu'à l'affichage. Jamais de flottants pour des montants. Identifiants TikTok en chaînes (ils dépassent `Number.MAX_SAFE_INTEGER`).
 4. **Données personnelles** : ne jamais stocker ni journaliser nom, téléphone, e-mail, adresse, code postal, message, numéro de suivi, compte bancaire, ni le pseudo d'une acheteuse en clair. Voir `docs/04` §5. Les jeux de test sont déjà anonymisés ; ne pas ajouter de fichier réel au dépôt.
-5. **Isolation** : toute table porte `workspace_id` et une politique RLS. Pas de clé de service côté client.
+5. **Isolation** : toute table de données porte `workspace_id` et une politique RLS (seules exceptions : les tables de comptes du schéma `auth`). L'application et le worker se connectent avec des rôles sans privilèges, ni propriétaires des tables ni `BYPASSRLS` ; chaque requête s'exécute dans une transaction qui déclare l'acteur, et sans acteur déclaré elle ne lit rien. Les migrations passent par un rôle séparé. **Le navigateur ne parle jamais à la base** : tout passe par `packages/services`. Voir `docs/04` §6 « Rôles et isolation ».
 6. **Ne jamais inventer une colonne, un champ ou un comportement d'une plateforme.** Si l'information n'est pas dans `docs/02`, dans `reference/whatnot-openapi.json` ou dans un fichier de `fixtures/`, pose la question. **Whatnot : aucun code sur l'API sans le document OpenAPI dans `reference/`, aucun lecteur de fichier sans vrai fichier dans `fixtures/whatnot/`.**
 7. **Ne jamais afficher un chiffre incomplet comme s'il était complet** : estimations étiquetées, données manquantes signalées, prix d'achat manquants annoncés.
 8. Lecteurs de fichiers **tolérants** : colonnes retrouvées par leur nom, colonnes inconnues ignorées, erreurs claires en français pour l'utilisateur, avec le lien vers le bon tutoriel.
@@ -39,7 +40,7 @@ En cas de contradiction : les fichiers de `fixtures/` l'emportent sur `docs/02` 
 10. **Les écrans et les routes passent par la couche de service** (`packages/services`), jamais par la base directement : ce que l'écran peut faire, l'API doit pouvoir le faire.
 11. **Jamais de rattachement automatique de deux fiches sur la seule ressemblance d'un nom** (`docs/03` §12.3).
 12. **Interface** : jetons et vocabulaire de `docs/07`, zéro phrase sur les écrans de chiffres, une action principale par écran. Toute modification d'interface passe la passe de contrôle de `docs/07` §8, captures regardées à l'appui.
-13. **Clés des plateformes** (`docs/02c` §5) : chiffrées au repos, jamais renvoyées au navigateur, jamais dans un journal, un message d'erreur, un test, un commit ou une capture. Les seules routes Whatnot appelables sont celles de `docs/02c` §2 ; l'unique écriture est `POST /reports` (demande de rapport). `packages/core` ne fait aucun appel réseau ; les tests rejouent des réponses enregistrées et anonymisées.
+13. **Clés des plateformes** (`docs/02c` §5) : chiffrées au repos (AES-256-GCM, clé de chiffrement en variable d'environnement, jamais en base), jamais renvoyées au navigateur, jamais dans un journal, un message d'erreur, un test, un commit ou une capture. Les seules routes Whatnot appelables sont celles de `docs/02c` §2 ; l'unique écriture est `POST /reports` (demande de rapport). `packages/core` ne fait aucun appel réseau ; les tests rejouent des réponses enregistrées et anonymisées.
 
 ## Conventions
 

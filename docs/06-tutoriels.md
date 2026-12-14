@@ -92,6 +92,8 @@ Sous le champ, une ligne de réassurance (une des rares phrases autorisées à l
 
 Cas rares : un compte Whatnot qui n'a encore aucune vente terminée, ou TikTok avant le premier import de « l'argent versé ». Dès que les vrais frais arrivent, ils remplacent ce taux.
 
+**Où elle apparaît** : jamais au démarrage (les frais y sont toujours inconnus). Seulement dans « À faire » (« Frais inconnus », `docs/07` §2), quand un canal a des ventes mais aucune source de frais, et dans Réglages, à côté de chaque canal.
+
 Une question, un champ : **« Sur 100 € vendus sur Whatnot, combien Whatnot garde ? »** (même question pour TikTok)
 
 Aide dépliable « Je ne connais pas mon taux » :

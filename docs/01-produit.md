@@ -78,7 +78,7 @@ Une fiche non rattachée n'empêche rien : ses ventes sont comptées, sa marge e
 **Trois questions, un écran chacune, de gros boutons :**
 
 1. **Ta boutique** — son nom.
-2. **Tes canaux** — deux cartes à cocher : TikTok Shop, Whatnot. Si Whatnot est coché, l'écran suivant propose de le connecter tout de suite (« Colle ta clé Whatnot », avec le pas-à-pas pour la créer) ou « Plus tard ». Si les frais d'un canal ne sont pas encore connus (TikTok avant le premier import des finances, compte Whatnot sans vente terminée), une seule question de plus : « Sur 100 € vendus, combien la plateforme garde ? » — avec « Je ne sais pas » (la marge s'affiche alors avant frais, et la question revient dans « À faire »).
+2. **Tes canaux** — deux cartes à cocher : TikTok Shop, Whatnot. Si Whatnot est coché, l'écran suivant propose de le connecter tout de suite (« Colle ta clé Whatnot », avec le pas-à-pas pour la créer) ou « Plus tard » (écran livré avec la connexion par clé, étape 5). Aucune question sur les frais : au démarrage, ils sont toujours inconnus. La question « Sur 100 € vendus, combien la plateforme garde ? » n'apparaît que dans « À faire », quand un canal a des ventes mais aucune source de frais (`docs/07` §2, « Frais inconnus »), et dans Réglages (`docs/06` §5 ter). Le démarrage fait trois écrans, sans exception.
 3. **La TVA** — « Tu factures la TVA à tes clientes ? » **Oui** / **Non** (aide : « Non si tu es en franchise de TVA ou auto-entrepreneur sous le seuil »). Puis « Tes prix d'achat, tu les connais… » **hors taxes** / **toutes taxes comprises**.
 
 Ensuite l'écran **Importer** s'ouvre sur le tutoriel du premier canal coché (pour Whatnot connecté : la synchronisation est déjà en cours, les lives apparaissent). Dès le premier fichier : « 331 commandes du 18 au 23 novembre, 5 lives, 104 articles ». Les rapports sont consultables tout de suite.
@@ -90,7 +90,7 @@ Puis, dans l'ordre et sans rien bloquer :
 
 Un indicateur de complétude dit ce qui manque, avec le bouton pour le compléter (« 12 prix d'achat », « finances depuis le 23/11 »).
 
-Les autres réglages ont une valeur par défaut et ne sont jamais demandés à l'inscription : emballage 0 €, taux de TVA 20 %, fuseau et devise déduits du navigateur et des fichiers.
+Les autres réglages ont une valeur par défaut et ne sont jamais demandés à l'inscription : emballage 0 €, taux de TVA 20 %, fuseau horaire du navigateur, devise EUR (seule devise de la v1).
 
 ### 7.2 Usage courant
 Déposer les nouveaux exports → compléter les nouveaux articles → lire le rapport du dernier live et le tableau de bord.

@@ -39,7 +39,7 @@ reference/
 3. Ouvre le dépôt dans Claude Code et copie l'invite « Démarrage » de `prompts/invites-claude-code.md`.
 4. Enchaîne les étapes, une par session, en vérifiant les critères de `docs/05-feuille-de-route.md` avant de passer à la suivante.
 
-Comptes à créer le moment venu (étape 4) : Supabase (région Europe) et Vercel ; Stripe à l'étape 9.
+Tout tourne sur ton propre serveur (VPS dans l'Union européenne, accès root) : application, worker, base et HTTPS dans un seul `docker-compose.yml` (`docs/08-deploiement.md`, écrit à l'étape 4). À prévoir : un nom de domaine, un compte SMTP pour les e-mails et un espace de stockage hors du serveur pour les sauvegardes ; Stripe à l'étape 9.
 
 ## Ce que tu dois fournir
 
@@ -60,7 +60,7 @@ Comptes à créer le moment venu (étape 4) : Supabase (région Europe) et Verce
 - **Évolutif** : une couche de service unique, une API `/api/v1`, des clés et des webhooks prévus dans le schéma dès le premier jour (`docs/04` §7).
 - **Le moteur avant l'interface** : les étapes 1 à 3 se valident sans écran, contre des résultats attendus.
 - **Lecture des fichiers dans le navigateur** : instantané, et les données personnelles inutiles ne quittent pas l'ordinateur du vendeur.
-- **Next.js + Supabase** : comptes, base et sécurité par boutique sans rien construire soi-même.
+- **Next.js + PostgreSQL sur ton serveur** : aucune dépendance à un hébergeur. Comptes par une bibliothèque auto-hébergée (Better Auth), isolation par boutique garantie par la base (RLS), sauvegardes chiffrées hors du serveur (`docs/04` §2 et §8).
 
 ## À savoir
 
@@ -89,9 +89,10 @@ Espace de travail :
 | Dossier | Rôle |
 |---|---|
 | `apps/web` | application Next.js (App Router) + Tailwind |
-| `packages/core` | moteur de calcul pur : ni React, ni Next, ni Supabase, ni module Node (vérifié par le lint et par les types) |
-| `packages/services` | couche de service appelée par l'interface et par l'API |
-| `packages/db` | migrations SQL Supabase (à partir de l'étape 4) |
+| `packages/core` | moteur de calcul pur : ni React, ni Next, ni base de données, ni module Node (vérifié par le lint et par les types) |
+| `apps/worker` | tâches de fond : synchronisations, e-mails, tâches planifiées (à partir de l'étape 4) |
+| `packages/services` | couche de service appelée par l'interface, l'API et le worker ; seul code qui parle à la base |
+| `packages/db` | migrations PostgreSQL, rôles et politiques RLS, types générés (à partir de l'étape 4) |
 
 L'intégration continue (`.github/workflows/ci.yml`) lance format, lint, types, tests et compilation, puis régénère `fixtures/expected/` avec l'oracle et échoue au moindre écart.
 

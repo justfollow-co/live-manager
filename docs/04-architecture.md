@@ -19,16 +19,22 @@ L'IA n'a de place que dans deux options futures, facultatives et bornées : réd
 | Besoin | Choix | Pourquoi |
 |---|---|---|
 | Application | **Next.js (App Router) + TypeScript strict** | un seul projet pour l'interface et le serveur |
-| Base, comptes, sécurité | **Supabase** (Postgres + Auth + Row Level Security), région UE | comptes prêts à l'emploi, isolation par boutique garantie par la base |
+| Base | **PostgreSQL** dans Docker (version majeure épinglée), jamais exposé sur Internet ; Row Level Security | isolation par boutique garantie par la base, pas par le code |
+| Accès à la base | `pg` + **Kysely** ; types générés depuis la base (`kysely-codegen`) | requêtes typées sans ORM, la base reste la source du schéma |
+| Comptes | **Better Auth**, auto-hébergé : sessions en base, cookie, inscription, connexion, mot de passe oublié, e-mail vérifié | bibliothèque maintenue, sans service tiers ; ses tables vivent dans notre base |
+| Tâches de fond | **processus worker** séparé, file dans Postgres (`jobs`, `FOR UPDATE SKIP LOCKED`) | pas de service de plus ; une synchronisation Whatnot peut durer plusieurs minutes |
+| E-mails | SMTP configurable par variables d'environnement (`nodemailer`) ; **Mailpit** comme boîte de test en développement | n'importe quel fournisseur, aucun e-mail réel envoyé en local |
 | Interface | Tailwind CSS + shadcn/ui, Recharts ; jetons de `docs/07-design.md` | rapide à construire, propre sur mobile |
 | Lecture des fichiers | Papa Parse (CSV), SheetJS (XLSX), **dans le navigateur**, dans un Web Worker | pas d'attente serveur, moins de données personnelles envoyées |
 | Validation | Zod | schémas partagés navigateur / serveur / API |
 | Tests | Vitest (moteur), Playwright (parcours clés et captures d'écran) | les résultats attendus doivent passer à chaque modification |
-| Hébergement | Vercel + Supabase | offres gratuites suffisantes pour démarrer |
+| Hébergement | **serveur du propriétaire** (VPS, accès root) : `docker-compose.yml` avec l'application, le worker, Postgres et **Caddy** (HTTPS automatique) ; le même fichier sert en local | aucune dépendance à un hébergeur ; un seul fichier à comprendre (`docs/08-deploiement.md`) |
+| Sauvegardes | export chiffré de la base chaque nuit (`pg_dump` + **restic**), 14 jours conservés, copie hors du serveur ; restauration écrite et testée | une seule commande pour chiffrer, garder, copier et restaurer |
 | Paiement (plus tard) | Stripe | abonnements |
 
 ```
 apps/web/                 application Next.js (écrans, routes /api/v1)
+apps/worker/              processus des tâches de fond (synchronisations, e-mails, tâches planifiées)
 packages/core/            moteur : modèle commun, calculs, adaptateurs de canal
   src/model/              types du modèle commun (OrderLine, SettlementLine, LiveSession, Listing…)
   src/engine/             fusion, sessions, indicateurs, articles, finances, stock, constats
@@ -37,8 +43,10 @@ packages/core/            moteur : modèle commun, calculs, adaptateurs de canal
     registry.ts           liste des adaptateurs
     tiktok-shop/          lecteurs, détection de fichier, tutoriels, tests
     whatnot/              idem
-packages/db/              schéma SQL, migrations Supabase, types générés
-packages/services/        couche de service : cas d'usage appelés par l'interface et par l'API
+packages/db/              schéma SQL, migrations, rôles et politiques RLS, types générés
+packages/services/        couche de service : cas d'usage appelés par l'interface, l'API et le worker ; seul code qui parle à la base
+deploy/                   Caddyfile, scripts de sauvegarde et de restauration
+docker-compose.yml        application, worker, Postgres, Caddy (et Mailpit en local)
 fixtures/                 jeux de test anonymisés + résultats attendus, par canal
 reference/                script Python de référence (oracle)
 design/                   maquette HTML de référence
@@ -46,6 +54,8 @@ docs/                     ce cahier des charges
 ```
 
 `packages/core` tourne à l'identique dans le navigateur (aperçu instantané à l'import) et sur le serveur (recalculs).
+
+**Le navigateur ne parle jamais à la base.** Il appelle les routes et les actions de `apps/web`, qui appellent `packages/services`, qui seul ouvre une connexion. Aucune information de connexion à la base n'existe côté client.
 
 ## 3. Les canaux : un adaptateur chacun
 
@@ -96,13 +106,13 @@ Règles :
 
 ### 3 bis. Connexion et synchronisation d'un canal par API
 
-1. **Connecter.** Le vendeur colle sa clé (`docs/06` §5). Le serveur appelle `GET /users/me` puis une lecture par autorisation requise (l'erreur `missing-scope` dit laquelle manque), chiffre la clé et crée la connexion. Les autorisations d'un jeton personnel ne peuvent pas être lues : on ne peut pas refuser une clé trop large, d'où la liste fermée de routes (`docs/02c` §5). Rien n'est renvoyé au navigateur hormis l'état.
-2. **Première synchronisation.** Tâche de fond : `api.plan(null)` → commandes par pages de 50, lignes de chaque commande, lives, chiffres des lives, rapports financiers par semaine, produits — à 5 requêtes par seconde au plus (la limite est de 10), soit environ 4 minutes pour 1 000 commandes → `api.map` → même enregistrement qu'un import de fichier (étapes 4 du §4 : validation, pseudonymisation, upsert, rattachement des fiches, recalcul). Progression visible (« 1 240 commandes récupérées »).
-3. **Ensuite.** Une tâche planifiée (toutes les heures, et toutes les 10 minutes pendant et après un live) relit les commandes des 30 derniers jours (l'API n'a pas de filtre de date), ne redemande les lignes que des commandes nouvelles ou modifiées, et demande une fois par jour le rapport financier des 8 derniers jours. Détail : `docs/02c` §4. Bouton « Actualiser » limité à une fois par minute.
+1. **Connecter.** Le vendeur colle sa clé (`docs/06` §5). Le serveur appelle `GET /users/me` puis une lecture par autorisation requise (l'erreur `missing-scope` dit laquelle manque), chiffre la clé (AES-256-GCM, §8) et crée la connexion. Les autorisations d'un jeton personnel ne peuvent pas être lues : on ne peut pas refuser une clé trop large, d'où la liste fermée de routes (`docs/02c` §5). Rien n'est renvoyé au navigateur hormis l'état.
+2. **Première synchronisation.** Tâche de fond, déposée dans la file et exécutée par le worker : `api.plan(null)` → commandes par pages de 50, lignes de chaque commande, lives, chiffres des lives, rapports financiers par semaine, produits — à 5 requêtes par seconde au plus (la limite est de 10), soit environ 4 minutes pour 1 000 commandes → `api.map` → même enregistrement qu'un import de fichier (étapes 4 du §4 : validation, pseudonymisation, upsert, rattachement des fiches, recalcul). Progression visible (« 1 240 commandes récupérées »).
+3. **Ensuite.** Une tâche planifiée par le worker (toutes les heures, et toutes les 10 minutes pendant et après un live) relit les commandes des 30 derniers jours (l'API n'a pas de filtre de date), ne redemande les lignes que des commandes nouvelles ou modifiées, et demande une fois par jour le rapport financier des 8 derniers jours. Détail : `docs/02c` §4. Bouton « Actualiser » limité à une fois par minute.
 4. **Erreurs.** 429 : attendre `Retry-After`, puis reculs exponentiels. 401 : connexion « à reconnecter », arrêt des appels, ligne dans « À faire ». Clé proche de l'expiration (7 jours) : ligne dans « À faire ».
 5. **Plus tard, sans rien réécrire** : application OAuth (autre façon d'obtenir le jeton) et webhooks `orders.*` / `shows.*` vers `POST /api/webhooks/whatnot` (signature vérifiée, objet relu par l'API plutôt que cru sur parole, traitement idempotent), la tâche planifiée restant le filet de sécurité.
 
-Tâches de fond : Vercel Cron qui appelle une route protégée, ou `pg_cron` + fonction Supabase ; une file simple en base (`sync_runs`) suffit au départ. Un verrou par connexion empêche deux synchronisations simultanées.
+Tâches de fond : un **processus worker** séparé (`apps/worker`), lancé par le même `docker-compose.yml` que l'application. La file est une table Postgres (`jobs`) : l'application y dépose une tâche, le worker la prend par `SELECT … FOR UPDATE SKIP LOCKED`, avec nombre d'essais, reculs et date de prochaine tentative. Les tâches planifiées (synchronisations, sauvegarde vérifiée, purge des sessions expirées) sont déposées par le planificateur du worker lui-même ; aucun service extérieur ne déclenche quoi que ce soit. Un verrou par connexion (verrou consultatif Postgres sur l'identifiant de connexion) empêche deux synchronisations simultanées. Le worker passe par `packages/services`, comme l'application.
 
 ## 4. Circuit d'un import
 
@@ -122,20 +132,24 @@ Les exports contiennent des données des clientes du vendeur. Le service agit co
 
 - **Minimisation** : ne jamais envoyer ni stocker nom, téléphone, e-mail, adresse, code postal, messages, notes, numéro de suivi, compte bancaire. Garder : pays, région.
 - **Pseudonymisation** : le pseudo de l'acheteuse est remplacé côté serveur par `HMAC-SHA256(secret de la boutique, canal + pseudo)`. Il sert seulement à compter les nouvelles clientes et les réachats. Le pseudo en clair n'est écrit nulle part.
-- **Isolation** : toutes les tables portent `workspace_id` et une politique RLS ; pas de clé de service hors tâches d'administration.
+- **Isolation** : toutes les tables de données portent `workspace_id` et une politique RLS ; l'application et le worker se connectent avec des rôles sans privilèges, qui ne sont pas propriétaires des tables et ne contournent pas la RLS (§6, « Rôles et isolation »).
 - **Effacement** : suppression d'un import, d'une boutique, d'un compte, réellement destructive.
-- Hébergement en Union européenne. Politique de confidentialité et accord de sous-traitance à faire valider par un juriste avant l'ouverture au public.
+- Hébergement sur le serveur du propriétaire, situé dans l'Union européenne, copies de sauvegarde comprises. Politique de confidentialité et accord de sous-traitance à faire valider par un juriste avant l'ouverture au public.
 
 ## 6. Modèle de données
 
-Montants en centimes (`bigint`). Dates en `timestamptz`, interprétées dans le fuseau de la boutique à l'import. Toute table porte `workspace_id`.
+Montants en centimes (`bigint`). Dates en `timestamptz`, interprétées dans le fuseau de la boutique à l'import. Toute table de données porte `workspace_id` ; seules exceptions, les tables de comptes (schéma `auth`), qui appartiennent à une personne et non à une boutique.
 
 ```
-profiles            (id = auth.users.id, email, created_at)
+-- Comptes (schéma auth, tables de Better Auth : noms et colonnes fixés par la bibliothèque)
+auth.user, auth.session, auth.account, auth.verification
+                    -- e-mail, e-mail vérifié, empreinte du mot de passe, sessions ; jamais lisibles par le rôle de l'application
+profiles            (id = auth.user.id, created_at)            -- protégé par id = utilisateur courant
 workspaces          (id, owner_id, name, timezone, currency,
                      vat_registered, vat_rate, purchase_prices_include_vat,
                      packaging_cost_cents, host_hourly_cost_cents, fixed_monthly_costs_cents,
-                     returns_back_to_stock, buyer_hash_secret, data_version, onboarding_step)
+                     returns_back_to_stock, data_version, onboarding_step)
+workspace_secrets   (workspace_id, buyer_hash_secret_ciphertext, key_id)   -- chiffré comme les clés des plateformes (§8)
 workspace_members   (workspace_id, user_id, role)                         -- plus tard
 
 sales_channels      (workspace_id, channel, enabled, display_name,
@@ -144,11 +158,12 @@ sales_channels      (workspace_id, channel, enabled, display_name,
 
 -- Connexion d'un canal par API (Whatnot en v1)
 channel_connections (id, workspace_id, channel, method: personal_token|oauth,
-                     secret_ref,              -- référence du secret chiffré (Supabase Vault) : jamais la clé en clair
+                     secret_ciphertext bytea, -- AES-256-GCM : nonce ‖ texte chiffré ‖ étiquette ; jamais la clé en clair
+                     secret_key_id,           -- identifiant de la clé de chiffrement utilisée (rotation, §8)
                      token_last4, scopes text[], expires_at, external_account_id,
                      status: active|needs_reconnect|expiring|disabled,
                      sync_cursor jsonb, last_sync_at, last_error_code, created_by, created_at)
-sync_runs           (id, connection_id, kind: backfill|incremental|manual|webhook,
+sync_runs           (id, workspace_id, connection_id, kind: backfill|incremental|manual|webhook,
                      started_at, finished_at, status, requests, orders_upserted, error_code)
 
 imports             (id, workspace_id, channel, kind, source: file|api, sync_run_id, file_name, file_sha256,
@@ -204,10 +219,14 @@ ads_entries         (id, workspace_id, channel, platform, entered_on, cumulative
 -- Ouverture (schéma présent dès le départ, écrans plus tard)
 api_keys            (id, workspace_id, name, key_hash, scopes text[], last_used_at, revoked_at)
 webhook_endpoints   (id, workspace_id, url, secret, events text[], enabled)
-webhook_deliveries  (id, endpoint_id, event, payload jsonb, status, attempts, last_attempt_at)
+webhook_deliveries  (id, workspace_id, endpoint_id, event, payload jsonb, status, attempts, last_attempt_at)
 connector_links     (id, workspace_id, kind: shopify|woocommerce|…, config jsonb, status)
 external_mappings   (workspace_id, variant_id, connector_link_id, external_id)
 audit_log           (id, workspace_id, actor, action, target, at)
+
+-- File des tâches de fond (§3 bis)
+jobs                (id, workspace_id, kind, payload jsonb, run_at, attempts, max_attempts,
+                     locked_at, locked_by, finished_at, status: queued|running|done|failed, last_error_code)
 subscriptions       (workspace_id, stripe_customer_id, plan, status, current_period_end)
 ```
 
@@ -215,9 +234,23 @@ Remarques :
 - `raw jsonb` sur les lignes de règlement conserve tous les postes d'origine : rien n'est perdu quand une plateforme ajoute une colonne.
 - Les commandes sont une **vue** agrégée de `order_lines`.
 - `listing_key` : TikTok = `sku_id` ; Whatnot = `variant:<id>`, à défaut `product:<id>`, `sku:<référence>`, `title:<titre normalisé>` (`docs/02c` §4).
-- `channel_connections` n'est lisible par le navigateur qu'à travers une vue sans `secret_ref` ; le secret n'est lu que par les tâches serveur.
+- `secret_ciphertext` n'est lisible que par le rôle du worker : le rôle de l'application peut l'écrire (connexion) mais pas le relire (droit de colonne retiré), et `packages/services` ne le renvoie jamais.
 - Les indicateurs ne sont pas stockés : `packages/core` les calcule à partir des lignes, avec un cache par (boutique, canal, période, `data_version`).
 - Volumétrie attendue : 20 000 à 100 000 lignes par boutique et par an. Index sur `(workspace_id, channel, created_at)`.
+
+### Rôles et isolation
+
+| Rôle | Utilisé par | Droits |
+|---|---|---|
+| `lm_owner` | les migrations seulement | propriétaire des schémas et des tables ; jamais utilisé par l'application ni le worker |
+| `lm_auth` | Better Auth, dans l'application | lecture et écriture du schéma `auth` ; aucun droit sur les tables de données |
+| `lm_app` | l'application (`packages/services`) | lecture et écriture des tables de données, **soumis à la RLS** ; ni propriétaire, ni `BYPASSRLS` |
+| `lm_worker` | le worker (`packages/services`) | comme `lm_app`, plus la lecture des secrets chiffrés et la prise des tâches, **soumis à la RLS** |
+
+- Chaque requête de `packages/services` s'exécute dans une transaction qui déclare d'abord l'acteur : `set_config('app.user_id', …, true)` pour l'application, `set_config('app.workspace_id', …, true)` pour le worker, qui agit pour une boutique à la fois. La valeur ne vit que le temps de la transaction.
+- Les politiques lisent ces valeurs : une ligne est visible si sa boutique fait partie des boutiques dont l'utilisateur déclaré est membre (`workspace_members`, qui ne contient au départ que le propriétaire), ou, pour `lm_worker`, si c'est la boutique déclarée.
+- **Sans acteur déclaré, une requête ne lit rien et n'écrit rien.**
+- Trois tests obligatoires : toute table de données a `workspace_id` et une politique RLS ; deux comptes ne peuvent ni lire, ni créer, ni modifier, ni supprimer quoi que ce soit l'un chez l'autre, table par table ; une requête sans utilisateur déclaré ne lit rien.
 
 ## 7. Ouverture : une couche de service, une API, des webhooks
 
@@ -233,9 +266,14 @@ Pour que le produit se branche demain à autre chose sans être réécrit :
 
 ## 8. Sécurité et exploitation
 
-- RLS activée et testée sur toutes les tables (un test automatisé vérifie qu'un utilisateur ne lit pas la boutique d'un autre).
-- Aucun secret dans le dépôt ; variables d'environnement documentées dans `.env.example`.
-- **Clés des plateformes confiées par les vendeurs** : chiffrées au repos, jamais renvoyées au navigateur, jamais journalisées, routes appelables en liste fermée, effacées à la déconnexion (`docs/02c` §5). Un test automatisé vérifie qu'aucune réponse d'API ni aucun journal ne contient une chaîne commençant par `wn_pat_tk_` ou `wn_access_tk_`.
+- RLS activée et testée sur toutes les tables, avec les trois tests de §6 « Rôles et isolation ». Le navigateur ne parle jamais à la base.
+- **Postgres n'est jamais exposé sur Internet** : il n'écoute que sur le réseau interne de Docker. Pare-feu du serveur : 80 et 443 ouverts, SSH par clé seulement ; rien d'autre (`docs/08-deploiement.md`).
+- Aucun secret dans le dépôt ; variables d'environnement documentées dans `.env.example`, lues au démarrage et validées par Zod (le processus refuse de démarrer s'il en manque une).
+- **Clés des plateformes confiées par les vendeurs** : chiffrées **AES-256-GCM côté application** (nonce aléatoire de 96 bits par chiffrement, identifiant de connexion en données associées). La clé de chiffrement vient d'une variable d'environnement (`ENCRYPTION_KEYS` : liste `identifiant:clé de 32 octets en base64`, la première chiffre, toutes déchiffrent), **jamais de la base** ni des sauvegardes. Chaque secret stocke l'identifiant de la clé utilisée : changer de clé = ajouter la nouvelle en tête, lancer la tâche de rechiffrement, retirer l'ancienne. Jamais renvoyées au navigateur, jamais journalisées, routes appelables en liste fermée, effacées à la déconnexion (`docs/02c` §5). Un test automatisé vérifie qu'aucune réponse d'API ni aucun journal ne contient une chaîne commençant par `wn_pat_tk_` ou `wn_access_tk_`.
 - Limites : taille de fichier (20 Mo), nombre de lignes par import, débit des appels (par utilisateur et par clé).
 - Journal d'erreurs sans données personnelles.
-- Sauvegardes : celles de Supabase ; export complet de ses données par l'utilisateur (CSV).
+- Comptes : mots de passe hachés par Better Auth, sessions en base, cookie `HttpOnly`, `Secure`, `SameSite=Lax` ; limites de tentatives sur connexion et mot de passe oublié. E-mail vérifié : on entre tout de suite (`requireEmailVerification: false`), le message de confirmation part à l'inscription et « Confirme ton e-mail » reste dans « À faire », avec un bouton pour le renvoyer, tant que `emailVerified` est faux. La confirmation est exigée, côté serveur, avant toute action sensible : connecter une clé de plateforme, créer une clé d'API, partager un rapport, payer.
+- Routes qui modifient (POST, PUT, PATCH, DELETE) : l'origine de la requête (`Origin`, à défaut `Referer`) doit être celle de l'application, sinon 403. Les secrets du serveur (connexion à la base, clés de chiffrement, SMTP) ne sont importables que depuis du code serveur : `packages/services` et le module d'environnement importent `server-only`, et la compilation échoue si un composant client les importe.
+- E-mails par SMTP (variables d'environnement) ; en développement, Mailpit les reçoit tous et n'en envoie aucun.
+- **Sauvegardes** : chaque nuit, `pg_dump` chiffré par restic, 14 jours conservés, copie hors du serveur ; la restauration est écrite dans `docs/08-deploiement.md` et testée (l'intégration continue restaure une sauvegarde dans un Postgres neuf et vérifie les données). Les clés de chiffrement des secrets ne sont jamais dans la sauvegarde. Export complet de ses données par l'utilisateur (CSV).
+- Route de santé `GET /api/health` : base joignable, migrations à jour, worker vivant (dernier battement) ; ne renvoie aucun détail interne.

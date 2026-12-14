@@ -71,12 +71,13 @@ Lis docs/02c-api-whatnot.md et reference/whatnot-openapi.json (le second fait fo
 ## Étape 4 — Comptes, boutique, base, démarrage
 
 ```
-Réalise l'étape 4. Schéma et migrations Supabase d'après docs/04-architecture.md §6, dans packages/db, avec les politiques RLS sur toutes les tables et les types TypeScript générés.
+Réalise l'étape 4. Tout tourne sur mon serveur, sans service tiers : PostgreSQL dans Docker, schéma et migrations d'après docs/04-architecture.md §6, dans packages/db, avec les rôles séparés, les politiques RLS sur toutes les tables (acteur déclaré par transaction) et les types TypeScript générés depuis la base.
+Comptes avec Better Auth (sessions en base, cookie, e-mail vérifié sans bloquer l'entrée), e-mails par SMTP et Mailpit en local, chiffrement AES-256-GCM des secrets, worker et file de tâches dans Postgres, docker-compose (application, worker, Postgres, Caddy) identique en local et sur le serveur, sauvegarde nocturne chiffrée avec restauration testée, docs/08-deploiement.md. Avant d'écrire ce guide, pose-moi les questions sur mon serveur.
 Dans apps/web : inscription, connexion, mot de passe oublié, puis le démarrage en trois questions de docs/01 §7.1 (boutique, canaux, TVA et prix d'achat HT/TTC), puis le gabarit avec les cinq entrées de navigation (Accueil, Lives, Articles, Argent, Importer) et Réglages dans le menu du compte.
 Reprends les jetons, les composants et le vocabulaire de docs/07-design.md ; design/maquette.html est la cible visuelle (clair et sombre, barre d'onglets en bas sur téléphone). Mets les jetons dans le thème Tailwind, pas en dur dans les composants.
 Crée packages/services et fais passer toutes les lectures et écritures par lui ; expose les premières routes /api/v1 (session uniquement).
-Écris le test automatisé qui prouve qu'un utilisateur ne peut pas lire ni écrire dans la boutique d'un autre.
-Dis-moi précisément ce que je dois créer moi-même (projet Supabase, variables d'environnement) et fournis .env.example.
+Écris les tests automatisés qui prouvent qu'un utilisateur ne peut pas lire ni écrire dans la boutique d'un autre, qu'une requête sans utilisateur déclaré ne lit rien, et que toute table de données a workspace_id et une politique RLS.
+Dis-moi précisément ce que je dois préparer moi-même (serveur, domaine, SMTP, stockage des sauvegardes, variables d'environnement) et fournis .env.example.
 À la fin : captures d'écran du démarrage et du gabarit à 375 et 1440 px, clair et sombre, que tu auras regardées toi-même.
 ```
 
@@ -88,7 +89,7 @@ Une seule zone de dépôt pour tous les canaux : chaque adaptateur tente de reco
 Écran : dépôt de plusieurs fichiers, aperçu (canal, période, commandes, lives, nouveaux articles, complet ou partiel), validation, une carte par fichier attendu avec sa couverture, le tutoriel pas à pas du fichier choisi, frise de couverture par canal, journal, suppression d'un import.
 Les tutoriels viennent de docs/06 : range leur contenu par canal dans l'adaptateur (channels/<canal>/tutorials.ts), prévois l'emplacement des captures (je les fournirai) et n'affiche jamais d'image inventée. Chaque message d'erreur de docs/06 §6 mène au bon tutoriel.
 Tests : import des quatre fichiers TikTok de fixtures/ → 482 lignes de commande et 408 lignes de règlement en base ; réimport sans effet ; aucun champ interdit en base ; un fichier inconnu affiche le bon message.
-Connexion Whatnot par clé d'après docs/04 §3 bis, docs/02c §5 et docs/06 §5 : champ « Colle ta clé », vérification des cinq autorisations (l'erreur missing-scope dit laquelle manque), chiffrement avec Supabase Vault, première synchronisation en tâche de fond avec progression, tâche planifiée, bouton Actualiser, Déconnecter, états « à reconnecter » et « expire bientôt » remontés dans « À faire ». C'est packages/services qui exécute les requêtes planifiées par l'adaptateur ; packages/core ne touche pas au réseau.
+Connexion Whatnot par clé d'après docs/04 §3 bis, docs/02c §5 et docs/06 §5 : champ « Colle ta clé », vérification des cinq autorisations (l'erreur missing-scope dit laquelle manque), chiffrement AES-256-GCM côté application (docs/04 §8), première synchronisation en tâche de fond avec progression, tâche planifiée, bouton Actualiser, Déconnecter, états « à reconnecter » et « expire bientôt » remontés dans « À faire ». C'est packages/services, appelé par le worker, qui exécute les requêtes planifiées par l'adaptateur ; packages/core ne touche pas au réseau.
 Tests : la clé n'apparaît dans aucune réponse HTTP, aucun journal, aucune erreur (cherche les préfixes wn_pat_tk_ et wn_access_tk_) ; un 401 arrête les appels ; un 429 respecte Retry-After ; deux synchronisations ne tournent jamais en même temps pour la même connexion.
 ```
 

@@ -132,7 +132,7 @@ Dans le rapport d'un live, `estimated_earnings` est affiché à part, sous le no
 Une clé ouvre le compte vendeur du client : c'est le secret le plus sensible du produit.
 
 - **On ne peut pas lire les autorisations d'un jeton personnel** : aucune route ne les liste. On vérifie donc celles qu'il nous faut en appelant les cinq routes de lecture (`missing-scope` dit laquelle manque), et **on ne peut pas refuser une clé trop large**. D'où trois règles : le tutoriel montre exactement les cinq cases ; le code n'appelle **que** les routes du §2 (un test échoue si une autre route d'écriture que `POST /reports` apparaît) ; la connexion OAuth, où c'est nous qui fixons les autorisations, remplace la clé collée dès que possible.
-- La clé est envoyée une fois au serveur, **chiffrée au repos** (Supabase Vault), **jamais renvoyée au navigateur**, jamais écrite dans un journal ni un message d'erreur. L'interface n'en montre que les 4 derniers caractères.
+- La clé est envoyée une fois au serveur, **chiffrée au repos** (AES-256-GCM côté application, clé de chiffrement hors de la base : `docs/04` §8), **jamais renvoyée au navigateur**, jamais écrite dans un journal ni un message d'erreur. L'interface n'en montre que les 4 derniers caractères.
 - Les appels à Whatnot partent **du serveur uniquement**.
 - « Déconnecter » efface la clé aussitôt (OAuth : `POST /users/disconnect`) ; le vendeur est invité à la supprimer aussi côté Whatnot.
 

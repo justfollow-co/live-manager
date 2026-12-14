@@ -1,5 +1,5 @@
 /**
- * Moteur de calcul de Live Manager : fonctions pures, sans React, Next, Supabase ni API propre à Node.
+ * Moteur de calcul de Live Manager : fonctions pures, sans React, Next, base de données ni API propre à Node.
  * Tourne à l'identique dans le navigateur et sur le serveur (CLAUDE.md, règle 2).
  */
 

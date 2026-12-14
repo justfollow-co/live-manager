@@ -38,7 +38,7 @@ Disposition « bandeau classique » : chiffres clés → À faire → graphique 
 | Fiches à relier | ≥ 1 fiche sans article | Relier |
 | Relevé ancien | dernier import d'argent d'un canal > 7 jours | Importer → tutoriel |
 | Canal à reconnecter | clé refusée, ou expirant dans moins de 7 jours | Reconnecter → tutoriel |
-| Frais inconnus | un canal sans frais lus ni taux saisi | Indiquer mon taux |
+| Frais inconnus | un canal avec des ventes, sans frais lus ni taux saisi | Indiquer mon taux |
 | Taux à revoir | taux constaté à plus de 1 point du taux saisi (≥ 20 commandes) | Adopter le taux réel |
 | Pub inconnue | aucune saisie de pub ni pub prélevée sur un canal ; le résultat porte la pastille « sans la pub » (`docs/03` §6.4) | Saisir mon total · Je ne fais pas de pub (enregistre 0 €) |
 | Live sous la moyenne | payé par heure < 0,7 × moyenne du canal sur la période | pastille chaude sur la ligne, ouvre le rapport |

@@ -37,13 +37,18 @@ Ordre voulu : **le moteur d'abord** (c'est la valeur, et il se vérifie sans int
 **Validé quand** : les réponses enregistrées donnent les résultats attendus ; une commande présente dans l'API et dans le fichier n'est comptée qu'une fois ; le jeu croisé donne un article pour deux fiches ; le total « tous canaux » = somme des canaux ; aucun appel réseau dans `packages/core` ni dans ses tests.
 
 ## Étape 4 — Application : comptes, boutique, base, démarrage
-- Supabase (région UE), schéma et migrations de `docs/04` §6, RLS partout, types générés.
-- Inscription, connexion, mot de passe oublié.
+- PostgreSQL dans Docker, schéma et migrations de `docs/04` §6, rôles séparés (migrations, comptes, application, worker), RLS partout avec l'acteur déclaré par transaction, types générés depuis la base.
+- `docker-compose.yml` (application, worker, Postgres, Caddy ; Mailpit en local), identique en local et sur le serveur ; Postgres en conteneur dans l'intégration continue.
+- Comptes auto-hébergés (Better Auth) : inscription, connexion, mot de passe oublié, e-mail vérifié sans bloquer l'entrée ; e-mails par SMTP, Mailpit en développement.
+- Chiffrement AES-256-GCM des secrets avec identifiant de clé (utilisé à l'étape 5).
+- Worker et file de tâches dans Postgres (prête pour la synchronisation de l'étape 5).
+- Sauvegarde nocturne chiffrée, 14 jours, copie hors du serveur ; restauration écrite et testée.
+- `docs/08-deploiement.md` : pare-feu, mises à jour, variables d'environnement, déploiement en une commande, route de santé.
 - **Démarrage en trois questions** (`docs/01` §7.1) : boutique, canaux, TVA et prix d'achat HT/TTC.
 - Gabarit de l'application d'après `docs/07` et `design/maquette.html` : jetons, navigation à cinq entrées, clair et sombre, téléphone d'abord.
 - Couche de service et premières routes `/api/v1` (session uniquement).
 
-**Validé quand** : deux comptes de test ne voient jamais les données l'un de l'autre (test) ; inscription → trois questions → écran Importer jouable sur téléphone en moins d'une minute.
+**Validé quand** : deux comptes de test ne voient jamais les données l'un de l'autre (test) ; une requête sans utilisateur déclaré ne lit rien (test) ; toute table de données a `workspace_id` et une politique RLS (test) ; inscription → trois questions → écran Importer jouable sur téléphone en moins d'une minute ; `docker compose up` démarre tout en local et `/api/health` répond ; une sauvegarde est restaurée dans une base neuve (test).
 
 ## Étape 5 — Importer, avec les tutoriels
 - Zone de dépôt unique multi-fichiers et multi-canal, Web Worker, aperçu, envoi par paquets, journal, calendrier de couverture par canal, alertes (partiel, trou, doublon), suppression d'un import.
