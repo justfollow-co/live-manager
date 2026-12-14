@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import pg from 'pg';
 import { loadMigrations, migrate } from '../migrate';
 import { ensureRoles, prepareDatabase } from '../roles';
+import { createLogger } from '../safe-log';
 
 export const TYPES_FILE = fileURLToPath(new URL('../types.gen.ts', import.meta.url));
 const CODEGEN = fileURLToPath(new URL('../../node_modules/.bin/kysely-codegen', import.meta.url));
@@ -72,7 +73,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   generateTypes(adminUrl, TYPES_FILE, process.argv.includes('--verify')).then(
     () => console.log(`Types écrits : ${TYPES_FILE}`),
     (error: unknown) => {
-      console.error((error as Error).message);
+      createLogger().error('db.types', error);
       process.exit(1);
     },
   );

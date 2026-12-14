@@ -11,6 +11,7 @@ import pg from 'pg';
 import { loadMigrations, migrate } from '../migrate';
 import { ensureRoles, prepareDatabase, type RolePasswords } from '../roles';
 import { required } from '../required';
+import { createLogger } from '../safe-log';
 
 function passwordOf(variable: string): string | undefined {
   const value = process.env[variable];
@@ -52,7 +53,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  // Le message d'erreur de pg ne contient pas le mot de passe ; on n'affiche jamais l'URL.
-  console.error((error as Error).message);
+  createLogger().error('db.migrate', error);
   process.exit(1);
 });

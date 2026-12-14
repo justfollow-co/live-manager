@@ -113,7 +113,8 @@ describeDb('isolation par boutique', () => {
   const ownerValue = (t: Table, side: typeof A) => (t.name === 'profiles' ? side.user : side.ws);
 
   it('chaque table de données a sa colonne de boutique, la RLS active et des politiques', async () => {
-    expect(tables.length).toBeGreaterThan(20);
+    // 26 tables de données : en ajouter une oblige à lui donner sa ligne de test (seed.ts) et ses politiques.
+    expect(tables).toHaveLength(26);
     for (const t of tables) {
       const column = await db.admin.query(
         'select 1 from information_schema.columns where table_schema = $1 and table_name = $2 and column_name = $3',
@@ -279,6 +280,46 @@ describeDb('isolation par boutique', () => {
       );
       expect(worker.rowCount, table).toBe(1);
     }
+  });
+
+  it('tables de comptes (Better Auth) : liste connue, accessibles par lm_auth seulement', async () => {
+    const { rows } = await db.admin.query<{ name: string; owner: string }>(
+      `select c.relname as name, pg_get_userbyid(c.relowner) as owner
+         from pg_class c join pg_namespace s on s.oid = c.relnamespace
+        where s.nspname = 'auth' and c.relkind = 'r' order by 1`,
+    );
+    expect(rows.map((r) => r.name)).toEqual([
+      'account',
+      'rateLimit',
+      'session',
+      'user',
+      'verification',
+    ]);
+    expect(new Set(rows.map((r) => r.owner))).toEqual(new Set(['lm_owner']));
+    const grants = await db.admin.query<{ grantee: string; table_name: string }>(
+      `select distinct grantee, table_name from information_schema.role_table_grants
+        where table_schema = 'auth' and grantee <> 'lm_owner'`,
+    );
+    expect(new Set(grants.rows.map((g) => g.grantee))).toEqual(new Set(['lm_auth']));
+    const columns = await db.admin.query(
+      `select 1 from information_schema.column_privileges
+        where table_schema = 'auth' and grantee not in ('lm_owner', 'lm_auth')`,
+    );
+    expect(columns.rowCount).toBe(0);
+    // Aucune fonction, aucune séquence du schéma auth ouverte à un autre rôle.
+    const other = await db.admin.query(
+      `select 1 from information_schema.routine_privileges where routine_schema = 'auth' and grantee <> 'lm_owner'
+       union all
+       select 1 from information_schema.usage_privileges where object_schema = 'auth' and grantee not in ('lm_owner', 'lm_auth')`,
+    );
+    expect(other.rowCount).toBe(0);
+  });
+
+  it('lm_auth ne crée rien dans le schéma auth (pas de table cachée hors migrations)', async () => {
+    const code = await pgErrorCode(
+      db.as('lm_auth', {}, (c) => c.query('create table auth.cachee (id int)')),
+    );
+    expect(code).toBe('42501');
   });
 
   it("ni l'application ni le worker n'ont accès aux comptes (schéma auth)", async () => {

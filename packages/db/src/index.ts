@@ -14,3 +14,12 @@ export {
 export { withUser, withWorkspace } from './actor';
 export { createPool, parseSafeInteger } from './pool';
 export type { DB } from './types.gen';
+export {
+  createLogger,
+  describeError,
+  redact,
+  type Logger,
+  type LogSink,
+  type SafeError,
+} from './safe-log';
+export { required } from './required';
