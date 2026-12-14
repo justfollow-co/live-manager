@@ -4,5 +4,5 @@
     // Outils de développement lancés par Node : seuls eux ont les types Node.
     "types": ["node"]
   },
-  "include": ["*.ts", "whatnot", "test"]
+  "include": ["*.ts", "whatnot", "soon", "test"]
 }

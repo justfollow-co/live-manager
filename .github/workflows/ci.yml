@@ -47,6 +47,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # Pastilles « bientôt » : permises jusqu'à la fin de l'étape 5, plus après (docs/08, liste de contrôle).
+      - run: pnpm check:soon
 
   e2e:
     # Parcours de bout en bout (docs/05, étape 4) : base, comptes, e-mails. L'application tourne en mode

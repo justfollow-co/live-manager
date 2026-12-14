@@ -1,5 +1,9 @@
 # 05 — Feuille de route
 
+**Étape en cours : 4**
+
+(Ligne lue par `pnpm check:soon` : à avancer quand une étape est validée.)
+
 Douze étapes. Chacune tient en une ou deux sessions Claude Code, se termine par des critères vérifiables et une démonstration. Ne pas commencer une étape tant que la précédente n'est pas validée. Les invites à copier sont dans `prompts/`.
 
 Ordre voulu : **le moteur d'abord** (c'est la valeur, et il se vérifie sans interface), l'application ensuite. Le multi-canal est dans le modèle dès l'étape 1 ; l'adaptateur Whatnot arrive à l'étape 3 (lecture des réponses de l'API), sa connexion par clé à l'étape 5.

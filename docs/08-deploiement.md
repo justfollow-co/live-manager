@@ -42,3 +42,7 @@ Export chiffré de la base chaque nuit (`pg_dump` + restic), 14 jours conservés
 - SSH sur le port 22, par clé uniquement, blocage automatique des tentatives répétées ; connexion directe en root coupée dès que le compte d'administration fonctionne ; le terminal du panneau Hostinger reste la porte de secours.
 - Mises à jour de sécurité automatiques, redémarrage automatique vers 4 h (heure de Paris) ; l'application, le worker et la base repartent seuls, une tâche interrompue reprend sans doublon (`packages/db/test/jobs.test.ts`).
 - Surveillance extérieure gratuite de `/api/health`, branchée au premier déploiement ; alertes vers `ALERT_EMAIL`.
+
+## Liste de contrôle avant une mise en ligne
+
+- [ ] **Pastilles « bientôt »** : `pnpm build && pnpm check:soon`. Une fonction visible mais pas encore active porte la pastille « bientôt » (composant `Soon`, seul autorisé). Permis jusqu'à la fin de l'étape 5 ; ensuite le contrôle échoue s'il en reste une dans la compilation de production. L'étape en cours est lue en tête de `docs/05` (à avancer quand une étape est validée). L'intégration continue le lance après chaque compilation.

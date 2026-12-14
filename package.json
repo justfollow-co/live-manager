@@ -19,7 +19,8 @@
     "whatnot:types": "pnpm --filter @live-manager/scripts run whatnot:types",
     "db:migrate": "pnpm --filter @live-manager/db run migrate",
     "db:types": "pnpm --filter @live-manager/db run types",
-    "e2e": "pnpm --filter @live-manager/web e2e"
+    "e2e": "pnpm --filter @live-manager/web e2e",
+    "check:soon": "pnpm --filter @live-manager/scripts run check:soon"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

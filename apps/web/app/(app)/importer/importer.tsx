@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useId, useState } from 'react';
 import type { ChannelHue, ConnectTutorial } from '@live-manager/services';
 import { Icon } from '@/components/icons';
+import { Soon } from '@/components/soon';
 import { fr } from '@/messages/fr';
 
 export type SourceCard = {
@@ -59,7 +60,7 @@ export function Importer({
               <div className="flex items-center gap-2 text-[13px] text-muted">
                 <Icon name="import" />
                 {t.filesSoon}
-                <span className="chip">{fr.common.soon}</span>
+                <Soon />
               </div>
             )}
           </section>
@@ -153,7 +154,7 @@ function Tutorial({
       <div className="flex flex-col gap-2 border-t border-line p-5">
         <label htmlFor={keyId} className="label flex items-center gap-2">
           {t.keyLabel}
-          <span className="chip">{fr.common.soon}</span>
+          <Soon />
         </label>
         <div className="flex flex-col gap-2 desk:flex-row">
           <input

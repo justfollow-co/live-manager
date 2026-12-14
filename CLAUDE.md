@@ -73,6 +73,7 @@ Node 22 (`.nvmrc`), pnpm 10 par corepack (`packageManager` dans `package.json`).
 | `pnpm typecheck` | TypeScript strict dans chaque paquet (`packages/core` compilé sans types Node) |
 | `pnpm format:check` / `pnpm format` | Prettier : vérifier / corriger |
 | `pnpm build` | compilation de l'application web |
+| `pnpm check:soon` | après `pnpm build` : échoue s'il reste une pastille « bientôt » une fois l'étape 5 validée (étape en cours lue en tête de `docs/05`) |
 | `pnpm e2e` | parcours de bout en bout (Playwright, 375 px) contre l'application, la base et Mailpit ; réutilise un `pnpm dev` lancé ; demande `DATABASE_ADMIN_URL` |
 | `pnpm core:report <dossier>` | résumé d'un dossier d'exports dans la console (lit `settings.json` s'il y en a un) |
 | `docker compose --profile dev up -d` | Postgres, accès local à la base et Mailpit (boîte de test des e-mails) ; variables dans `.env` (modèle : `.env.example`) |
