@@ -12,3 +12,6 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 .vercel/
+
+# Écrit par next dev à chaque lancement (consignes pour assistants de code) : non suivi
+apps/web/AGENTS.md
