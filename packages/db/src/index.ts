@@ -3,14 +3,7 @@
  * Code serveur uniquement : jamais importé par un composant du navigateur (CLAUDE.md, règle 5).
  */
 export { ROLES, ensureRoles, prepareDatabase, type RoleKey, type RolePasswords } from './roles';
-export {
-  MIGRATIONS_DIR,
-  appliedVersion,
-  loadMigrations,
-  migrate,
-  type Migration,
-  type MigrateResult,
-} from './migrate';
+// Migrations : `@live-manager/db/migrate` (scripts seulement ; jamais dans l'application).
 export { withUser, withWorkspace } from './actor';
 export { createPool, parseSafeInteger } from './pool';
 export type { DB } from './types.gen';

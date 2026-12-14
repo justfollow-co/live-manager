@@ -94,15 +94,15 @@ export function useTestDb(): () => TestDb {
   };
 }
 
-/** Crée un compte (comme le ferait Better Auth, par lm_auth) et renvoie son identifiant. */
+/** Crée un compte (comme le ferait Better Auth, par lm_auth) et renvoie son identifiant. Adresse non confirmée par défaut. */
 export async function createUser(
   db: TestDb,
-  email = `${randomUUID()}@exemple.test`,
+  { verified = false, email = `${randomUUID()}@exemple.test` } = {},
 ): Promise<string> {
   return db.asCommit('lm_auth', {}, async (c) => {
     const { rows } = await c.query<{ id: string }>(
-      `insert into auth."user" (name, email, "emailVerified") values ('', $1, false) returning id`,
-      [email],
+      `insert into auth."user" (name, email, "emailVerified") values ('', $1, $2) returning id`,
+      [email, verified],
     );
     return required(rows[0]).id;
   });
@@ -116,8 +116,8 @@ export async function createWorkspace(
 ): Promise<string> {
   return db.asCommit('lm_app', { userId }, async (c) => {
     const { rows } = await c.query<{ id: string }>(
-      "select lm.create_workspace($1, 'Europe/Paris', $2, 'k1') as id",
-      [name, randomBytes(44)],
+      "select lm.create_workspace($1, $2, 'Europe/Paris', $3, 'k1') as id",
+      [randomUUID(), name, randomBytes(44)],
     );
     return required(rows[0]).id;
   });

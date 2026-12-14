@@ -55,7 +55,7 @@ describeDb('création de la boutique', () => {
     ] as const) {
       const failed = await pgErrorCode(
         db.asCommit('lm_app', { userId: user }, (c) =>
-          c.query("select lm.create_workspace($1, $2, $3, 'k1')", [
+          c.query("select lm.create_workspace(gen_random_uuid(), $1, $2, $3, 'k1')", [
             name,
             timezone,
             randomBytes(44),

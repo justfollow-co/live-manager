@@ -5,8 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./migrate": "./src/migrate.ts",
     "./testing": "./test/db.ts",
-    "./testing/global-setup": "./test/global-setup.ts"
+    "./testing/global-setup": "./test/global-setup.ts",
+    "./testing/seed": "./test/seed.ts"
   },
   "scripts": {
     "test": "vitest run",

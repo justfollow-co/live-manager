@@ -100,8 +100,9 @@ describeDb('isolation par boutique', () => {
 
   beforeAll(async () => {
     db = getDb();
-    A.user = await createUser(db);
-    B.user = await createUser(db);
+    // Adresses confirmées : un refus ici vient de l'isolation, pas de la règle de l'adresse (0007).
+    A.user = await createUser(db, { verified: true });
+    B.user = await createUser(db, { verified: true });
     A.ws = await createWorkspace(db, A.user, 'Boutique A');
     B.ws = await createWorkspace(db, B.user, 'Boutique B');
     await seedWorkspace(db, A.ws, A.user);
@@ -354,7 +355,9 @@ describeDb('isolation par boutique', () => {
     }
     const created = await pgErrorCode(
       db.as('lm_app', {}, (c) =>
-        c.query("select lm.create_workspace('X', 'Europe/Paris', '\\x00', 'k1')"),
+        c.query(
+          "select lm.create_workspace(gen_random_uuid(), 'X', 'Europe/Paris', '\\x00', 'k1')",
+        ),
       ),
     );
     expect(created).toBe('42501');
