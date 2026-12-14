@@ -11,7 +11,10 @@
  * - « Mot de passe oublié » réussi (décision A du 14/12/2026) : preuve que la personne possède l'adresse. Le mot
  *   de passe est remplacé, l'adresse passe à « confirmée » (Better Auth), toutes les sessions sont fermées, le
  *   compteur de connexion de l'adresse repart de zéro. Si l'adresse n'avait jamais été confirmée, le compte est
- *   marqué : la première connexion demandera à qui est la boutique (workspace/review.ts).
+ *   marqué : la première connexion demandera à qui est la boutique (workspace/review.ts) — ou, si la boutique
+ *   n'a que ses réglages de démarrage, elle est effacée aussitôt (onUnverifiedReset).
+ * - Mot de passe oublié : l'e-mail porte aussi un lien à jeton long (reset-link.ts), que les mauvais codes d'un
+ *   tiers ne bloquent pas et qu'une nouvelle demande n'annule pas.
  */
 import { createHmac } from 'node:crypto';
 import { betterAuth } from 'better-auth';
@@ -23,6 +26,7 @@ import type { ServerEnv } from '../env';
 import type { Mailer } from '../mailer';
 import { fr } from '../messages/fr';
 import { clearAddressLimit, overAddressLimit } from './address-limit';
+import { RESET_LINK_PATH, issueResetLink, resetLinkPlugin, type ResetUser } from './reset-link';
 
 export const OTP = { length: 6, expiresInSeconds: 10 * 60, allowedAttempts: 5 } as const;
 
@@ -36,6 +40,7 @@ export const AUTH_PATHS = [
   '/email-otp/verify-email',
   '/email-otp/request-password-reset',
   '/email-otp/reset-password',
+  RESET_LINK_PATH,
 ] as const;
 
 /** Limites par IP (fenêtre en secondes). Le reste : 60 requêtes par minute. */
@@ -46,6 +51,7 @@ const IP_RULES = {
   '/email-otp/request-password-reset': { window: 60, max: 3 },
   '/email-otp/verify-email': { window: 10 * 60, max: 15 },
   '/email-otp/reset-password': { window: 10 * 60, max: 15 },
+  [RESET_LINK_PATH]: { window: 10 * 60, max: 15 },
 };
 
 export type AuthDeps = {
@@ -54,17 +60,41 @@ export type AuthDeps = {
   pool: Pool;
   mailer: Mailer;
   logger: Logger;
+  /**
+   * Réinitialisation réussie sur une adresse jamais confirmée : renvoie vrai si la boutique doit être confirmée
+   * par l'écran de choix (elle contient des données) ; sinon la boutique de démarrage a déjà été effacée.
+   * Absent : l'écran de choix est toujours demandé.
+   */
+  onUnverifiedReset?: (userId: string) => Promise<boolean>;
 };
 
-export function createAuth({ env, pool, mailer, logger }: AuthDeps) {
+export function createAuth({ env, pool, mailer, logger, onUnverifiedReset }: AuthDeps) {
   const otpDigest = (otp: string) =>
     createHmac('sha256', env.BETTER_AUTH_SECRET).update(otp).digest('base64url');
 
   // L'envoi n'est pas attendu : la réponse part aussi vite qu'il y ait un compte ou non.
-  const sendLater = (to: string, subject: string, text: string) => {
+  const sendLater = (to: string, subject: string, text: string, html?: string) => {
     void mailer
-      .send({ to, subject, text })
+      .send({ to, subject, text, ...(html !== undefined && { html }) })
       .catch((error: unknown) => logger.error('auth.email', error));
+  };
+
+  /** Après un nouveau mot de passe, par code ou par lien ; `user` tel qu'il était avant. */
+  const afterReset = async (user: ResetUser) => {
+    if (!user.emailVerified) {
+      const review = onUnverifiedReset ? await onUnverifiedReset(user.id) : true;
+      if (review) {
+        await pool.query('update "user" set "workspaceReviewRequired" = true where id = $1', [
+          user.id,
+        ]);
+      }
+    }
+    await clearAddressLimit(pool, env.BETTER_AUTH_SECRET, '/sign-in/email', user.email);
+    // Le mot de passe a changé : ni les autres liens ni le code en cours ne servent plus.
+    await pool.query('delete from reset_link where "userId" = $1 and used_at is null', [user.id]);
+    await pool.query('delete from verification where identifier = $1', [
+      `forget-password-otp-${user.email.toLowerCase()}`,
+    ]);
   };
 
   return betterAuth({
@@ -99,12 +129,7 @@ export function createAuth({ env, pool, mailer, logger }: AuthDeps) {
       revokeSessionsOnPasswordReset: true,
       // Appelé une fois le mot de passe remplacé, avec le compte tel qu'il était avant (emailVerified d'avant).
       onPasswordReset: async ({ user }) => {
-        if (!user.emailVerified) {
-          await pool.query('update "user" set "workspaceReviewRequired" = true where id = $1', [
-            user.id,
-          ]);
-        }
-        await clearAddressLimit(pool, env.BETTER_AUTH_SECRET, '/sign-in/email', user.email);
+        await afterReset({ id: user.id, email: user.email, emailVerified: user.emailVerified });
       },
     },
     user: {
@@ -172,10 +197,14 @@ export function createAuth({ env, pool, mailer, logger }: AuthDeps) {
           if (type === 'email-verification') {
             sendLater(email, fr.emails.verifyEmail.subject, fr.emails.verifyEmail.text(otp));
           } else if (type === 'forget-password') {
-            sendLater(email, fr.emails.resetPassword.subject, fr.emails.resetPassword.text(otp));
+            const link = await issueResetLink(pool, env.BETTER_AUTH_SECRET, env.APP_URL, email);
+            if (!link) return;
+            const mail = fr.emails.resetPassword;
+            sendLater(email, mail.subject, mail.text(otp, link), mail.html(otp, link));
           }
         },
       }),
+      resetLinkPlugin({ pool, secret: env.BETTER_AUTH_SECRET, afterReset }),
     ],
   });
 }

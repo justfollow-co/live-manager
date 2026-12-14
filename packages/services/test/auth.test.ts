@@ -302,12 +302,13 @@ describeDb('comptes', () => {
     expect(rows).toHaveLength(0);
   });
 
-  it('mot de passe oublié sur une adresse jamais confirmée : adresse confirmée, compte marqué pour la boutique', async () => {
+  it('mot de passe oublié sur une adresse jamais confirmée, sans boutique : adresse confirmée, aucune marque', async () => {
     const email = newEmail();
     await signUp(email);
     expect(await userRow(email)).toEqual({ emailVerified: false, workspaceReviewRequired: false });
     await resetPassword(email, 'nouveau-mot-de-passe-4');
-    expect(await userRow(email)).toEqual({ emailVerified: true, workspaceReviewRequired: true });
+    // La marque n'est posée que pour une boutique avec données (test des services de boutique).
+    expect(await userRow(email)).toEqual({ emailVerified: true, workspaceReviewRequired: false });
   });
 
   it('mot de passe oublié sur une adresse déjà confirmée : oubli normal, aucune marque', async () => {

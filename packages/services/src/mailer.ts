@@ -4,7 +4,8 @@
 import nodemailer from 'nodemailer';
 import type { ServerEnv } from './env';
 
-export type Email = { to: string; subject: string; text: string };
+/** Un e-mail : texte brut toujours, HTML en plus quand il y a un bouton. */
+export type Email = { to: string; subject: string; text: string; html?: string };
 export type Mailer = { send: (email: Email) => Promise<void> };
 
 export function createSmtpMailer(env: ServerEnv): Mailer {
@@ -20,8 +21,8 @@ export function createSmtpMailer(env: ServerEnv): Mailer {
         : undefined,
   });
   return {
-    send: async ({ to, subject, text }) => {
-      await transport.sendMail({ from: env.SMTP_FROM, to, subject, text });
+    send: async ({ to, subject, text, html }) => {
+      await transport.sendMail({ from: env.SMTP_FROM, to, subject, text, ...(html && { html }) });
     },
   };
 }
