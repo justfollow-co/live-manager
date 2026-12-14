@@ -69,7 +69,7 @@ export function LinkResetForm() {
           </Link>
         </>
       ) : (
-        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
           <Field label={fr.common.newPassword} hint={fr.common.passwordHint}>
             <input
               className="field"

@@ -4,7 +4,7 @@
  */
 import { createHash } from 'node:crypto';
 import { getMigrations } from 'better-auth/db/migration';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { describeDb } from '@live-manager/db/testing';
 import { getSessionUser, requireVerifiedEmail } from '../src/auth/account';
 import { OTP } from '../src/auth/auth';
@@ -29,7 +29,7 @@ describeDb('comptes', () => {
       await h.post(
         '/email-otp/send-verification-otp',
         { email, type: 'email-verification' },
-        { ip },
+        { ip, cookie: signIn.cookie },
       );
     }
     await h.flush();
@@ -96,22 +96,131 @@ describeDb('comptes', () => {
     expect(() => requireVerifiedEmail(user ?? { emailVerified: false })).not.toThrow();
   });
 
+  describe('code de confirmation : la session du compte concerné est obligatoire', () => {
+    /** Tout ce qui pourrait bouger : limites (IP et adresse), codes et leurs essais, e-mails partis. */
+    async function counters(email: string) {
+      const limits = await h.db.admin.query(
+        'select key, count, "lastRequest" from auth."rateLimit" order by key',
+      );
+      const codes = await h.db.admin.query(
+        'select identifier, value, "expiresAt" from auth.verification where identifier like $1 order by identifier',
+        [`%${email}%`],
+      );
+      await h.flush();
+      return {
+        limits: limits.rows,
+        codes: codes.rows,
+        mails: h.emails.filter((m) => m.to === email).length,
+      };
+    }
+
+    /** Compte connecté dont aucun code n'est encore parti. */
+    async function signedInWithoutCode(email: string) {
+      await h.post('/sign-up/email', { email, password: PASSWORD, name: '' });
+      const signIn = await h.post('/sign-in/email', { email, password: PASSWORD });
+      await h.flush();
+      return signIn.cookie;
+    }
+
+    it('demande sans session : 401, aucun e-mail, aucun compteur ne bouge', async () => {
+      const email = newEmail();
+      await signedInWithoutCode(email);
+      const before = await counters(email);
+      expect(before.codes).toHaveLength(0);
+      const reply = await h.post('/email-otp/send-verification-otp', {
+        email,
+        type: 'email-verification',
+      });
+      expect(reply.status).toBe(401);
+      expect(await counters(email)).toEqual(before);
+    });
+
+    it('renvoi sans session : 401, le code en cours ne change pas, aucun e-mail, aucun compteur ne bouge', async () => {
+      const email = newEmail();
+      await signUp(email); // un code est parti, avec la session
+      const before = await counters(email);
+      expect(before.codes).toHaveLength(1);
+      expect(before.mails).toBe(1);
+      await h.db.admin.query(
+        `update auth."rateLimit" set "lastRequest" = "lastRequest" - 61000 where key like 'address:%'`,
+      );
+      const moved = await counters(email);
+      const reply = await h.post('/email-otp/send-verification-otp', {
+        email,
+        type: 'email-verification',
+      });
+      expect(reply.status).toBe(401);
+      expect(await counters(email)).toEqual(moved);
+    });
+
+    it('saisie sans session : 401, même avec le bon code ; l’adresse reste à confirmer, aucun essai compté', async () => {
+      const email = newEmail();
+      const { signIn } = await signUp(email);
+      const before = await counters(email);
+      const reply = await h.post('/email-otp/verify-email', { email, otp: h.lastCode(email) });
+      expect(reply.status).toBe(401);
+      expect(await counters(email)).toEqual(before);
+      const user = await getSessionUser(h.auth, new Headers({ cookie: signIn.cookie ?? '' }));
+      expect(user?.emailVerified).toBe(false);
+      // Le code sert encore à la vendeuse, avec sa session.
+      const own = await h.post(
+        '/email-otp/verify-email',
+        { email, otp: h.lastCode(email) },
+        { cookie: signIn.cookie },
+      );
+      expect(own.status).toBe(200);
+    });
+
+    it('avec la session d’un autre compte : 403, rien ne part, rien ne bouge', async () => {
+      const victim = newEmail();
+      await signUp(victim);
+      const { signIn: other } = await signUp(newEmail());
+      const before = await counters(victim);
+      const send = await h.post(
+        '/email-otp/send-verification-otp',
+        { email: victim, type: 'email-verification' },
+        { cookie: other.cookie },
+      );
+      const verify = await h.post(
+        '/email-otp/verify-email',
+        { email: victim, otp: h.lastCode(victim) },
+        { cookie: other.cookie },
+      );
+      expect([send.status, verify.status]).toEqual([403, 403]);
+      expect(await counters(victim)).toEqual(before);
+    });
+
+    it('ce chemin ne sert qu’à confirmer l’adresse : un autre type de code est refusé', async () => {
+      const email = newEmail();
+      const cookie = await signedInWithoutCode(email);
+      const before = await counters(email);
+      const reply = await h.post(
+        '/email-otp/send-verification-otp',
+        { email, type: 'forget-password' },
+        { cookie },
+      );
+      expect(reply.status).toBe(400);
+      expect(await counters(email)).toEqual(before);
+    });
+  });
+
   it(`${OTP.allowedAttempts} essais par code, puis même le bon code est refusé`, async () => {
     const email = newEmail();
-    await signUp(email);
+    const { signIn } = await signUp(email);
+    const cookie = signIn.cookie;
     const code = h.lastCode(email);
     const wrong = code === '000000' ? '111111' : '000000';
     for (let i = 0; i < OTP.allowedAttempts; i++) {
-      const reply = await h.post('/email-otp/verify-email', { email, otp: wrong });
+      const reply = await h.post('/email-otp/verify-email', { email, otp: wrong }, { cookie });
       expect(reply.status, `essai ${i + 1}`).toBe(400);
     }
-    const locked = await h.post('/email-otp/verify-email', { email, otp: code });
+    const locked = await h.post('/email-otp/verify-email', { email, otp: code }, { cookie });
     expect(locked.status).toBe(403);
   });
 
   it('le code expire au bout de 10 minutes', async () => {
     const email = newEmail();
-    await signUp(email);
+    const { signIn } = await signUp(email);
     const { rows } = await h.db.admin.query<{ minutes: number }>(
       `select round(extract(epoch from ("expiresAt" - "createdAt")) / 60)::int as minutes
          from auth.verification where identifier like $1`,
@@ -122,37 +231,47 @@ describeDb('comptes', () => {
       `update auth.verification set "expiresAt" = now() - interval '1 second' where identifier like $1`,
       [`%${email}%`],
     );
-    const reply = await h.post('/email-otp/verify-email', { email, otp: h.lastCode(email) });
+    const reply = await h.post(
+      '/email-otp/verify-email',
+      { email, otp: h.lastCode(email) },
+      { cookie: signIn.cookie },
+    );
     expect(reply.status).toBe(400);
   });
 
   it("renvoi du code : une fois par minute et par adresse, même en changeant d'IP", async () => {
     const email = newEmail();
-    await signUp(email); // le premier code est déjà parti
-    const again = await h.post('/email-otp/send-verification-otp', {
-      email,
-      type: 'email-verification',
-    });
+    const { signIn } = await signUp(email); // le premier code est déjà parti
+    const cookie = signIn.cookie;
+    const again = await h.post(
+      '/email-otp/send-verification-otp',
+      { email, type: 'email-verification' },
+      { cookie, ip: newIp() },
+    );
     expect(again.status).toBe(429);
     // Une minute plus tard (fenêtre reculée en base), le renvoi passe.
     await h.db.admin.query(
       `update auth."rateLimit" set "lastRequest" = "lastRequest" - 61000 where key like 'address:%'`,
     );
-    const later = await h.post('/email-otp/send-verification-otp', {
-      email,
-      type: 'email-verification',
-    });
+    const later = await h.post(
+      '/email-otp/send-verification-otp',
+      { email, type: 'email-verification' },
+      { cookie, ip: newIp() },
+    );
     expect(later.status).toBe(200);
   });
 
-  it('limite par IP : une même IP ne vise pas des dizaines d’adresses', async () => {
+  it('limite par IP : une même IP ne demande pas des dizaines de codes', async () => {
     const ip = newIp();
     const statuses: number[] = [];
     for (let i = 0; i < 5; i++) {
+      const email = newEmail();
+      await h.post('/sign-up/email', { email, password: PASSWORD, name: '' });
+      const signIn = await h.post('/sign-in/email', { email, password: PASSWORD });
       const reply = await h.post(
         '/email-otp/send-verification-otp',
-        { email: newEmail(), type: 'email-verification' },
-        { ip },
+        { email, type: 'email-verification' },
+        { ip, cookie: signIn.cookie },
       );
       statuses.push(reply.status);
     }
@@ -162,10 +281,15 @@ describeDb('comptes', () => {
 
   it('limite par adresse sur les essais de code, même réparties sur plusieurs IP', async () => {
     const email = newEmail();
-    await signUp(email);
+    const { signIn } = await signUp(email);
     const statuses: number[] = [];
     for (let i = 0; i < 11; i++) {
-      statuses.push((await h.post('/email-otp/verify-email', { email, otp: '999999' })).status);
+      const reply = await h.post(
+        '/email-otp/verify-email',
+        { email, otp: '999999' },
+        { cookie: signIn.cookie, ip: newIp() },
+      );
+      statuses.push(reply.status);
     }
     expect(statuses.at(-1)).toBe(429);
     expect(statuses.filter((s) => s === 429)).toHaveLength(1);

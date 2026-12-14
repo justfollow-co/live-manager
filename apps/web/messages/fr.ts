@@ -78,7 +78,7 @@ export const fr = {
     restart: 'Je repars de zéro',
     restartHint: 'Elle est effacée avec tout ce qu’elle contient.',
     submit: 'Continuer',
-    pick: 'Choisis une des deux réponses.',
+    erase: 'Tout effacer',
   },
 
   onboarding: {
@@ -113,6 +113,7 @@ export const fr = {
     signOut: 'Se déconnecter',
     account: 'Compte',
     main: 'Navigation',
+    skip: 'Aller au contenu',
   },
 
   home: {

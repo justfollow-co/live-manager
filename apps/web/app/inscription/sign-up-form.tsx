@@ -44,14 +44,13 @@ export function SignUpForm() {
       type: 'email-verification',
     });
     router.replace('/');
-    router.refresh();
   }
 
   return (
     <Screen>
       <Brand />
       <ScreenTitle>{fr.signUp.title}</ScreenTitle>
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label={fr.common.email}>
           <input className="field" name="email" type="email" autoComplete="email" required />
         </Field>

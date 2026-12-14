@@ -84,7 +84,7 @@ export function ForgotForm() {
         <Brand />
         <ScreenTitle>{fr.forgot.title}</ScreenTitle>
         <p className="m-0 text-ink-2">{fr.forgot.intro}</p>
-        <form onSubmit={submitEmail} className="flex flex-col gap-4" noValidate>
+        <form method="post" onSubmit={submitEmail} className="flex flex-col gap-4" noValidate>
           <Field label={fr.common.email}>
             <input className="field" name="email" type="email" autoComplete="email" required />
           </Field>
@@ -113,7 +113,7 @@ export function ForgotForm() {
         </div>
         <p className="m-0 text-ink-2">{fr.forgot.button}</p>
       </div>
-      <form onSubmit={submitCode} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={submitCode} className="flex flex-col gap-4" noValidate>
         <h2 className="m-0 text-[15px] font-semibold">{fr.forgot.orCode}</h2>
         <Field label={fr.common.code}>
           <input

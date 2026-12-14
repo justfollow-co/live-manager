@@ -29,7 +29,6 @@ export function SignInForm({ passwordChanged }: { passwordChanged: boolean }) {
       return;
     }
     router.replace('/');
-    router.refresh();
   }
 
   return (
@@ -41,7 +40,7 @@ export function SignInForm({ passwordChanged }: { passwordChanged: boolean }) {
           {fr.signIn.passwordChanged}
         </div>
       ) : null}
-      <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+      <form method="post" onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field label={fr.common.email}>
           <input className="field" name="email" type="email" autoComplete="email" required />
         </Field>

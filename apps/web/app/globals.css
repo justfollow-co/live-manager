@@ -20,6 +20,7 @@
   --wn: #8e4ec6;
   --money: #0f7f57;
   --down: #d23f45;
+  --on-down: #ffffff;
   --warn: #c98a00;
   --warn-ink: #7a5300;
   --hero: #0d5c41;
@@ -45,6 +46,8 @@
     --wn: #b98cf0;
     --money: #34c48b;
     --down: #ff6b70;
+    --on-down: #0b0b0d;
+    --on-down: #0b0b0d;
     --warn: #f6b100;
     --warn-ink: #f6b100;
     --hero: #0f3a2c;
@@ -70,6 +73,7 @@
   --wn: #b98cf0;
   --money: #34c48b;
   --down: #ff6b70;
+  --on-down: #0b0b0d;
   --warn: #f6b100;
   --warn-ink: #f6b100;
   --hero: #0f3a2c;
@@ -94,6 +98,7 @@
   --color-wn: var(--wn);
   --color-money: var(--money);
   --color-down: var(--down);
+  --color-on-down: var(--on-down);
   --color-warn: var(--warn);
   --color-warn-ink: var(--warn-ink);
   --color-hero: var(--hero);
@@ -173,6 +178,15 @@
   }
   .btn-pri:hover:not(:disabled) {
     background: color-mix(in srgb, var(--ink) 86%, var(--page));
+  }
+  /* Bouton destructif : seulement pour une action qui efface (docs/07 §4). */
+  .btn-danger {
+    background: var(--down);
+    color: var(--on-down);
+    border-color: transparent;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--down) 86%, var(--ink));
   }
   .btn:disabled {
     opacity: 0.5;

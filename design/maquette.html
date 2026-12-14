@@ -292,6 +292,7 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card
 .ob .btn.pri{height:52px;border-radius:16px;font-size:16px;justify-content:center}
 .ob-foot{display:flex;gap:10px;align-items:center}
 .ob-foot .btn.pri{flex:1}
+.btn[disabled]{opacity:.45;cursor:default}
 
 /* ---------- info-bulle */
 #tip{position:fixed;z-index:80;pointer-events:none;background:var(--tip);color:#fff;border-radius:12px;padding:9px 12px;font-size:12px;line-height:1.4;max-width:260px;box-shadow:var(--shadow-pop);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
@@ -769,13 +770,13 @@ function vImporter(){
 }
 
 /* ------------------------------------------------------------------ Démarrage */
-const OB = { step:0, name:'', ch:{tiktok:true, whatnot:true}, vat:null, ht:null };
+const OB = { step:0, name:'', ch:{tiktok:false, whatnot:false}, vat:null, ht:null }; // aucun canal coché d'avance
 function renderOb(){
   const dots = `<div class="dots">${[0,1,2].map(i => `<i class="${i<=OB.step?'on':''}"></i>`).join('')}</div>`;
   const back = OB.step ? `<button class="btn" data-ob="back" style="height:52px;border-radius:16px;padding:0 16px" aria-label="Retour">${ico('back')}</button>` : '';
   let body = '';
   if (OB.step===0) body = `<h2>Comment s'appelle ta boutique ?</h2><input class="big-in" id="ob-name" placeholder="Ma boutique" value="${esc(OB.name)}" autocomplete="off"><div class="ob-foot">${back}<button class="btn pri" data-ob="next">Continuer</button></div>`;
-  if (OB.step===1) body = `<h2>Tu vends où ?</h2><div class="choice">${['tiktok','whatnot'].map(c => `<button data-ob-ch="${c}" aria-pressed="${OB.ch[c]}"><span style="display:flex;gap:8px;align-items:center">${chanDot(c)}${D.channels[c].label}</span><small>${c==='tiktok'?'Tu déposes tes exports':'Tu colles ta clé, c\'est automatique'}</small></button>`).join('')}</div><p class="muted">Tu pourras en ajouter d'autres plus tard.</p><div class="ob-foot">${back}<button class="btn pri" data-ob="next">Continuer</button></div>`;
+  if (OB.step===1) body = `<h2>Tu vends où ?</h2><div class="choice">${['tiktok','whatnot'].map(c => `<button data-ob-ch="${c}" aria-pressed="${OB.ch[c]}"><span style="display:flex;gap:8px;align-items:center">${chanDot(c)}${D.channels[c].label}</span><small>${c==='tiktok'?'Tu déposes tes exports':'Tu colles ta clé, c\'est automatique'}</small></button>`).join('')}</div><p class="muted">Tu pourras en ajouter d'autres plus tard.</p><div class="ob-foot">${back}<button class="btn pri" data-ob="next" ${Object.values(OB.ch).some(Boolean)?'':'disabled'}>Continuer</button></div>`;
   if (OB.step===2) body = `<h2>Tu factures la TVA à tes clientes ?</h2><div class="choice"><button data-ob-vat="1" aria-pressed="${OB.vat===true}">Oui<small>Tes marges seront calculées hors taxes.</small></button><button data-ob-vat="0" aria-pressed="${OB.vat===false}">Non<small>Franchise de TVA, micro-entreprise sous le seuil.</small></button></div>
     <h2 style="font-size:20px">Tes prix d'achat, tu les connais…</h2><div class="choice"><button data-ob-ht="1" aria-pressed="${OB.ht===true}">Hors taxes<small>Le prix sur la facture du fournisseur.</small></button><button data-ob-ht="0" aria-pressed="${OB.ht===false}">Toutes taxes comprises<small>Ce que tu paies vraiment.</small></button></div>
     <div class="ob-foot">${back}<button class="btn pri" data-ob="done">C'est parti</button></div>`;

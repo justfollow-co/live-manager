@@ -40,7 +40,10 @@ export function Screen({ children }: { children: ReactNode }) {
 
 export function ScreenTitle({ children }: { children: ReactNode }) {
   return (
-    <h1 className="m-0 text-2xl leading-[1.15] font-semibold tracking-[-0.03em] desk:text-[28px]">
+    <h1
+      tabIndex={-1}
+      className="m-0 text-2xl leading-[1.15] font-semibold tracking-[-0.03em] outline-none desk:text-[28px]"
+    >
       {children}
     </h1>
   );

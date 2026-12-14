@@ -17,7 +17,7 @@ export function ReviewForm({ date }: { date: string }) {
   const [busy, setBusy] = useState(false);
 
   async function submit() {
-    if (!decision) return setError(fr.review.pick);
+    if (!decision) return;
     setBusy(true);
     setError(null);
     const reply = await send('POST', '/api/v1/workspace/review', { decision });
@@ -27,7 +27,6 @@ export function ReviewForm({ date }: { date: string }) {
       return;
     }
     router.replace('/');
-    router.refresh();
   }
 
   const option = (value: Decision, label: string, hint: string) => (
@@ -51,8 +50,14 @@ export function ReviewForm({ date }: { date: string }) {
         {option('restart', fr.review.restart, fr.review.restartHint)}
       </div>
       <FormError>{error}</FormError>
-      <button className="btn btn-pri btn-lg" type="button" onClick={submit} disabled={busy}>
-        {fr.review.submit}
+      {/* Aucun choix à l'arrivée : bouton désactivé. « Tout effacer » dit ce qu'il fait, en style destructif. */}
+      <button
+        className={`btn btn-lg ${decision === 'restart' ? 'btn-danger' : 'btn-pri'}`}
+        type="button"
+        onClick={submit}
+        disabled={busy || decision === null}
+      >
+        {decision === 'restart' ? fr.review.erase : fr.review.submit}
       </button>
     </Screen>
   );

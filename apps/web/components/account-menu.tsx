@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { initial } from '@/lib/format';
 import { send } from '@/lib/http';
 import { fr } from '@/messages/fr';
@@ -33,15 +33,41 @@ export function AccountMenu({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const menuId = useId();
+
+  const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
+
+  // À l'ouverture, le focus va sur le premier choix (menu ARIA).
+  useEffect(() => {
+    if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+  }, [open]);
+
+  function onMenuKey(event: KeyboardEvent<HTMLDivElement>) {
+    const list = items();
+    const index = list.indexOf(document.activeElement as HTMLElement);
+    const go = (i: number) => {
+      event.preventDefault();
+      list[(i + list.length) % list.length]?.focus();
+    };
+    if (event.key === 'ArrowDown') go(index + 1);
+    else if (event.key === 'ArrowUp') go(index - 1);
+    else if (event.key === 'Home') go(0);
+    else if (event.key === 'End') go(list.length - 1);
+    else if (event.key === 'Tab') setOpen(false);
+  }
 
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
       if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        trigger.current?.focus(); // le focus revient sur le bouton du compte
+      }
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -54,7 +80,6 @@ export function AccountMenu({
   async function signOut() {
     await send('POST', '/api/auth/sign-out', {});
     router.replace('/connexion');
-    router.refresh();
   }
 
   const avatar = (
@@ -69,6 +94,7 @@ export function AccountMenu({
   return (
     <div ref={ref} className="relative">
       <button
+        ref={trigger}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
@@ -91,21 +117,35 @@ export function AccountMenu({
       </button>
       {open ? (
         <div
+          ref={menu}
           id={menuId}
           role="menu"
+          onKeyDown={onMenuKey}
           className={`absolute z-40 min-w-[200px] rounded-[14px] bg-card p-1.5 shadow-pop ${
             placement === 'side' ? 'bottom-full left-0 mb-2' : 'top-full right-0 mt-2'
           }`}
         >
-          <Link role="menuitem" href="/reglages" className={item} onClick={() => setOpen(false)}>
+          <Link
+            role="menuitem"
+            tabIndex={-1}
+            href="/reglages"
+            className={item}
+            onClick={() => setOpen(false)}
+          >
             <Icon name="settings" />
             {fr.nav.settings}
           </Link>
-          <button role="menuitem" type="button" className={item} onClick={toggleTheme}>
+          <button
+            role="menuitem"
+            tabIndex={-1}
+            type="button"
+            className={item}
+            onClick={toggleTheme}
+          >
             <Icon name="theme" />
             {fr.nav.theme}
           </button>
-          <button role="menuitem" type="button" className={item} onClick={signOut}>
+          <button role="menuitem" tabIndex={-1} type="button" className={item} onClick={signOut}>
             <Icon name="signOut" />
             {fr.nav.signOut}
           </button>

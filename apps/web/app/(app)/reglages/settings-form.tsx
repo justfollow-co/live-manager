@@ -124,7 +124,7 @@ export function SettingsForm({
   }
 
   return (
-    <form onSubmit={save} className="flex max-w-[720px] flex-col gap-4" noValidate>
+    <form method="post" onSubmit={save} className="flex max-w-[720px] flex-col gap-4" noValidate>
       <Section title={t.shop}>
         <Field label={t.name}>
           <input

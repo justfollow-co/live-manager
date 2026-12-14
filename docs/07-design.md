@@ -74,7 +74,10 @@ La saisie est au clavier : Entrée et flèches passent à la ligne suivante, vir
 Zone de dépôt unique · une carte par source : fichier attendu (couverture, état) ou **canal connecté** (« connecté · il y a 12 min », Actualiser) · le tutoriel de la source choisie — pour Whatnot : créer sa clé, puis un seul champ « Colle ta clé » et un bouton —, étape par étape, capture à gauche du texte · frise de couverture sur 30 jours par canal (complet, partiel hachuré, manquant en teinte chaude).
 
 ### Démarrage
-Trois écrans pleins, une question chacun, de gros boutons, une barre de progression à trois traits : nom de la boutique · canaux · TVA et prix d'achat HT/TTC. Rien d'autre n'est demandé.
+Trois écrans pleins, une question chacun, de gros boutons, une barre de progression à trois traits : nom de la boutique · canaux · TVA et prix d'achat HT/TTC. Rien d'autre n'est demandé. Aucun canal n'est coché d'avance : « Continuer » reste désactivé tant qu'aucun canal n'est coché.
+
+### Écran de choix — « Une boutique existe déjà sur ce compte »
+Après une réinitialisation de mot de passe sur une adresse jamais confirmée, quand la boutique contient des données (`docs/04` §8, décision A). Deux grosses cartes, aucune sélectionnée à l'arrivée : « C'est la mienne, je la garde » · « Je repars de zéro ». Un seul bouton, désactivé tant que rien n'est choisi ; il s'appelle « Continuer » pour la première carte et « Tout effacer », en style destructif, pour la seconde. Pas de fenêtre de confirmation à part.
 
 ## 3. Jetons
 
@@ -119,6 +122,7 @@ Règles :
 - **Sélecteur de canal** : contrôle segmenté « Tous · TikTok · Whatnot », absent s'il n'y a qu'un canal.
 - **Champ en ligne** : 32 px, aligné à droite, fond chaud quand il manque.
 - **Info-bulle** : fond sombre, une grande valeur, la période en petit au-dessus, le détail par canal dessous.
+- **Bouton destructif** : fond `down`, texte `on-down` (blanc en clair, fond de page en sombre) ; seulement pour une action qui efface, avec un libellé qui le dit (« Tout effacer »).
 - **Navigation** : barre latérale sur ordinateur ; barre d'onglets fixe en bas sur téléphone (cinq entrées, pas de défilement).
 
 ## 5. Vocabulaire (une seule liste)

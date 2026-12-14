@@ -71,6 +71,13 @@ export async function onboard(page: Page, shop = 'Boutique Lila') {
   await page.waitForURL('**/demarrage');
   await page.getByLabel('Comment s’appelle ta boutique ?').fill(shop);
   await page.getByRole('button', { name: 'Continuer' }).click();
+  // Aucun canal coché d'avance : « Continuer » attend un choix.
+  await expect(page.getByRole('heading', { name: 'Tu vends où ?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Whatnot/ })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await expect(page.getByRole('button', { name: 'Continuer' })).toBeDisabled();
   await page.getByRole('button', { name: /Whatnot/ }).click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByRole('button', { name: /^Oui/ }).click();

@@ -50,6 +50,7 @@ export function ConfirmEmail({ email }: { email: string }) {
 
   return (
     <form
+      method="post"
       onSubmit={confirm}
       className="flex flex-wrap items-center gap-2.5 px-5 pt-3 pb-[18px]"
       noValidate

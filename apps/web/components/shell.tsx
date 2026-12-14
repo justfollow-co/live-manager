@@ -28,6 +28,12 @@ export function Shell({ shopName, children }: { shopName: string; children: Reac
 
   return (
     <div className="min-h-dvh desk:grid desk:grid-cols-[232px_minmax(0,1fr)]">
+      <a
+        href="#contenu"
+        className="sr-only z-50 rounded-[10px] bg-card px-3 py-2 font-medium shadow-pop focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        {fr.nav.skip}
+      </a>
       <div className="hidden border-r border-line bg-side desk:block">
         <aside className="sticky top-0 flex h-dvh flex-col gap-[18px] px-3 py-[18px]">
           <div className="px-2 py-0.5">
@@ -52,7 +58,11 @@ export function Shell({ shopName, children }: { shopName: string; children: Reac
         </aside>
       </div>
 
-      <main className="min-w-0 px-4 pt-3.5 pb-24 desk:px-7 desk:pt-[22px] desk:pb-[60px]">
+      <main
+        id="contenu"
+        tabIndex={-1}
+        className="min-w-0 outline-none px-4 pt-3.5 pb-24 desk:px-7 desk:pt-[22px] desk:pb-[60px]"
+      >
         <div className="mx-auto max-w-[1240px]">
           <header className="mb-3.5 flex items-center gap-3 desk:mb-[18px]">
             <h1 className="m-0 text-xl font-semibold tracking-[-0.02em] desk:text-[22px]">

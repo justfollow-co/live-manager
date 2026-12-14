@@ -107,8 +107,18 @@ test('lien de l’e-mail : jeton lu dans le fragment puis effacé, puis écran d
     await expect(page).toHaveURL(/\/boutique-existante$/);
   }
 
+  // Rien de choisi à l'arrivée : bouton désactivé. Libellé selon la carte choisie.
+  const action = page.getByRole('button', { name: /^(Continuer|Tout effacer)$/ });
+  await expect(action).toHaveText('Continuer');
+  await expect(action).toBeDisabled();
+  await page.getByRole('button', { name: /C’est la mienne, je la garde/ }).click();
+  await expect(action).toHaveText('Continuer');
+  await expect(action).toBeEnabled();
+  await expect(action).not.toHaveClass(/btn-danger/);
   await page.getByRole('button', { name: /Je repars de zéro/ }).click();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(action).toHaveText('Tout effacer');
+  await expect(action).toHaveClass(/btn-danger/);
+  await action.click();
   await page.waitForURL('**/demarrage');
   await expect(page.getByLabel('Comment s’appelle ta boutique ?')).toHaveValue('');
 });
@@ -137,4 +147,21 @@ test('« mot de passe oublié » reste ouvert, et le mot de passe d’origine ne
   await expect(page.getByRole('main').getByRole('alert')).toHaveText(
     'Adresse ou mot de passe incorrect.',
   );
+});
+
+test('sans JavaScript, envoyer un formulaire ne met jamais l’adresse ni le mot de passe dans l’URL', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ['/connexion', '/inscription']) {
+    await page.goto(path);
+    await page.getByLabel('Adresse e-mail').fill('quelquun@exemple.test');
+    await page.getByLabel('Mot de passe').fill('secret-a-ne-pas-voir');
+    await page.getByLabel('Mot de passe').press('Enter');
+    await page.waitForLoadState();
+    expect(page.url()).not.toContain('secret');
+    expect(page.url()).not.toContain('exemple.test');
+  }
+  await context.close();
 });

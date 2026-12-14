@@ -330,7 +330,11 @@ describeDb('boutique', () => {
 
     it('adresse confirmée : enregistrée chiffrée, jamais renvoyée ni journalisée', async () => {
       const { cookie, email } = await readyAccount();
-      await h.post('/email-otp/send-verification-otp', { email, type: 'email-verification' });
+      await h.post(
+        '/email-otp/send-verification-otp',
+        { email, type: 'email-verification' },
+        { cookie },
+      );
       await h.flush();
       await h.post('/email-otp/verify-email', { email, otp: h.lastCode(email) }, { cookie });
       const actor = await actorOf(cookie);
@@ -381,7 +385,11 @@ describeDb('boutique', () => {
 
     it('un canal sans entrée par API n’accepte pas de clé', async () => {
       const { cookie, email } = await readyAccount();
-      await h.post('/email-otp/send-verification-otp', { email, type: 'email-verification' });
+      await h.post(
+        '/email-otp/send-verification-otp',
+        { email, type: 'email-verification' },
+        { cookie },
+      );
       await h.flush();
       await h.post('/email-otp/verify-email', { email, otp: h.lastCode(email) }, { cookie });
       await expect(
@@ -575,10 +583,11 @@ describeDb('boutique', () => {
 
     it('cas d : adresse déjà confirmée, oubli de mot de passe normal, jamais d’écran de choix', async () => {
       const seller = await strangerWithData();
-      await h.post('/email-otp/send-verification-otp', {
-        email: seller.email,
-        type: 'email-verification',
-      });
+      await h.post(
+        '/email-otp/send-verification-otp',
+        { email: seller.email, type: 'email-verification' },
+        { cookie: seller.cookie },
+      );
       await h.flush();
       await h.post(
         '/email-otp/verify-email',
