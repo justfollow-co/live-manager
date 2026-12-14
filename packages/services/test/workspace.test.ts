@@ -415,6 +415,7 @@ describeDb('boutique', () => {
         [stranger.workspaceId],
       );
       expect(account.body).toEqual({
+        email: stranger.email,
         emailVerified: true,
         state: {
           kind: 'review',
@@ -536,6 +537,7 @@ describeDb('boutique', () => {
       for (const [t, n] of Object.entries(await rowsOf(stranger.workspaceId))) expect(n, t).toBe(0);
       const account = await h.api('GET', '/account', undefined, { cookie: ownerCookie });
       expect(account.body).toEqual({
+        email: stranger.email,
         emailVerified: true,
         state: { kind: 'onboarding', step: 'name' },
       });
@@ -585,7 +587,11 @@ describeDb('boutique', () => {
       );
       const cookie = await resetPassword(seller.email, 'nouveau-mot-de-passe-7');
       const account = await h.api('GET', '/account', undefined, { cookie });
-      expect(account.body).toEqual({ emailVerified: true, state: { kind: 'ready' } });
+      expect(account.body).toEqual({
+        email: seller.email,
+        emailVerified: true,
+        state: { kind: 'ready' },
+      });
       expect(
         (await h.api('POST', '/workspace/review', { decision: 'restart' }, { cookie })).status,
       ).toBe(404);

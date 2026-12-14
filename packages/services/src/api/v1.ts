@@ -42,6 +42,7 @@ export const API_V1_ROUTES: Route[] = [
     method: 'GET',
     pattern: /^\/account$/,
     handler: async ({ deps, actor }) => ({
+      email: actor.email,
       emailVerified: actor.emailVerified,
       state: await getAccountState(deps, actor),
     }),

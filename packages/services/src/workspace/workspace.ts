@@ -5,7 +5,12 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { channelAdapters, adapterFor } from '@live-manager/core';
+import {
+  channelAdapters,
+  adapterFor,
+  type ChannelHue,
+  type ConnectTutorial,
+} from '@live-manager/core';
 import { withUser } from '@live-manager/db';
 import type { SessionUser } from '../auth/account';
 import type { Deps } from '../context';
@@ -142,6 +147,8 @@ export async function updateWorkspace(
 export type ChannelView = {
   channel: string;
   label: string;
+  /** teinte du canal (jeton de docs/07), lue dans l'adaptateur */
+  hue: ChannelHue;
   enabled: boolean;
   /** taux de frais saisi par la vendeuse, en points de base ; null : jamais saisi (jamais prérempli) */
   manualFeeRateBp: number | null;
@@ -176,6 +183,7 @@ async function readChannels(tx: Tx, workspaceId: string): Promise<ChannelView[]>
     return {
       channel: adapter.id,
       label: adapter.label,
+      hue: adapter.hue,
       enabled: row?.enabled ?? false,
       manualFeeRateBp: row?.manual_fee_rate_bp ?? null,
       feeSource: adapter.capabilities.fees,
@@ -224,6 +232,11 @@ export async function putChannel(
     if (!view) throw new ServiceError('unknown_channel');
     return view;
   });
+}
+
+/** Tutoriel de connexion par clé d'un canal (docs/06 §5), ou null s'il ne se connecte pas par clé. */
+export function channelTutorial(channel: string): ConnectTutorial | null {
+  return knownChannel(channel).connectTutorial ?? null;
 }
 
 // --- Démarrage : deuxième et troisième questions ---------------------------------------------------------------

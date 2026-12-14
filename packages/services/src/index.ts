@@ -3,13 +3,23 @@
  * Les écrans et les routes passent par ici, jamais par la base directement (CLAUDE.md, règle 10).
  * Code serveur uniquement : l'application ne l'importe que depuis ses fichiers serveur.
  */
-import { channelAdapters } from '@live-manager/core';
+import { channelAdapters, type ChannelHue } from '@live-manager/core';
 
 export const SERVICES_PACKAGE = '@live-manager/services';
 
-/** Canaux proposés au démarrage (identifiant et libellé), lus dans le registre des adaptateurs. */
-export function availableChannels(): { id: string; label: string }[] {
-  return channelAdapters.map((a) => ({ id: a.id, label: a.label }));
+/** Canaux proposés au démarrage, lus dans le registre des adaptateurs. */
+export function availableChannels(): {
+  id: string;
+  label: string;
+  hue: ChannelHue;
+  connectable: boolean;
+}[] {
+  return channelAdapters.map((a) => ({
+    id: a.id,
+    label: a.label,
+    hue: a.hue,
+    connectable: a.api !== undefined,
+  }));
 }
 
 export { EnvError, loadServerEnv, type ServerEnv } from './env';
@@ -42,6 +52,7 @@ export {
 export {
   answerChannels,
   answerVat,
+  channelTutorial,
   createWorkspace,
   getWorkspace,
   listChannels,
@@ -54,3 +65,4 @@ export { storeChannelKey } from './workspace/connection';
 export { API_V1_BASE, handleApiV1, sameOrigin } from './api/v1';
 export { fr as serverMessages } from './messages/fr';
 export { createLogger, type Logger } from '@live-manager/db';
+export type { ChannelHue, ConnectTutorial, TutorialStep } from '@live-manager/core';

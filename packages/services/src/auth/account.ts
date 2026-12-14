@@ -21,6 +21,8 @@ export function createAuthHandler(auth: Auth) {
 
 export type SessionUser = {
   userId: string;
+  /** l'adresse de la session, pour ses seuls écrans (renvoi du code) ; jamais journalisée */
+  email: string;
   emailVerified: boolean;
   /** la boutique doit être confirmée ou effacée avant tout autre écran (0007) */
   workspaceReviewRequired: boolean;
@@ -32,6 +34,7 @@ export async function getSessionUser(auth: Auth, headers: Headers): Promise<Sess
   if (!session) return null;
   return {
     userId: session.user.id,
+    email: session.user.email,
     emailVerified: session.user.emailVerified,
     workspaceReviewRequired: session.user.workspaceReviewRequired === true,
   };
