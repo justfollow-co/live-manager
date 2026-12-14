@@ -8,7 +8,7 @@ VPS Hostinger, Ubuntu 24.04 LTS, Docker, rien d'autre dessus. Les images sont co
 
 ## Variables d'environnement
 
-Modèle : `.env.example`. Sur le serveur, un fichier `.env` lisible par root seulement, jamais dans le dépôt. L'application et le worker valident leurs variables au démarrage et **refusent de démarrer** s'il en manque une ; le message nomme la variable, jamais sa valeur.
+Modèle : `.env.example`. Sur le serveur, un fichier `.env` lisible par root seulement, jamais dans le dépôt. L'application et le worker valident leurs variables au démarrage et **refusent de démarrer** s'il en manque une (une variable vide vaut une variable absente) ; le message nomme la variable, jamais sa valeur.
 
 | Variable | Rôle | Secret |
 |---|---|---|
@@ -16,6 +16,7 @@ Modèle : `.env.example`. Sur le serveur, un fichier `.env` lisible par root seu
 | `DATABASE_OWNER_URL`, `DATABASE_APP_URL`, `DATABASE_WORKER_URL`, `DATABASE_AUTH_URL` | une connexion par rôle (`docs/04` §6), un mot de passe différent chacun | **oui : une adresse de connexion contient son mot de passe** |
 | `APP_URL` | adresse publique, en `https://` en production | non |
 | `BETTER_AUTH_SECRET` | cookies de session, empreintes des codes ; 32 caractères au moins | oui |
+| `ENCRYPTION_KEYS` | chiffrement des clés de plateformes et des secrets de boutique : `k1:<32 octets en base64>` (`openssl rand -base64 32`), la première chiffre, toutes déchiffrent ; **à garder aussi hors du serveur : sans elle, les secrets chiffrés sont perdus** (jamais dans la sauvegarde) | oui |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | envoi des e-mails (codes seulement) | `SMTP_PASSWORD` |
 | `ALERT_EMAIL` | destinataire des alertes d'exploitation | non, mais **jamais dans le dépôt** |
 

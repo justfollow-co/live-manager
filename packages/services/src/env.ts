@@ -3,6 +3,7 @@
  * le processus refuse de démarrer. Le message nomme les variables en cause, jamais leur valeur.
  */
 import { z } from 'zod';
+import { parseEncryptionKeys } from './crypto';
 
 const url = z.url();
 const boolish = z.enum(['true', 'false']).transform((v) => v === 'true');
@@ -23,6 +24,18 @@ const base = z.object({
   SMTP_PASSWORD: z.string().optional(),
   /** expéditeur, par exemple « Live Manager <bonjour@domaine.fr> » */
   SMTP_FROM: z.string().min(3),
+  /** clés de chiffrement des secrets : « k1:<32 octets en base64> », la première chiffre (docs/04 §8) */
+  ENCRYPTION_KEYS: z.string().superRefine((value, ctx) => {
+    try {
+      parseEncryptionKeys(value);
+    } catch (error) {
+      // Le message de parseEncryptionKeys ne contient jamais la valeur.
+      ctx.addIssue({
+        code: 'custom',
+        message: (error as Error).message.replace(/^ENCRYPTION_KEYS invalide : /, ''),
+      });
+    }
+  }),
   /** destinataire des alertes d'exploitation ; obligatoire en production, jamais dans le dépôt */
   ALERT_EMAIL: z.email().optional(),
 });
@@ -59,7 +72,9 @@ export class EnvError extends Error {
 }
 
 export function loadServerEnv(source: Record<string, string | undefined> = process.env): ServerEnv {
-  const parsed = serverEnv.safeParse(source);
+  // « NOM= » dans un fichier .env vaut une variable absente.
+  const present = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== ''));
+  const parsed = serverEnv.safeParse(present);
   if (parsed.success) return parsed.data;
   const variables = [
     ...new Set(

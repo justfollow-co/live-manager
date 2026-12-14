@@ -23,3 +23,34 @@ export {
   requireVerifiedEmail,
   type SessionUser,
 } from './auth/account';
+export {
+  createSecretBox,
+  parseEncryptionKeys,
+  CryptoConfigError,
+  DecryptError,
+  type SecretBox,
+  type Sealed,
+} from './crypto';
+export { ServiceError, isServiceError, ERROR_STATUS, type ErrorCode } from './errors';
+export { assembleDeps, createDeps, type Deps } from './context';
+export {
+  getAccountState,
+  decideWorkspaceReview,
+  type AccountState,
+  type ReviewDecision,
+} from './workspace/review';
+export {
+  answerChannels,
+  answerVat,
+  createWorkspace,
+  getWorkspace,
+  listChannels,
+  putChannel,
+  updateWorkspace,
+  type ChannelView,
+  type WorkspaceView,
+} from './workspace/workspace';
+export { storeChannelKey } from './workspace/connection';
+export { API_V1_BASE, handleApiV1, sameOrigin } from './api/v1';
+export { fr as serverMessages } from './messages/fr';
+export { createLogger, type Logger } from '@live-manager/db';

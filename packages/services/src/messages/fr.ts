@@ -21,4 +21,19 @@ export const fr = {
         "Si c'était toi, connecte-toi, ou demande un code pour changer de mot de passe.\n\nSinon, ignore ce message.",
     },
   },
+  /** Messages d'erreur des services et de l'API (codes de errors.ts). */
+  errors: {
+    unauthenticated: 'Connecte-toi pour continuer.',
+    email_not_verified: 'Confirme d’abord ton adresse e-mail.',
+    forbidden_origin: 'Demande refusée.',
+    workspace_review_required: 'Dis-nous d’abord si cette boutique est la tienne.',
+    workspace_missing: 'Crée d’abord ta boutique.',
+    workspace_exists: 'Tu as déjà une boutique.',
+    onboarding_order: 'Termine d’abord l’étape précédente.',
+    not_found: 'Introuvable.',
+    invalid_input: 'Vérifie ce que tu as saisi.',
+    unknown_channel: 'Canal inconnu.',
+    channel_not_connectable: 'Ce canal ne se connecte pas par clé.',
+    internal: 'Un problème est survenu de notre côté. Réessaie dans un instant.',
+  },
 } as const;

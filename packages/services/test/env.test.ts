@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { EnvError, loadServerEnv } from '../src/env';
 
@@ -9,6 +10,7 @@ const DEV = {
   SMTP_HOST: 'mailpit',
   SMTP_PORT: '1025',
   SMTP_FROM: 'Live Manager <test@exemple.test>',
+  ENCRYPTION_KEYS: `k1:${randomBytes(32).toString('base64')}`,
 };
 const PROD = {
   ...DEV,
@@ -26,6 +28,15 @@ describe('variables d’environnement', () => {
     expect(env.SMTP_SECURE).toBe(false);
     expect(env.NODE_ENV).toBe('development');
     expect(env.ALERT_EMAIL).toBeUndefined(); // facultative hors production
+  });
+
+  it('une variable vide vaut une variable absente', () => {
+    expect(loadServerEnv({ ...DEV, ALERT_EMAIL: '', SMTP_USER: '' }).ALERT_EMAIL).toBeUndefined();
+    expect(() => loadServerEnv({ ...PROD, ALERT_EMAIL: '' })).toThrow(/ALERT_EMAIL \(obligatoire/);
+  });
+
+  it('le démarrage est refusé sans clé de chiffrement', () => {
+    expect(() => loadServerEnv({ ...DEV, ENCRYPTION_KEYS: undefined })).toThrow(/ENCRYPTION_KEYS/);
   });
 
   it('en production, le démarrage est refusé sans ALERT_EMAIL', () => {
@@ -47,6 +58,7 @@ describe('variables d’environnement', () => {
       ...DEV,
       BETTER_AUTH_SECRET: 'trop-court',
       DATABASE_APP_URL: 'pas une url secret-app-123',
+      ENCRYPTION_KEYS: 'k1:c2VjcmV0LWNvdXJ0',
     };
     try {
       loadServerEnv(broken);
@@ -55,6 +67,8 @@ describe('variables d’environnement', () => {
       const message = (error as Error).message;
       expect(message).toContain('BETTER_AUTH_SECRET');
       expect(message).toContain('DATABASE_APP_URL');
+      expect(message).toContain('ENCRYPTION_KEYS (entrée 1 : clé de 32 octets attendue)');
+      expect(message).not.toContain('c2VjcmV0LWNvdXJ0');
       expect(message).not.toContain('trop-court');
       expect(message).not.toContain('secret-app-123');
     }
