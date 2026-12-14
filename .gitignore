@@ -15,3 +15,7 @@ next-env.d.ts
 
 # Écrit par next dev à chaque lancement (consignes pour assistants de code) : non suivi
 apps/web/AGENTS.md
+
+# Parcours de bout en bout
+apps/web/test-results/
+apps/web/playwright-report/

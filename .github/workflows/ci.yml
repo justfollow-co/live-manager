@@ -48,6 +48,63 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  e2e:
+    # Parcours de bout en bout (docs/05, étape 4) : base, comptes, e-mails. L'application tourne en mode
+    # développement (la production exige https et un vrai SMTP) ; la compilation est vérifiée par le job node.
+    name: Parcours de bout en bout (Playwright)
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      APP_URL: http://localhost:3000
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: '1025'
+      SMTP_SECURE: 'false'
+      SMTP_FROM: 'Live Manager <bonjour@exemple.test>'
+      MAILPIT_URL: http://127.0.0.1:8025
+    services:
+      postgres:
+        image: postgres:18.7-alpine3.25
+        env:
+          POSTGRES_PASSWORD: ci-admin
+          POSTGRES_DB: live_manager
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.29
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Secrets jetables de ce seul passage (jamais écrits dans le dépôt)
+        run: |
+          pw() { openssl rand -hex 16; }
+          {
+            echo "DATABASE_ADMIN_URL=postgres://postgres:ci-admin@127.0.0.1:5432/live_manager"
+            echo "DATABASE_OWNER_URL=postgres://lm_owner:$(pw)@127.0.0.1:5432/live_manager"
+            echo "DATABASE_APP_URL=postgres://lm_app:$(pw)@127.0.0.1:5432/live_manager"
+            echo "DATABASE_WORKER_URL=postgres://lm_worker:$(pw)@127.0.0.1:5432/live_manager"
+            echo "DATABASE_AUTH_URL=postgres://lm_auth:$(pw)@127.0.0.1:5432/live_manager"
+            echo "BETTER_AUTH_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
+            echo "ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)"
+          } >> "$GITHUB_ENV"
+      - run: pnpm db:migrate
+      - run: pnpm --filter @live-manager/web exec playwright install --with-deps chromium
+      - run: pnpm e2e
+        env:
+          CI: 'true'
+
   oracle:
     # CLAUDE.md, règle 1 : fixtures/expected/ ne change que si reference/compute.py change avec lui.
     name: Oracle des calculs (fixtures/expected inchangé)
