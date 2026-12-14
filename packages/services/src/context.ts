@@ -13,6 +13,7 @@ import { createAuth, type Auth } from './auth/auth';
 import { createSecretBox, type SecretBox } from './crypto';
 import type { ServerEnv } from './env';
 import type { Mailer } from './mailer';
+import { settleUnverifiedReset } from './workspace/review';
 
 export type Deps = {
   env: Pick<ServerEnv, 'APP_URL' | 'BETTER_AUTH_SECRET' | 'NODE_ENV'>;
@@ -33,10 +34,17 @@ export function assembleDeps(parts: {
   logger?: Logger;
 }): Deps {
   const logger = parts.logger ?? createLogger();
-  const auth = createAuth({ env: parts.env, pool: parts.authPool, mailer: parts.mailer, logger });
+  const db = new Kysely<DB>({ dialect: new PostgresDialect({ pool: parts.appPool }) });
+  const auth = createAuth({
+    env: parts.env,
+    pool: parts.authPool,
+    mailer: parts.mailer,
+    logger,
+    onUnverifiedReset: (userId) => settleUnverifiedReset(db, userId),
+  });
   return {
     env: parts.env,
-    db: new Kysely<DB>({ dialect: new PostgresDialect({ pool: parts.appPool }) }),
+    db,
     authPool: parts.authPool,
     auth,
     box: createSecretBox(parts.encryptionKeys),

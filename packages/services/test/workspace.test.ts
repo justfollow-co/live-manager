@@ -8,6 +8,8 @@ import { channelAdapters } from '@live-manager/core';
 import { describeDb } from '@live-manager/db/testing';
 import { seedWorkspace } from '@live-manager/db/testing/seed';
 import { EmailNotVerifiedError, getSessionUser, type SessionUser } from '../src/auth/account';
+import { API_V1_ROUTES } from '../src/api/v1';
+import { RESET_LINK_PATH } from '../src/auth/reset-link';
 import { storeChannelKey } from '../src/workspace/connection';
 import { DATA_TABLES, NOT_DATA_TABLES } from '../src/workspace/tables';
 import { enter, newEmail, newIp, useAuth, type AuthHarness } from './auth-harness';
@@ -228,6 +230,73 @@ describeDb('boutique', () => {
     expect((await h.api('GET', '/workspace', undefined, { cookie, origin: null })).status).toBe(
       200,
     );
+  });
+
+  /** Un exemple par route de la liste fermée, avec un corps valide pour les écritures. */
+  const EXAMPLES: { method: string; path: string; body?: unknown }[] = [
+    { method: 'GET', path: '/account' },
+    { method: 'POST', path: '/workspace', body: { name: 'X', timezone: 'Europe/Paris' } },
+    { method: 'GET', path: '/workspace' },
+    { method: 'PATCH', path: '/workspace', body: { name: 'X' } },
+    { method: 'POST', path: '/workspace/review', body: { decision: 'keep' } },
+    { method: 'POST', path: '/onboarding/channels', body: { channels: [firstChannel] } },
+    {
+      method: 'POST',
+      path: '/onboarding/vat',
+      body: { vatRegistered: true, purchasePricesIncludeVat: true },
+    },
+    { method: 'GET', path: '/channels' },
+    { method: 'PUT', path: `/channels/${firstChannel}`, body: { enabled: true } },
+  ];
+
+  it('les exemples couvrent chaque route de la liste fermée, une fois', () => {
+    expect(EXAMPLES).toHaveLength(API_V1_ROUTES.length);
+    for (const route of API_V1_ROUTES) {
+      const matching = EXAMPLES.filter(
+        (e) => e.method === route.method && route.pattern.test(e.path),
+      );
+      expect(matching, `${route.method} ${route.pattern}`).toHaveLength(1);
+    }
+  });
+
+  it('chaque route : sans session, 401', async () => {
+    for (const { method, path, body } of EXAMPLES) {
+      const reply = await h.api(method, path, body);
+      expect(reply, `${method} ${path}`).toMatchObject({
+        status: 401,
+        body: { error: { code: 'unauthenticated' } },
+      });
+    }
+  });
+
+  it('chaque route qui modifie : autre origine ou origine absente, 403, avec ou sans session', async () => {
+    const { cookie } = await readyAccount();
+    const writes = EXAMPLES.filter((e) => e.method !== 'GET');
+    expect(writes).toHaveLength(6);
+    for (const { method, path, body } of writes) {
+      for (const o of [{ origin: 'https://pirate.test' }, { origin: null }]) {
+        for (const c of [cookie, null]) {
+          const reply = await h.api(method, path, body, { ...o, cookie: c });
+          expect(reply, `${method} ${path} ${JSON.stringify(o)}`).toMatchObject({
+            status: 403,
+            body: { error: { code: 'forbidden_origin' } },
+          });
+        }
+      }
+    }
+    // Rien n'a changé.
+    expect((await h.api('GET', '/workspace', undefined, { cookie })).body).toMatchObject({
+      name: 'Ma boutique',
+    });
+  });
+
+  it('lien de réinitialisation : refusé depuis une autre origine', async () => {
+    const reply = await h.post(
+      RESET_LINK_PATH,
+      { token: 'a'.repeat(43), newPassword: 'mot-de-passe-1' },
+      { origin: 'https://pirate.test', cookie: 'lm.session_token=x' },
+    );
+    expect(reply.status).toBe(403);
   });
 
   it('liste fermée de routes ; erreurs normalisées sans détail interne', async () => {
@@ -458,16 +527,48 @@ describeDb('boutique', () => {
       expect(rows[0]).toEqual({ r: false });
     });
 
-    it('cas c sans données : pas d’écran, la marque tombe d’elle-même', async () => {
+    it('cas c sans données : la boutique de démarrage est effacée sans rien demander, retour à la question 1', async () => {
+      // L'inconnu a fait le démarrage (TVA, prix HT/TTC) sans rien importer.
       const stranger = await strangerWithData(false);
+      expect((await rowsOf(stranger.workspaceId)).workspaces).toBe(1);
       const ownerCookie = await resetPassword(stranger.email, 'mot-de-passe-de-la-proprietaire');
+      // Effacée dès la réinitialisation, avant même la première requête de la propriétaire.
+      for (const [t, n] of Object.entries(await rowsOf(stranger.workspaceId))) expect(n, t).toBe(0);
       const account = await h.api('GET', '/account', undefined, { cookie: ownerCookie });
-      expect(account.body).toEqual({ emailVerified: true, state: { kind: 'ready' } });
+      expect(account.body).toEqual({
+        emailVerified: true,
+        state: { kind: 'onboarding', step: 'name' },
+      });
       const { rows } = await h.pool.query(
         'select "workspaceReviewRequired" as r from "user" where email = $1',
         [stranger.email],
       );
       expect(rows[0]).toEqual({ r: false });
+    });
+
+    it('cas c par le lien de l’e-mail : mêmes règles que le code (écran de choix)', async () => {
+      const stranger = await strangerWithData();
+      await h.post('/email-otp/request-password-reset', { email: stranger.email }, { ip: newIp() });
+      await h.flush();
+      const mail = [...h.emails].reverse().find((e) => e.to === stranger.email);
+      const token = /#jeton=([A-Za-z0-9_-]+)/.exec(mail?.text ?? '')?.[1] ?? '';
+      const used = await h.post(RESET_LINK_PATH, {
+        token,
+        newPassword: 'mot-de-passe-de-la-proprietaire',
+      });
+      expect(used.status).toBe(200);
+      expect((await h.api('GET', '/account', undefined, { cookie: stranger.cookie })).status).toBe(
+        401,
+      );
+      const ownerCookie =
+        (
+          await h.post('/sign-in/email', {
+            email: stranger.email,
+            password: 'mot-de-passe-de-la-proprietaire',
+          })
+        ).cookie ?? '';
+      const account = await h.api('GET', '/account', undefined, { cookie: ownerCookie });
+      expect(account.body).toMatchObject({ emailVerified: true, state: { kind: 'review' } });
     });
 
     it('cas d : adresse déjà confirmée, oubli de mot de passe normal, jamais d’écran de choix', async () => {

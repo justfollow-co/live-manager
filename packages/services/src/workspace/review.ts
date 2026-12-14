@@ -6,14 +6,16 @@
  * - « C'est la mienne, je la garde » : la marque tombe ;
  * - « Je repars de zéro » : la boutique et tout ce qu'elle contient sont effacés (lm.restart_workspace), puis
  *   la marque tombe ; la nouvelle boutique, vide, naît à la première question du démarrage.
+ * Cas c sans données : la boutique n'a que ses réglages de démarrage → effacée sans rien demander dès la
+ * réinitialisation (settleUnverifiedReset) ; personne n'hérite d'un réglage choisi par un inconnu.
  * Cas d : adresse déjà confirmée avant l'oubli → aucune marque, aucun écran.
  */
-import { sql } from 'kysely';
-import { withUser } from '@live-manager/db';
+import { sql, type Kysely } from 'kysely';
+import { withUser, type DB } from '@live-manager/db';
 import type { SessionUser } from '../auth/account';
 import type { Deps } from '../context';
 import { ServiceError } from '../errors';
-import { clearWorkspaceReview, findWorkspace, reviewPending } from './actor';
+import { clearWorkspaceReview, findWorkspace, reviewPending, workspaceHasData } from './actor';
 
 export type AccountState =
   | { kind: 'review'; workspaceCreatedAt: string; timezone: string }
@@ -62,4 +64,19 @@ export async function decideWorkspaceReview(
   // tomber de lui-même.
   await clearWorkspaceReview(deps, actor.userId);
   return getAccountState(deps, { ...actor, workspaceReviewRequired: false });
+}
+
+/**
+ * Appelé par la couche des comptes quand « mot de passe oublié » réussit sur une adresse jamais confirmée.
+ * Boutique avec données → vrai : l'écran de choix sera demandé. Boutique de démarrage seule → effacée tout de
+ * suite, faux. Pas de boutique → faux.
+ */
+export async function settleUnverifiedReset(db: Kysely<DB>, userId: string): Promise<boolean> {
+  return withUser(db, userId, async (tx) => {
+    const workspace = await findWorkspace(tx);
+    if (!workspace) return false;
+    if (await workspaceHasData(tx)) return true;
+    await sql`select lm.restart_workspace(${workspace.id}::uuid)`.execute(tx);
+    return false;
+  });
 }
