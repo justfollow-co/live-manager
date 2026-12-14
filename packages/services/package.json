@@ -11,10 +11,18 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@live-manager/core": "workspace:*"
+    "@live-manager/core": "workspace:*",
+    "@live-manager/db": "workspace:*",
+    "better-auth": "1.7.30",
+    "kysely": "0.29.9",
+    "nodemailer": "10.6.7",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "typescript": "6.0.3",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1"
   }
 }
