@@ -66,3 +66,5 @@ export { API_V1_BASE, handleApiV1, sameOrigin } from './api/v1';
 export { fr as serverMessages } from './messages/fr';
 export { createLogger, type Logger } from '@live-manager/db';
 export type { ChannelHue, ConnectTutorial, TutorialStep } from '@live-manager/core';
+export { checkHealth, WORKER_STALE_MS, type HealthReport } from './worker/health';
+export * from './worker';

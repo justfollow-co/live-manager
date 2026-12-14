@@ -55,7 +55,7 @@ export default tseslint.config(
   },
   // Fichiers de configuration (Node) à la racine et dans les paquets
   {
-    files: ['*.{js,mjs,ts}', '**/*.config.{js,mjs,ts}'],
+    files: ['*.{js,mjs,ts}', '**/*.config.{js,mjs,ts}', 'apps/worker/build.mjs'],
     languageOptions: { globals: { ...globals.node } },
   },
   // Application Next.js : règles de Next, limitées à apps/web

@@ -47,6 +47,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm worker:build
       # Pastilles « bientôt » : permises jusqu'à la fin de l'étape 5, plus après (docs/08, liste de contrôle).
       - run: pnpm check:soon
 
@@ -102,10 +103,19 @@ jobs:
             echo "ENCRYPTION_KEYS=k1:$(openssl rand -base64 32)"
           } >> "$GITHUB_ENV"
       - run: pnpm db:migrate
+      # Le worker tourne pendant les parcours : la route de santé doit répondre 200.
+      - name: Worker (compilé, comme en production)
+        run: |
+          pnpm worker:build
+          nohup node apps/worker/dist/worker.mjs > worker.log 2>&1 &
       - run: pnpm --filter @live-manager/web exec playwright install --with-deps chromium
       - run: pnpm e2e
         env:
           CI: 'true'
+          E2E_EXPECT_HEALTHY: '1'
+      - name: Journal du worker
+        if: always()
+        run: cat worker.log || true
 
   oracle:
     # CLAUDE.md, règle 1 : fixtures/expected/ ne change que si reference/compute.py change avec lui.

@@ -16,3 +16,4 @@ export {
   type SafeError,
 } from './safe-log';
 export { required } from './required';
+export { LATEST_MIGRATION } from './latest';
