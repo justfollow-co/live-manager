@@ -1,8 +1,173 @@
-/** Textes visibles par l'utilisateur, centralisés pour une traduction future (CLAUDE.md, conventions). */
+/**
+ * Textes visibles par l'utilisateur, centralisés pour une traduction future (CLAUDE.md, conventions).
+ * Tutoiement, phrases courtes, vocabulaire de docs/07 §5. Les noms de canal viennent des adaptateurs.
+ */
 export const fr = {
   appName: 'Live Manager',
+
+  common: {
+    back: 'Retour',
+    continue: 'Continuer',
+    email: 'Adresse e-mail',
+    password: 'Mot de passe',
+    newPassword: 'Nouveau mot de passe',
+    passwordHint: '8 caractères minimum',
+    code: 'Code à 6 chiffres',
+    save: 'Enregistrer',
+    saved: 'Enregistré',
+    soon: 'bientôt',
+  },
+
+  errors: {
+    wrongCredentials: 'Adresse ou mot de passe incorrect.',
+    tooMany: 'Trop d’essais. Réessaie dans quelques minutes.',
+    passwordTooShort: 'Ton mot de passe doit faire 8 caractères minimum.',
+    passwordTooLong: 'Ton mot de passe est trop long.',
+    invalidEmail: 'Cette adresse e-mail n’est pas valide.',
+    wrongCode: 'Ce code ne marche pas. Vérifie-le ou demande un nouvel e-mail.',
+    linkInvalid: 'Ce lien ne marche plus : il a déjà servi ou il a expiré.',
+    network: 'Impossible de joindre Live Manager. Réessaie.',
+    generic: 'Ça n’a pas marché. Réessaie.',
+    emptyName: 'Donne un nom à ta boutique.',
+    noChannel: 'Choisis au moins un canal.',
+    answerBoth: 'Réponds aux deux questions.',
+    invalidPercent: 'Indique un nombre entre 0 et 100.',
+  },
+
+  signUp: {
+    title: 'Crée ton compte',
+    submit: 'Créer mon compte',
+    haveAccount: 'Déjà un compte ?',
+    signIn: 'Se connecter',
+  },
+
+  signIn: {
+    title: 'Connexion',
+    submit: 'Se connecter',
+    forgot: 'Mot de passe oublié ?',
+    noAccount: 'Pas encore de compte ?',
+    signUp: 'Créer un compte',
+    passwordChanged: 'Mot de passe changé. Connecte-toi avec le nouveau.',
+  },
+
+  forgot: {
+    title: 'Mot de passe oublié',
+    intro: 'On t’envoie un e-mail pour choisir un nouveau mot de passe.',
+    submit: 'Recevoir l’e-mail',
+    sentTitle: 'Regarde tes e-mails',
+    sentTo: (email: string) => `Si un compte existe pour ${email}, un e-mail vient de partir.`,
+    button: 'Clique sur le bouton « Choisir un nouveau mot de passe » de l’e-mail.',
+    orCode: 'Ou tape le code de l’e-mail',
+    submitCode: 'Changer le mot de passe',
+    resend: 'Renvoyer l’e-mail',
+    resent: 'E-mail renvoyé',
+    otherAddress: 'Changer d’adresse',
+    backToSignIn: 'Retour à la connexion',
+  },
+
+  resetLink: {
+    title: 'Choisis un nouveau mot de passe',
+    submit: 'Changer le mot de passe',
+    askAgain: 'Recevoir un nouvel e-mail',
+  },
+
+  review: {
+    title: (date: string) => `Une boutique existe déjà sur ce compte, créée le ${date}.`,
+    keep: 'C’est la mienne, je la garde',
+    keepHint: 'Tu retrouves tout tel quel.',
+    restart: 'Je repars de zéro',
+    restartHint: 'Elle est effacée avec tout ce qu’elle contient.',
+    submit: 'Continuer',
+    pick: 'Choisis une des deux réponses.',
+  },
+
+  onboarding: {
+    nameTitle: 'Comment s’appelle ta boutique ?',
+    namePlaceholder: 'Ma boutique',
+    channelsTitle: 'Tu vends où ?',
+    channelByKey: 'Tu colles ta clé, c’est automatique',
+    channelByFile: 'Tu déposes tes exports',
+    channelsLater: 'Tu pourras en ajouter d’autres plus tard.',
+    vatTitle: 'Tu factures la TVA à tes clientes ?',
+    vatYes: 'Oui',
+    vatYesHint: 'Tes marges seront calculées hors taxes.',
+    vatNo: 'Non',
+    vatNoHint: 'Franchise de TVA, micro-entreprise sous le seuil.',
+    pricesTitle: 'Tes prix d’achat, tu les connais…',
+    pricesHt: 'Hors taxes',
+    pricesHtHint: 'Le prix sur la facture du fournisseur.',
+    pricesTtc: 'Toutes taxes comprises',
+    pricesTtcHint: 'Ce que tu paies vraiment.',
+    done: 'C’est parti',
+    progress: (step: number) => `Question ${step} sur 3`,
+  },
+
+  nav: {
+    home: 'Accueil',
+    lives: 'Lives',
+    articles: 'Articles',
+    money: 'Argent',
+    import: 'Importer',
+    settings: 'Réglages',
+    theme: 'Thème',
+    signOut: 'Se déconnecter',
+    account: 'Compte',
+    main: 'Navigation',
+  },
+
   home: {
-    title: 'Live Manager',
-    status: 'En construction',
+    todo: 'À faire',
+    confirmEmail: 'Confirme ton e-mail',
+    confirm: 'Confirmer',
+    resendCode: 'Renvoyer le code',
+    codeSent: 'Code envoyé',
+    confirmed: 'E-mail confirmé',
+    setup: 'Mise en route',
+    importSales: 'Importe tes ventes',
+    importSalesHint: 'Tes lives, ta marge et ton résultat apparaissent dès le premier fichier.',
+    import: 'Importer',
+  },
+
+  empty: {
+    lives: 'Tes lives apparaîtront ici après ton premier import.',
+    articles: 'Tes articles apparaîtront ici après ton premier import.',
+    money: 'Ce que tu as reçu et ce qu’on te doit apparaîtra ici après ton premier import.',
+    import: 'Importer',
+  },
+
+  importer: {
+    toConnect: 'à connecter',
+    connected: 'connecté',
+    toImport: 'à importer',
+    connect: 'Connecter',
+    files: 'Fichiers',
+    filesSoon: 'Dépôt des fichiers',
+    keyLabel: 'Colle ta clé',
+    keySubmit: 'Connecter',
+    keyStartsWith: (prefix: string) => `Elle commence par ${prefix}`,
+    verifyFirst: 'Confirme ton e-mail avant de connecter une clé.',
+    verifyLink: 'Confirmer mon e-mail',
+    close: 'Fermer',
+    when: 'Quand',
+    where: 'Sur',
+  },
+
+  settings: {
+    shop: 'Boutique',
+    name: 'Nom',
+    vat: 'TVA',
+    vatQuestion: 'Tu factures la TVA à tes clientes ?',
+    yes: 'Oui',
+    no: 'Non',
+    vatRate: 'Taux de TVA (%)',
+    prices: 'Tes prix d’achat',
+    ht: 'Hors taxes',
+    ttc: 'TTC',
+    channels: 'Canaux',
+    sellHere: 'Je vends ici',
+    feeQuestion: (label: string) => `Sur 100 € vendus sur ${label}, combien ${label} garde ?`,
+    feeUnit: '€',
+    feeHint:
+      'Tu pourras le changer quand tu veux. Dès qu’on voit tes vrais frais, on te dit si ton taux est juste.',
   },
 } as const;

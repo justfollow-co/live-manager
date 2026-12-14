@@ -68,7 +68,8 @@ export default tseslint.config(
   // qui porte la garde `server-only` (docs/04 §8). Les types seuls restent permis.
   {
     files: [WEB],
-    ignores: ['apps/web/server/**'],
+    // Les parcours de bout en bout (apps/web/e2e) préparent leurs cas en base : ils ne sont pas servis.
+    ignores: ['apps/web/server/**', 'apps/web/e2e/**', 'apps/web/playwright.config.ts'],
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',
