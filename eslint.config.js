@@ -64,6 +64,36 @@ export default tseslint.config(
     files: [WEB],
     settings: { next: { rootDir: 'apps/web' } },
   },
+  // Application : le code serveur (services, base, comptes, secrets) ne s'importe que depuis apps/web/server/,
+  // qui porte la garde `server-only` (docs/04 §8). Les types seuls restent permis.
+  {
+    files: [WEB],
+    ignores: ['apps/web/server/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@live-manager/services',
+                '@live-manager/services/*',
+                '@live-manager/db',
+                '@live-manager/db/*',
+                'pg',
+                'kysely',
+                'better-auth',
+                'better-auth/*',
+                'nodemailer',
+              ],
+              allowTypeImports: true,
+              message: 'Code serveur : passer par apps/web/server/ (garde server-only).',
+            },
+          ],
+        },
+      ],
+    },
+  },
   // Moteur : aucune dépendance à l'environnement d'exécution
   {
     files: ['packages/core/src/**/*.ts'],
