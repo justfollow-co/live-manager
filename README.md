@@ -84,6 +84,15 @@ pnpm format:check   # Prettier (pnpm format pour corriger)
 pnpm build          # compilation de l'application web
 ```
 
+Base de données locale (Docker) : `cp .env.example .env`, remplacer les « change-moi », puis
+
+```
+docker compose --profile dev up -d   # Postgres, accès local à la base, Mailpit
+set -a; . ./.env; set +a
+pnpm db:migrate                      # rôles et migrations
+pnpm test                            # avec les tests d'isolation par boutique
+```
+
 Espace de travail :
 
 | Dossier | Rôle |

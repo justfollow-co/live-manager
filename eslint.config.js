@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint';
 
 const WEB = 'apps/web/**/*.{ts,tsx}';
 
-// CLAUDE.md, règle 2 : le moteur ne dépend ni de React, ni de Next, ni de Supabase, ni d'une API propre à Node.
+// CLAUDE.md, règle 2 : le moteur ne dépend ni de React, ni de Next, ni d'une base de données, ni d'une API propre à Node.
 const forbiddenInCore = {
   paths: builtinModules.map((name) => ({
     name,
@@ -23,7 +23,10 @@ const forbiddenInCore = {
       message: 'Pas de React dans le moteur.',
     },
     { group: ['next', 'next/*'], message: 'Pas de Next dans le moteur.' },
-    { group: ['@supabase/*'], message: 'Pas de base de données dans le moteur.' },
+    {
+      group: ['pg', 'pg/*', 'kysely', 'kysely/*', 'better-auth', 'better-auth/*'],
+      message: 'Pas de base de données dans le moteur.',
+    },
     { group: ['@live-manager/*'], message: 'Le moteur ne dépend d’aucun autre paquet du dépôt.' },
   ],
 };

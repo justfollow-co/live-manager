@@ -1,0 +1,52 @@
+# Live Manager : un seul fichier, en local et sur le serveur (docs/04 §2, docs/08-deploiement.md).
+# Seul le proxy HTTPS publiera des ports (80, 443) ; il arrive avec l'application et le worker (étape 4).
+# Profil « dev » : Mailpit (boîte de test) et un accès à la base limité à cette machine (127.0.0.1).
+#   docker compose --profile dev up -d
+name: live-manager
+
+services:
+  db:
+    # Même version majeure partout (local, intégration continue, production) : vérifié par un test.
+    image: postgres:18.7-alpine3.25
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: live_manager
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?POSTGRES_ADMIN_PASSWORD manquant (voir .env.example)}
+    volumes:
+      - db-data:/var/lib/postgresql
+    networks: [backend]
+    # Aucun port publié : la base n'est joignable que par le réseau interne de Docker.
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d live_manager']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    stop_grace_period: 30s
+
+  # Développement seulement : la base joignable depuis cette machine (tests, pnpm db:migrate), jamais sur le réseau.
+  db-port:
+    profiles: [dev]
+    image: alpine/socat:1.8.0.3
+    command: ['tcp-listen:5432,fork,reuseaddr', 'tcp-connect:db:5432']
+    ports:
+      - '127.0.0.1:${LM_DEV_DB_PORT:-5432}:5432'
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [backend]
+
+  # Développement seulement : reçoit tous les e-mails, n'en envoie aucun. Interface : http://127.0.0.1:8025
+  mailpit:
+    profiles: [dev]
+    image: axllent/mailpit:v1.29
+    ports:
+      - '127.0.0.1:${LM_DEV_SMTP_PORT:-1025}:1025'
+      - '127.0.0.1:${LM_DEV_MAILPIT_PORT:-8025}:8025'
+    networks: [backend]
+
+volumes:
+  db-data:
+
+networks:
+  backend:

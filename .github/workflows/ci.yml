@@ -18,6 +18,22 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_TELEMETRY_DISABLED: '1'
+      # Les tests de base (isolation, migrations, file des tâches) sont obligatoires ici : sans cette variable,
+      # ils échouent au lieu d'être sautés.
+      TEST_DATABASE_ADMIN_URL: postgres://postgres:ci-admin@127.0.0.1:5432/postgres
+    services:
+      postgres:
+        # Même image que docker-compose.yml (vérifié par packages/db/test/version.test.ts).
+        image: postgres:18.7-alpine3.25
+        env:
+          POSTGRES_PASSWORD: ci-admin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4 # version lue dans package.json → packageManager
